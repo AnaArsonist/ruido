@@ -1,4 +1,4 @@
-![ruido: interaction sounds, built from layers](site/src/app/opengraph-image.png)
+![ruido](.github/banner.png)
 
 # ruido
 

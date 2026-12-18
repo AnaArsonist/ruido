@@ -10,7 +10,7 @@ bun run site:dev   # from the repo root, http://localhost:3100
 
 ```
 src/
-  app/                  routes, metadata, icons and the Open Graph image
+  app/                  routes, metadata, icons and one opengraph-image per page
     docs/               one MDX page per docs section
     playground/
   components/
@@ -19,6 +19,7 @@ src/
     sound/              sound settings provider, controls, volume, waveforms
     ui/                 tabs, dropdown, squiggle underline
   content/              site constants and framework usage samples
+  og/                   the Open Graph image template, logo and its fonts
   surfaces/             page-level compositions
     docs/               sidebar, pager and live demos used by the MDX pages
     homepage/           try-it demos and the cue grid

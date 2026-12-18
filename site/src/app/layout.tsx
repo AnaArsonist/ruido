@@ -13,15 +13,12 @@ export const viewport: Viewport = {
   themeColor: "#141414",
 };
 
-const TITLE = "ruido • Layered interaction sounds for the web";
-const DESCRIPTION = "Interaction sounds built from layered tones, FM, noise and struck objects, synthesized live with Web Audio. Zero dependencies.";
-
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: TITLE,
-  description: DESCRIPTION,
-  openGraph: { title: TITLE, description: DESCRIPTION, siteName: "ruido", type: "website" },
-  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION, creator: "@anahoward" },
+  title: "ruido • Layered interaction sounds for the web",
+  description: "Interaction sounds built from layered tones, FM, noise and struck objects, synthesized live with Web Audio. Zero dependencies.",
+  openGraph: { siteName: "ruido", type: "website" },
+  twitter: { card: "summary_large_image", creator: "@anahoward" },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
