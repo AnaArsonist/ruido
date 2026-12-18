@@ -1,5 +1,5 @@
 import { sharedSend } from "./effect.js";
-import { clamp } from "./layer.js";
+import { clamp, finite } from "./layer.js";
 import { createBus, getNoise, type Bus } from "./output.js";
 import { getTheme, resolveCue, type Resolved } from "./registry.js";
 import { renderCue, type Rendered } from "./render.js";
@@ -17,6 +17,7 @@ interface Voice {
   key: unknown;
   rendered: Rendered;
   ended: boolean;
+  fading?: boolean;
   timer?: ReturnType<typeof setTimeout>;
 }
 
@@ -139,6 +140,7 @@ function finishAt(voice: Voice, end: number): void {
 
 function fadeVoice(voice: Voice, at: number, duration: number): void {
   if (voice.ended) return;
+  voice.fading = true;
   voice.rendered.fade(at, duration);
   finishAt(voice, at + duration);
 }
@@ -146,16 +148,22 @@ function fadeVoice(voice: Voice, at: number, duration: number): void {
 function startVoice(audio: AudioContext, resolved: Resolved, options: PlayOptions, held: boolean): Voice | null {
   clearIdle();
   const output = getBus(audio);
-  const at = audio.currentTime + LEAD + Math.max(0, options.delay ?? 0);
+  const at = audio.currentTime + LEAD + Math.max(0, finite(options.delay, 0));
 
   if (resolved.cue.retrigger === "replace") {
     const previous = latest.get(resolved.key);
     if (previous) fadeVoice(previous, at, REPLACE_FADE);
   }
-  if (active.size >= MAX_VOICES) {
-    const oldest = active.values().next().value;
-    if (oldest) fadeVoice(oldest, at, STEAL_FADE);
+  // Voices stay in `active` until their fade ends, so count and steal only the ones
+  // still sounding. Otherwise every new voice steals the same fading one.
+  let oldest: Voice | undefined;
+  let sounding = 0;
+  for (const voice of active) {
+    if (voice.fading) continue;
+    oldest ??= voice;
+    sounding++;
   }
+  if (oldest && sounding >= MAX_VOICES) fadeVoice(oldest, at, STEAL_FADE);
 
   const rendered = renderCue(audio, output, resolved.cue, resolved.theme, options, held, at);
   if (!rendered) return null;
@@ -224,12 +232,13 @@ function trigger(cue: CueName | Cue, options: PlayOptions, held: boolean): Handl
   }
 
   const handle = new VoiceHandle();
-  const go = () => {
-    if (handle.isCancelled || !enabled) return;
-    handle.attach(startVoice(audio, resolved, options, held));
+  const go = (running = true) => {
+    if (handle.isCancelled) return;
+    // A voice that won't start cancels its handle, so `playing` doesn't stay true
+    handle.attach(running && enabled ? startVoice(audio, resolved, options, held) : null);
   };
   if (audio.state === "running") go();
-  else void whenRunning(audio).then((running) => running && go());
+  else void whenRunning(audio).then(go);
   return handle;
 }
 

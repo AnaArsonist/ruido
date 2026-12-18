@@ -1,6 +1,6 @@
 import { arrange, EMPHASIS_GAIN } from "./cue.js";
 import { insert, sharedSend, type Effect } from "./effect.js";
-import { clamp } from "./layer.js";
+import { clamp, finite } from "./layer.js";
 import { getNoise, type Bus } from "./output.js";
 import { nudge } from "./random.js";
 import type { Cue, Emphasis, PlayOptions, RenderContext, Theme } from "./types.js";
@@ -34,12 +34,12 @@ export function renderCue(
   if (layers.length === 0) return null;
 
   const { vary } = cue;
-  const pitch = 2 ** ((options.pitch ?? 0) / 12) * (vary?.pitch ? nudge(vary.pitch) : 1);
+  const pitch = 2 ** (finite(options.pitch, 0) / 12) * (vary?.pitch ? nudge(vary.pitch) : 1);
   const force = vary?.level ? nudge(vary.level) : 1;
-  const stretch = Math.max(0.1, options.stretch ?? 1) * (vary?.time ? nudge(vary.time) : 1);
+  const stretch = Math.max(0.1, finite(options.stretch, 1)) * (vary?.time ? nudge(vary.time) : 1);
 
   const master = context.createGain();
-  const level = cue.gain * theme.gain * EMPHASIS_GAIN[emphasis] * clamp(options.volume ?? 1, 0, 1);
+  const level = cue.gain * theme.gain * EMPHASIS_GAIN[emphasis] * clamp(finite(options.volume, 1), 0, 1);
   master.gain.value = level;
 
   const owned: AudioNode[] = [master];
