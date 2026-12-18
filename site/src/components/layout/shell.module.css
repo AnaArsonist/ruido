@@ -1,0 +1,161 @@
+.frame {
+  display: flex;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 0 32px;
+}
+
+.column {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 32px;
+  min-width: 0;
+  max-width: 650px;
+  padding: 100px 0;
+}
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  gap: 32px;
+  align-items: flex-start;
+  margin: -24px 0 -8px;
+  padding: 24px 0 8px;
+  background: var(--bg);
+}
+
+.header::after {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  left: 0;
+  height: 24px;
+  background: linear-gradient(var(--bg), transparent);
+  pointer-events: none;
+  content: "";
+}
+
+.title {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.brand {
+  margin: 0;
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 600;
+  font-variation-settings: "opsz" 32;
+  line-height: normal;
+  text-decoration: underline wavy var(--accent);
+  text-decoration-thickness: 10%;
+  text-underline-offset: 12%;
+}
+
+.name {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.heading {
+  margin: 0;
+  font: inherit;
+}
+
+.title p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: normal;
+  letter-spacing: -0.015em;
+}
+
+.links {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.links a {
+  padding: 0 6px;
+  color: var(--faint);
+  font-size: 13px;
+  letter-spacing: -0.015em;
+  text-decoration: none;
+  transition: color 0.15s;
+}
+
+.links a:hover,
+.links a[aria-current="page"] {
+  color: var(--text);
+}
+
+.links .github {
+  display: block;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  background: currentColor;
+  mask: url("/icons/github.svg") center / 18px 18px no-repeat;
+}
+
+.footer {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+  letter-spacing: -0.015em;
+}
+
+.footer a {
+  text-decoration: none;
+  transition: color 0.15s;
+}
+
+.credits {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.byline,
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 0;
+}
+
+.byline {
+  gap: 5px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.byline .author {
+  color: var(--text);
+}
+
+.meta {
+  gap: 16px;
+  color: var(--faint);
+  font-size: 13px;
+}
+
+.meta a {
+  color: var(--faint);
+}
+
+.meta a:hover,
+.meta a[aria-current="page"] {
+  color: var(--text);
+}

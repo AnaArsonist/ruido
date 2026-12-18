@@ -1,0 +1,47 @@
+.wave {
+  display: block;
+  color: var(--wave);
+}
+
+.fluid {
+  width: 100%;
+}
+
+.bar {
+  stroke: currentColor;
+  stroke-linecap: round;
+}
+
+.wave[data-sweep] .bar {
+  animation-duration: 0.7s;
+  animation-timing-function: ease-out;
+  animation-fill-mode: none;
+  animation-delay: calc(var(--i) / var(--n) * var(--span));
+}
+
+.wave[data-sweep="a"] .bar {
+  animation-name: sweep-a;
+}
+
+.wave[data-sweep="b"] .bar {
+  animation-name: sweep-b;
+}
+
+.wave[data-sweep="held"] .bar {
+  animation-name: sweep-a;
+  animation-duration: 1.1s;
+  animation-delay: calc(var(--i) / var(--n) * 0.9s);
+  animation-iteration-count: infinite;
+}
+
+@keyframes sweep-a {
+  from {
+    color: var(--accent);
+  }
+}
+
+@keyframes sweep-b {
+  from {
+    color: var(--accent);
+  }
+}

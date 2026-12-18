@@ -1,0 +1,78 @@
+import { Install } from "@/components/code/install";
+import { DemoRow, Play, Hold } from "@/surfaces/docs/index";
+
+export const metadata = {
+  title: "Getting started • ruido",
+  description: "Install ruido and add layered interaction sounds to any web interface.",
+};
+
+# Getting started
+
+ruido gives interfaces short, layered sounds: a tap for a button, a keystroke for a field, a chord when something succeeds. Every sound is synthesized live with Web Audio from stacked layers, so there are no audio files to load and nothing to download beyond the library itself.
+
+<DemoRow>
+  <Play cue="tap" />
+  <Play cue="select" />
+  <Play cue="open" />
+  <Play cue="success" />
+  <Play cue="error" />
+  <Hold />
+</DemoRow>
+
+## Install
+
+<Install />
+
+ruido is ESM only and has no runtime dependencies. Importing it on the server is safe; sound only plays in the browser.
+
+## Add sounds with attributes
+
+Mark elements with `data-ruido`, then call `bind()` once:
+
+```html
+<button data-ruido>Save</button>
+<input data-ruido placeholder="Search" />
+<select data-ruido>…</select>
+<button data-ruido="open">Show details</button>
+```
+
+```ts
+import { bind } from "@anaarsonist/ruido";
+
+bind();
+```
+
+Buttons play `tap` on click, text fields play `type` on keys that edit text, and selects, checkboxes and radios play `select` on change. Give the attribute a value to pick a different cue. See [Binding to the DOM](/docs/binding) for the details.
+
+## Play from code
+
+Outcomes follow what your app actually did, so play them yourself:
+
+```ts
+import { play, start } from "@anaarsonist/ruido";
+
+const busy = start("loading");
+try {
+  await publish();
+  play("success", { emphasis: "strong" });
+} catch {
+  play("error");
+} finally {
+  busy.release();
+}
+```
+
+`start()` holds a cue until you call `release()` on the handle it returns. `play()` returns the same kind of handle, but lets go on its own.
+
+## Sound settings
+
+```ts
+import { setEnabled, setVolume, unlock } from "@anaarsonist/ruido";
+
+setVolume(0.7);
+setEnabled(false);
+```
+
+Browsers only allow audio after someone interacts with the page. ruido starts audio on the first tap, click or key press, and drops any cue the browser blocks before then. If you have a sound toggle, call `unlock()` in its click handler so audio is ready immediately.
+
+Nothing is stored. Your app owns the controls and where the preference lives.

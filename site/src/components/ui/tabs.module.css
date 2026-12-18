@@ -1,0 +1,83 @@
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+  padding-left: 1px;
+}
+
+.tabs button {
+  position: relative;
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.15s, background-color 0.15s;
+}
+
+.tabs button:hover,
+.tabs button[aria-selected="true"] {
+  color: var(--text);
+}
+
+.tabs[data-variant="text"] button {
+  padding: 0 4px;
+}
+
+.tabs[data-variant="text"] button:first-child {
+  padding-left: 0;
+}
+
+.tabs[data-size="large"] {
+  gap: 8px;
+}
+
+.tabs[data-size="large"] button {
+  font-size: 15px;
+}
+
+.tabs[data-variant="pill"] button {
+  padding: 6px 10px 6px 8px;
+  border-radius: 8px;
+}
+
+.active,
+.hover {
+  position: absolute;
+  inset: 0;
+  border-radius: 8px;
+}
+
+.active {
+  background: var(--surface);
+}
+
+.hover {
+  background: color-mix(in srgb, var(--surface) 55%, transparent);
+}
+
+.icon,
+.label {
+  position: relative;
+}
+
+.icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+}
+
+.icon img {
+  display: block;
+}

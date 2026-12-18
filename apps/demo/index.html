@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ruido</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <header class="top">
+      <div class="brand">
+        <h1>ruido</h1>
+        <p>Layered interaction sounds, synthesized live in the browser.</p>
+      </div>
+      <div class="controls">
+        <div class="segmented" id="themes" role="radiogroup" aria-label="Theme"></div>
+        <div class="segmented" id="emphasis" role="radiogroup" aria-label="Emphasis"></div>
+        <label class="volume">
+          <span>Volume</span>
+          <input id="volume" type="range" min="0" max="1" step="0.01" value="0.8" />
+        </label>
+        <button id="mute" class="pill" aria-pressed="false">Sound on</button>
+      </div>
+    </header>
+
+    <main>
+      <section>
+        <div class="section-head">
+          <h2>Cues</h2>
+          <p>Click a card to play it. Each waveform is rendered offline from the same layers you hear.</p>
+        </div>
+        <div class="grid" id="cues"></div>
+      </section>
+
+      <section id="playground">
+        <div class="section-head">
+          <h2>In a real form</h2>
+          <p>Everything here is wired with <code>data-ruido</code> attributes and one <code>bind()</code> call.</p>
+        </div>
+        <div class="form" id="form">
+          <label class="field">
+            <span>Search</span>
+            <input data-ruido placeholder="Type something…" />
+          </label>
+          <label class="field">
+            <span>Notes</span>
+            <textarea data-ruido rows="2" placeholder="Enter plays a heavier key"></textarea>
+          </label>
+          <label class="field">
+            <span>Plan</span>
+            <select data-ruido>
+              <option>Starter</option>
+              <option>Team</option>
+              <option>Enterprise</option>
+            </select>
+          </label>
+          <label class="check">
+            <input type="checkbox" data-ruido="toggle" />
+            <span>Email me updates</span>
+          </label>
+          <div class="row">
+            <button class="pill" data-ruido="open" id="open-panel">Open panel</button>
+            <button class="pill" data-ruido="warning">Warn</button>
+            <button class="pill" data-ruido="error">Fail</button>
+            <button class="pill primary" data-ruido="success" data-ruido-emphasis="strong">Publish</button>
+          </div>
+          <div class="panel" id="panel" hidden>
+            <p>A panel that opened with air rising over a struck note.</p>
+            <button class="pill" data-ruido="close" id="close-panel">Close</button>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <div class="section-head">
+          <h2>Make your own</h2>
+          <p>Edit the code and it re-renders as you type. Every layer, effect and theme name is in scope. <kbd>⌘</kbd><kbd>↵</kbd> plays.</p>
+        </div>
+        <div class="custom">
+          <div class="editor">
+            <div class="editor-bar">
+              <div class="segmented" id="presets" role="radiogroup" aria-label="Preset"></div>
+              <button class="pill" id="custom-reset">Reset</button>
+            </div>
+            <textarea id="custom-code" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+          </div>
+          <div class="custom-side">
+            <canvas id="custom-wave" width="560" height="160"></canvas>
+            <div class="row">
+              <button class="pill primary" id="custom-play">Play</button>
+              <span class="meta" id="custom-meta"></span>
+            </div>
+            <pre class="error" id="custom-error" hidden></pre>
+          </div>
+        </div>
+      </section>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

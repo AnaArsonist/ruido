@@ -1,0 +1,79 @@
+export const metadata = {
+  title: "Making cues • ruido",
+  description: "Build cues from layers, emphasis, variation and effects.",
+};
+
+# Making cues
+
+A cue is a list of layers that start together, each shaped by its own envelope. `defineCue()` turns that list into something `play()` accepts.
+
+```ts
+import { defineCue, play } from "@anaarsonist/ruido";
+import { tone, noise, knock } from "@anaarsonist/ruido/layers";
+import { room } from "@anaarsonist/ruido/effects";
+
+const pop = defineCue({
+  gain: 1.2,
+  vary: { pitch: 0.02, level: 0.15 },
+  effects: [room({ mix: 0.12 })],
+  layers: [
+    tone({ frequency: 500, glideTo: 1400, glideTime: 0.04, decay: 0.1, peak: 0.08 }),
+    noise({ type: "bandpass", frequency: 3000, decay: 0.006, peak: 0.12, from: "normal" }),
+    knock(180, { decay: 0.03, peak: 0.1, from: "strong" }),
+  ],
+});
+
+play(pop);
+```
+
+Try it in the [playground](/playground): edit any value and the waveform updates as you type.
+
+## Cue options
+
+| Option        | Default     | What it does                                                        |
+| ------------- | ----------- | ------------------------------------------------------------------- |
+| `layers`      | required    | Layers, or arrays of layers. Helpers like `struck()` return arrays. |
+| `gain`        | `1`         | Scales the whole cue.                                               |
+| `vary`        | none        | Random per play, as fractions: `pitch`, `level`, `time`.            |
+| `effects`     | `[]`        | Effects for this cue. See [Effects](/docs/effects).                 |
+| `room`        | `1`         | How much this cue sends to its theme's space.                       |
+| `retrigger`   | `"replace"` | `"replace"` fades the previous play, `"stack"` lets them overlap.   |
+| `minInterval` | `0.02`      | Seconds before the same cue can play again.                         |
+
+## Timing layers
+
+Every layer starts at the same moment unless it has an `offset` in seconds. Offsets are how arpeggios, double taps and swells-under-clicks are built:
+
+```ts
+layers: [
+  struck({ frequency: 1046.5, decay: 0.7, peak: 0.07 }),
+  struck({ frequency: 1568, decay: 0.8, peak: 0.06, offset: 0.075 }),
+  struck({ frequency: 2093, decay: 0.9, peak: 0.04, offset: 0.15, from: "strong" }),
+]
+```
+
+## Emphasis
+
+Give a layer `from: "normal"` to drop it at subtle, or `from: "strong"` to play it only at strong. Ornament goes on `normal`, weight goes on `strong`.
+
+## Envelopes and held sounds
+
+Every layer takes `attack`, `decay`, `peak`, and optionally `sustain`, `release` and `hold`.
+
+- **Percussive:** with no `sustain`, the layer rises over `attack` and falls 60 dB over `decay`.
+- **Sustained:** with `sustain` between 0 and 1, the layer settles at that fraction of its peak. `start()` holds it until `release()`; `play()` holds it for `hold` seconds. Then it falls over `release`.
+
+```ts
+const hum = defineCue({
+  layers: [
+    tone({ frequency: 220, attack: 0.3, sustain: 0.7, release: 0.5, peak: 0.05, tremolo: { rate: 3, depth: 0.3 } }),
+  ],
+});
+
+const handle = start(hum);
+handle.release();
+```
+
+## Putting cues in a theme
+
+A cue made with `defineCue()` drops straight into `defineTheme()`. See [Themes](/docs/themes#making-a-theme).

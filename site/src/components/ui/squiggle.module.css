@@ -1,0 +1,44 @@
+.squiggle {
+  position: relative;
+  display: inline-block;
+  line-height: 1.2;
+}
+
+.line {
+  position: absolute;
+  left: 0;
+  top: 100%;
+  margin-top: -1px;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.line path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.base {
+  stroke: currentColor;
+  stroke-opacity: 0.12;
+}
+
+.paint {
+  stroke: var(--accent);
+  stroke-opacity: 0.7;
+  stroke-dasharray: 1.2 2;
+  stroke-dashoffset: 1.21;
+  transition: stroke-dashoffset 0.5s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+a:hover .paint,
+a:focus-visible .paint {
+  stroke-dashoffset: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .paint {
+    transition: none;
+  }
+}

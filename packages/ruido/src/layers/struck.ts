@@ -1,0 +1,96 @@
+import type { Layer, LayerBase } from "../core/types.js";
+import { noise } from "./noise.js";
+import { tone } from "./tone.js";
+
+export type Material = readonly (readonly [ratio: number, level: number])[];
+
+export const materials = {
+  glass: [[1, 1], [2.756, 0.3], [5.404, 0.1]],
+  marimba: [[1, 1], [3.99, 0.22], [9.85, 0.04]],
+  bell: [[0.5, 0.3], [1, 1], [1.19, 0.4], [1.5, 0.22], [2, 0.3], [2.51, 0.14], [3.01, 0.08]],
+  metal: [[1, 1], [1.594, 0.45], [2.136, 0.32], [2.296, 0.2], [2.653, 0.14]],
+  wood: [[1, 1], [2.57, 0.18], [4.2, 0.05]],
+} as const satisfies Record<string, Material>;
+
+export type MaterialName = keyof typeof materials;
+
+export interface StruckOptions extends LayerBase {
+  frequency: number;
+  material?: MaterialName | Material;
+  hardness?: number;
+  contact?: number;
+  damping?: number;
+  ceiling?: number;
+  shimmer?: number;
+}
+
+const SHORTEST_MODE = 0.03;
+const ORNAMENT_LEVEL = 0.5;
+const STRIKE_ATTACK = 0.0025;
+
+export function struck(options: StruckOptions): Layer[] {
+  const {
+    frequency,
+    material = "glass",
+    hardness = 2500,
+    contact,
+    damping = 0.75,
+    ceiling = 6000,
+    shimmer = 0,
+    decay = 0.4,
+    peak = 0.1,
+    attack = STRIKE_ATTACK,
+    from,
+    offset,
+    pan,
+  } = options;
+  const modes = typeof material === "string" ? materials[material] : material;
+  const shared = { ...(offset !== undefined ? { offset } : {}), ...(pan !== undefined ? { pan } : {}) };
+
+  const layers: Layer[] = modes
+    .filter(([ratio]) => frequency * ratio <= ceiling)
+    .map(([ratio, level]) => {
+      const ornament = level < ORNAMENT_LEVEL;
+      const layerFrom = ornament ? (from ?? "normal") : from;
+      return tone({
+        ...shared,
+        frequency: frequency * ratio,
+        attack,
+        decay: Math.max(SHORTEST_MODE, decay / Math.max(ratio, 1) ** damping),
+        peak: peak * level,
+        ...(layerFrom ? { from: layerFrom } : {}),
+      });
+    });
+
+  if (shimmer > 0) {
+    layers.push(
+      tone({
+        ...shared,
+        frequency,
+        detune: shimmer,
+        attack,
+        decay: decay * 0.9,
+        peak: peak * 0.5,
+        from: from ?? "normal",
+      }),
+    );
+  }
+
+  if (hardness > 0) {
+    layers.push(
+      noise({
+        ...shared,
+        type: "lowpass",
+        frequency: hardness,
+        q: 0.5,
+        track: false,
+        attack: 0.0008,
+        decay: 0.004,
+        peak: contact ?? peak * 1.2,
+        ...(from ? { from } : {}),
+      }),
+    );
+  }
+
+  return layers;
+}

@@ -1,0 +1,31 @@
+import { defineConfig } from "tsup";
+
+export default defineConfig({
+  entry: {
+    index: "src/index.ts",
+    react: "src/react.ts",
+    vue: "src/vue.ts",
+    svelte: "src/svelte.ts",
+    layers: "src/layers/index.ts",
+    effects: "src/effects/index.ts",
+    themes: "src/themes/index.ts",
+    "layers/tone": "src/layers/tone.ts",
+    "layers/noise": "src/layers/noise.ts",
+    "layers/fm": "src/layers/fm.ts",
+    "layers/struck": "src/layers/struck.ts",
+    "layers/kit": "src/layers/kit.ts",
+    "effects/reverb": "src/effects/reverb.ts",
+    "effects/echo": "src/effects/echo.ts",
+    "effects/saturate": "src/effects/saturate.ts",
+    "themes/glass": "src/themes/glass.ts",
+    "themes/wood": "src/themes/wood.ts",
+    "themes/synth": "src/themes/synth.ts",
+  },
+  format: ["esm"],
+  dts: true,
+  splitting: true,
+  treeshake: true,
+  clean: true,
+  target: "es2022",
+  external: ["react", "vue"],
+});

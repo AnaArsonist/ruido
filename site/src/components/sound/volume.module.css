@@ -1,0 +1,91 @@
+.dock {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  height: 28px;
+}
+
+.slider {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 28px;
+  overflow: hidden;
+}
+
+.track {
+  position: relative;
+  flex: 1;
+  height: 4px;
+  margin: 0 12px;
+  border-radius: 999px;
+  background: var(--line);
+  transition: height 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.slider:hover .track,
+.input:focus-visible ~ .track,
+.track[data-active] {
+  height: 6px;
+}
+
+.fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: inherit;
+  background: var(--accent);
+  transition: background-color 0.3s;
+}
+
+.thumb {
+  position: absolute;
+  top: 50%;
+  width: 20px;
+  height: 12px;
+  margin: -6px 0 0 -10px;
+  border-radius: 999px;
+  background: var(--text);
+}
+
+.input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.mute {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition: color 0.15s;
+}
+
+.mute:hover {
+  color: var(--text);
+}
+
+.mute[aria-pressed="true"] {
+  color: var(--faint);
+}
+
+.icon {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  display: block;
+  overflow: visible;
+}

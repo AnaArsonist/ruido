@@ -1,0 +1,65 @@
+export const metadata = {
+  title: "Binding to the DOM • ruido",
+  description: "Wire sounds to markup with data-ruido attributes and bind().",
+};
+
+# Binding to the DOM
+
+`bind()` listens once at the root and plays cues for any element marked with `data-ruido`, including elements added later.
+
+```ts
+import { bind } from "@anaarsonist/ruido";
+
+const unbind = bind();
+```
+
+It returns a function that removes the listeners. You can bind a smaller root, like a component's container, with `bind(element)`. Binding the same root twice is safe: listeners stay until every caller has unbound.
+
+## Attributes
+
+| Attribute             | Meaning                                                   |
+| --------------------- | --------------------------------------------------------- |
+| `data-ruido`          | The cue. Empty uses the trigger's default cue.            |
+| `data-ruido-on`       | Which interaction plays it. Inferred when left out.       |
+| `data-ruido-emphasis` | `subtle`, `normal` or `strong`. Inherited from ancestors. |
+| `data-ruido-theme`    | A registered theme name. Inherited from ancestors.        |
+| `data-ruido-volume`   | `0–1` for this element.                                   |
+| `data-ruido-pitch`    | Semitones up or down.                                     |
+
+When marked elements nest, the innermost one decides, and one event never plays more than one cue.
+
+## Triggers
+
+| `data-ruido-on` | Plays on                                     | Default cue | Inferred for                            |
+| --------------- | -------------------------------------------- | ----------- | --------------------------------------- |
+| `click`         | `click`, so Enter and Space on buttons count | `tap`       | Everything else                         |
+| `key`           | `keydown` that edits text                    | `type`      | Text inputs, textareas, contenteditable |
+| `change`        | `change`                                     | `select`    | Selects, checkboxes, radios, ranges     |
+| `press`         | `pointerdown`, Enter or Space                | `tap`       | Never                                   |
+| `hover`         | Mouse entering the element                   | `select`    | Never                                   |
+| `focus`         | `focusin`                                    | `select`    | Never                                   |
+
+Disabled controls and anything inside `aria-disabled="true"` stay silent.
+
+## Typing
+
+- Printable keys, Space, Enter, Backspace and Delete play.
+- Space plays slightly lower, Backspace lower still, and Enter plays with strong emphasis.
+- Shortcuts, arrows, modifier keys, IME composition and held keys are ignored. Holding Backspace keeps playing until there's nothing left to delete.
+- Password fields never play.
+
+## Attaching from code
+
+`attrs()` turns options into attributes, and `attach()` sets them on an element and binds the document for you:
+
+```ts
+import { attach, attrs } from "@anaarsonist/ruido";
+
+attrs({ cue: "success", emphasis: "strong" });
+
+const handle = attach(button, { cue: "toggle", on: "press" });
+handle.update("close");
+handle.destroy();
+```
+
+The framework adapters are built on these two. See [Frameworks](/docs/frameworks).

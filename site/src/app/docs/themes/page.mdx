@@ -1,0 +1,77 @@
+import { DemoRow, Play } from "@/surfaces/docs/index";
+
+export const metadata = {
+  title: "Themes • ruido",
+  description: "Built-in themes, switching themes and making your own.",
+};
+
+# Themes
+
+A theme is a finished material for every cue. Switching themes changes how a cue sounds, never what it means, and every built-in theme is measured to the same loudness.
+
+| Theme   | Import                      | Character                                                                   |
+| ------- | --------------------------- | --------------------------------------------------------------------------- |
+| `glass` | `@anaarsonist/ruido`        | Default. Glass bars, small knocks, air.                                     |
+| `wood`  | `@anaarsonist/ruido/themes` | Marimba and wood blocks, felt mallets, a warm, damped room.                 |
+| `synth` | `@anaarsonist/ruido/themes` | FM bells and sweeps, a filtered pad, echo on outcomes, saturation on error. |
+
+<DemoRow>
+  <Play cue="success" theme="glass" label="glass" />
+  <Play cue="success" theme="wood" label="wood" />
+  <Play cue="success" theme="synth" label="synth" />
+</DemoRow>
+
+## Switching
+
+```ts
+import { setTheme, play } from "@anaarsonist/ruido";
+import { wood, synth } from "@anaarsonist/ruido/themes";
+
+setTheme(wood);
+play("select", { theme: synth });
+```
+
+Passing a theme object to `setTheme()` or `play()` also registers it, so its name works in markup afterwards:
+
+```html
+<div data-ruido-theme="synth">
+  <button data-ruido>Generate</button>
+</div>
+```
+
+Use `registerTheme()` to make a name available before anything has played it.
+
+## Making a theme
+
+`defineTheme()` takes cues and, optionally, a theme to extend. Cues you leave out come from the base.
+
+```ts
+import { defineTheme, glass } from "@anaarsonist/ruido";
+import { struck, knock } from "@anaarsonist/ruido/layers";
+import { hall } from "@anaarsonist/ruido/effects";
+
+export const chapel = defineTheme({
+  name: "chapel",
+  extends: glass,
+  space: hall({ decay: 3, mix: 0.25 }),
+  cues: {
+    notify: {
+      layers: [
+        struck({ frequency: 784, material: "bell", decay: 2.5, peak: 0.08 }),
+        knock(196, { decay: 0.05, peak: 0.1 }),
+      ],
+    },
+  },
+});
+```
+
+| Option    | What it does                                             |
+| --------- | -------------------------------------------------------- |
+| `name`    | How markup and `setTheme("name")` refer to it.           |
+| `cues`    | Cue definitions or cues made with `defineCue()`.         |
+| `extends` | A theme to inherit cues, gain, room and space from.      |
+| `space`   | The shared reverb every cue rings into. `null` for none. |
+| `room`    | Scales how much every cue sends to the space.            |
+| `gain`    | Scales the whole theme.                                  |
+
+New cue names work too: add `ping` to a theme and `play("ping")` plays it.

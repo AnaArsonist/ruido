@@ -1,0 +1,28 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--faint);
+  cursor: pointer;
+  transition: color 0.15s;
+}
+
+.button:hover,
+.button[data-speaking] {
+  color: var(--text);
+}
+
+.button[data-speaking] {
+  color: var(--accent);
+}
+
+.icon {
+  width: 14px;
+  height: 14px;
+  overflow: visible;
+}

@@ -1,0 +1,30 @@
+export const metadata = {
+  title: "Offline rendering • ruido",
+  description: "Render any cue to an AudioBuffer for waveforms, tests or export.",
+};
+
+# Offline rendering
+
+`renderToBuffer()` renders a cue through the same graph that plays it, into an `AudioBuffer`. Every waveform on this site comes from it.
+
+```ts
+import { renderToBuffer } from "@anaarsonist/ruido";
+
+const buffer = await renderToBuffer("success", { theme: "wood", emphasis: "strong" });
+```
+
+It takes every play option plus:
+
+| Option       | Default | What it does                                               |
+| ------------ | ------- | ---------------------------------------------------------- |
+| `sampleRate` | `48000` | Lower it for quick previews.                               |
+| `tail`       | `true`  | Include the reverb or echo tail. `false` stops at the cue. |
+
+Rendering needs `OfflineAudioContext`, which every modern browser has. It doesn't need a user gesture, so it works on page load.
+
+## Uses
+
+- **Waveforms:** draw the buffer to a canvas, like the cards on the home page.
+- **Measuring:** check peak and loudness when tuning a theme. The built-in themes were balanced this way.
+- **Exporting:** encode the buffer as WAV to use a cue somewhere without Web Audio.
+- **Tests:** in Node, a Web Audio implementation such as `node-web-audio-api` can provide `OfflineAudioContext` so you can render and assert on cues in CI.

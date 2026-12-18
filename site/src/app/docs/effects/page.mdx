@@ -1,0 +1,68 @@
+import { DemoRow, Play } from "@/surfaces/docs/index";
+
+export const metadata = {
+  title: "Effects • ruido",
+  description: "Reverb, echo and saturation on cues and themes.",
+};
+
+# Effects
+
+```ts
+import { reverb, room, hall, echo, saturate } from "@anaarsonist/ruido/effects";
+```
+
+Effects go on a cue with `effects: [...]`, or on a whole theme as its `space`.
+
+<DemoRow>
+  <Play cue="notify" theme="glass" label="glass notify: room" />
+  <Play cue="notify" theme="synth" label="synth notify: echo + reverb" />
+  <Play cue="error" theme="synth" label="synth error: saturation" />
+</DemoRow>
+
+## Send and insert
+
+- **Send effects** (`reverb`, `echo`) are built once per audio context and shared by every cue that uses the same effect object. A cue sends a copy of itself at the effect's `mix` level. They cost almost nothing per play, so create them once at module level, not inside a function that runs on every play.
+- **Insert effects** (`saturate`) run in series on that one play. `mix` blends the processed and dry signal.
+
+## The space
+
+Every theme has a `space`: a send every cue in it rings into. The default is a short, faint `room()` that puts sounds in a space without sounding far. A cue's `room` option scales how much it sends; results that should land, like `success`, use more.
+
+```ts
+defineTheme({ name: "cathedral", extends: glass, space: hall({ decay: 4, mix: 0.3 }), cues: {} });
+```
+
+## reverb
+
+A generated stereo impulse: a few early reflections, then a tail that darkens as it decays.
+
+| Option     | Default | What it does                                         |
+| ---------- | ------- | ---------------------------------------------------- |
+| `decay`    | `1.2`   | Seconds for the tail to fall 60 dB.                  |
+| `predelay` | `0.01`  | Gap before the first reflection.                     |
+| `damping`  | `0.5`   | `0` to `1`: how fast the highs die compared to lows. |
+| `width`    | `1`     | `0` mono to `1` fully wide.                          |
+| `tone`     | `6000`  | Low-pass on what goes in.                            |
+| `mix`      | `0.25`  | Send level.                                          |
+
+`room()` and `hall()` are presets: about 0.3 s and 2.4 s.
+
+## echo
+
+A delay with filtered feedback. By default it ping-pongs between left and right.
+
+```ts
+echo({ time: 0.14, feedback: 0.35, tone: 3000, spread: true, mix: 0.2 });
+```
+
+## saturate
+
+Soft tanh drive with a tone control, for grit and warmth.
+
+```ts
+saturate({ drive: 3, tone: 4000, mix: 1 });
+```
+
+## Your own
+
+See [Writing layers and effects](/docs/writing-layers#effects).

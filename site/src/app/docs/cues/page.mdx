@@ -1,0 +1,68 @@
+import { CueTable, EmphasisRow, DemoRow, Play } from "@/surfaces/docs/index";
+
+export const metadata = {
+  title: "Cues and emphasis • ruido",
+  description: "The eleven built-in cues, emphasis levels and play options.",
+};
+
+# Cues and emphasis
+
+A cue names an interface job, not a sound. Every theme has the same eleven, so code written against `success` keeps working whichever material is active.
+
+<CueTable />
+
+## Emphasis
+
+The one thing ruido can't guess is how much an action matters. Emphasis tells it. Each level is its own arrangement of the cue: `subtle` drops ornament layers, `strong` adds a layer only it plays. It isn't a volume knob.
+
+<EmphasisRow cue="success" />
+<EmphasisRow cue="tap" />
+
+```ts
+play("success", { emphasis: "strong" });
+play("tap", { emphasis: "subtle" });
+```
+
+```html
+<button data-ruido data-ruido-emphasis="subtle">Skip</button>
+<div data-ruido-emphasis="subtle">…a whole quiet toolbar…</div>
+```
+
+## Play options
+
+| Option     | Type                                | What it does                                                 |
+| ---------- | ----------------------------------- | ------------------------------------------------------------ |
+| `emphasis` | `"subtle" \| "normal" \| "strong"`  | Which arrangement plays.                                     |
+| `volume`   | `0–1`                               | Scales this play only.                                       |
+| `pitch`    | semitones                           | Shifts every pitched layer and filter.                       |
+| `pan`      | `-1–1`                              | Places the whole cue left or right.                          |
+| `theme`    | name or theme object                | The material for this play only.                             |
+| `delay`    | seconds                             | Schedules the cue slightly later.                            |
+| `stretch`  | multiplier                          | Lengthens or shortens every envelope and glide.              |
+
+<DemoRow>
+  <Play cue="select" pitch={-5} label="select · pitch −5" />
+  <Play cue="select" pitch={7} label="select · pitch +7" />
+  <Play cue="open" stretch={2} label="open · stretch 2" />
+  <Play cue="tap" pan={-1} label="tap · left" />
+  <Play cue="tap" pan={1} label="tap · right" />
+</DemoRow>
+
+## Which cue?
+
+- **Primary buttons:** `tap`. Secondary buttons: `tap`, subtle.
+- **Menus, tabs, segmented controls, list options:** `select`.
+- **Switches, checkboxes, likes:** `toggle`.
+- **Dialogs, drawers, popovers:** `open` and `close`. Small popovers: subtle.
+- **Saved, synced, copied:** `success`, subtle. Published or paid: `success`, strong.
+- **Partial failure, retrying:** `warning`. Rejected or denied: `error`.
+- **New message, export ready, reminder:** `notify`.
+- **Upload or build in progress:** `start("loading")`, released when it finishes.
+
+Avoid playing a cue per streamed token, on hover, or for numbers that update constantly. Play one cue when the work ends.
+
+## Behaviour
+
+- **One voice per cue:** playing a cue again fades out its previous play instead of stacking, unless the cue is `retrigger: "stack"`. A cap of 32 voices steals the oldest.
+- **Never identical:** frequent cues vary a little on every play. Pitch and force move together, so a harder hit is louder and brighter.
+- **Rate limited:** each cue has a `minInterval` (typing is 35 ms), so bursts don't pile up.

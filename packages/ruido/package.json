@@ -1,0 +1,108 @@
+{
+  "name": "@anaarsonist/ruido",
+  "version": "0.1.0",
+  "description": "Layered interaction sounds for the web, synthesized live with Web Audio. Composable layers, themes and framework adapters, zero runtime dependencies.",
+  "keywords": [
+    "web-audio",
+    "sound",
+    "ui-sounds",
+    "interaction",
+    "synthesis",
+    "fm",
+    "react",
+    "vue",
+    "svelte"
+  ],
+  "author": "Ana (https://x.com/anahoward)",
+  "homepage": "https://ruido.ana.sh",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AnaArsonist/ruido.git",
+    "directory": "packages/ruido"
+  },
+  "bugs": {
+    "url": "https://github.com/AnaArsonist/ruido/issues"
+  },
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./react": {
+      "types": "./dist/react.d.ts",
+      "import": "./dist/react.js"
+    },
+    "./vue": {
+      "types": "./dist/vue.d.ts",
+      "import": "./dist/vue.js"
+    },
+    "./svelte": {
+      "types": "./dist/svelte.d.ts",
+      "import": "./dist/svelte.js"
+    },
+    "./layers": {
+      "types": "./dist/layers.d.ts",
+      "import": "./dist/layers.js"
+    },
+    "./effects": {
+      "types": "./dist/effects.d.ts",
+      "import": "./dist/effects.js"
+    },
+    "./themes": {
+      "types": "./dist/themes.d.ts",
+      "import": "./dist/themes.js"
+    },
+    "./layers/*": {
+      "types": "./dist/layers/*.d.ts",
+      "import": "./dist/layers/*.js"
+    },
+    "./effects/*": {
+      "types": "./dist/effects/*.d.ts",
+      "import": "./dist/effects/*.js"
+    },
+    "./themes/*": {
+      "types": "./dist/themes/*.d.ts",
+      "import": "./dist/themes/*.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "dev": "tsup --watch",
+    "build": "tsup",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "prepublishOnly": "tsc --noEmit && vitest run && tsup"
+  },
+  "peerDependencies": {
+    "react": ">=18",
+    "vue": ">=3"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    },
+    "vue": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "happy-dom": "^21.0.4",
+    "react": "^19.3.1",
+    "tsup": "^9.0.0",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2",
+    "vue": "^3.5.47"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

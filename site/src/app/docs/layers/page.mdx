@@ -1,0 +1,100 @@
+export const metadata = {
+  title: "Layers • ruido",
+  description: "Reference for tone, fm, noise, struck and the kit helpers.",
+};
+
+# Layers
+
+```ts
+import { tone, fm, noise, struck, materials, knock, tick, click, air, thud } from "@anaarsonist/ruido/layers";
+```
+
+Each layer is also at its own path, like `@anaarsonist/ruido/layers/fm`, if you prefer one import per plugin.
+
+## Shared options
+
+Every layer accepts these:
+
+| Option    | Default | What it does                                               |
+| --------- | ------- | ---------------------------------------------------------- |
+| `attack`  | `0.002` | Seconds to reach the peak.                                 |
+| `decay`   | `0.2`   | Seconds to fall 60 dB, or to settle at `sustain`.          |
+| `peak`    | `0.2`   | Level at the end of the attack.                            |
+| `sustain` | `0`     | Fraction of the peak to hold at. `0` means percussive.     |
+| `release` | `0.15`  | Seconds to fall once released.                             |
+| `hold`    | `0.4`   | How long `play()` holds a sustained layer.                 |
+| `offset`  | `0`     | Seconds after the cue starts.                              |
+| `pan`     | `0`     | `-1` left to `1` right.                                    |
+| `from`    | none    | `"normal"` or `"strong"`: the lowest emphasis it plays at. |
+
+## tone
+
+An oscillator.
+
+```ts
+tone({
+  frequency: 440,
+  waveform: "triangle",
+  glideTo: 660,
+  glideTime: 0.1,
+  detune: 5,
+  vibrato: { rate: 5, depth: 8, delay: 0.2 },
+  tremolo: { rate: 4, depth: 0.4 },
+  filter: { type: "lowpass", frequency: 2000, q: 2, glideTo: 400 },
+  decay: 0.5,
+  peak: 0.05,
+});
+```
+
+`waveform` is `sine`, `triangle`, `square` or `sawtooth`. Vibrato depth is in cents; tremolo depth is a fraction of the level. Filters follow the cue's pitch unless `track: false`.
+
+## fm
+
+Two-operator FM: a modulator at `frequency × ratio` bends the carrier's pitch. The `index` sets how bright it is, and letting it fall to `indexTo` over `indexTime` is what makes a bell or pluck darken as it rings.
+
+```ts
+fm({ frequency: 660, ratio: 3.5, index: 4, indexTo: 0.2, indexTime: 0.4, decay: 1.5, peak: 0.06 });
+```
+
+Whole-number ratios sound harmonic; ratios like `1.41` or `3.5` sound metallic. Accepts the same `glideTo`, `vibrato`, `tremolo` and `filter` as `tone`.
+
+## noise
+
+Noise through an optional filter.
+
+```ts
+noise({ color: "pink", type: "bandpass", frequency: 800, glideTo: 3000, q: 1.5, decay: 0.2, peak: 0.15 });
+```
+
+`color` is `white`, `pink` or `brown`. With no `frequency` the noise is unfiltered. Harder strikes (from `vary.level`) open the filter as well as raising the level.
+
+## struck
+
+A struck object built from its modes. It returns several layers: one sine per mode, each dying faster the higher it is, plus a short contact noise for the strike.
+
+```ts
+struck({ frequency: 880, material: "glass", decay: 0.6, peak: 0.08, hardness: 2500, shimmer: 6 });
+```
+
+| Option     | What it does                                                                      |
+| ---------- | --------------------------------------------------------------------------------- |
+| `material` | `glass`, `marimba`, `bell`, `metal`, `wood`, or your own `[ratio, level]` pairs.  |
+| `hardness` | Cutoff of the contact noise. `0` removes it. Felt is about 1000, hard about 3000. |
+| `contact`  | Level of the contact noise.                                                       |
+| `shimmer`  | Adds a detuned copy of the fundamental, in cents, so it beats like real glass.    |
+| `damping`  | How much faster upper modes die. Default `0.75`.                                  |
+| `ceiling`  | Modes above this frequency are left out. Default `6000`.                          |
+
+Quiet upper modes are treated as ornament and drop out at subtle emphasis.
+
+## Kit
+
+Small building blocks for UI sounds. Each takes a frequency and the shared options.
+
+| Helper             | Sound                                                         |
+| ------------------ | ------------------------------------------------------------- |
+| `knock(frequency)` | A sine struck sharp that drops into pitch: the body of a tap. |
+| `tick(frequency)`  | A very short band of noise: a nail or detent.                 |
+| `click(frequency)` | A narrow ring over a wider body: a switch.                    |
+| `air(from, to)`    | Pink noise sweeping between two frequencies: movement.        |
+| `thud(frequency)`  | Low-passed brown noise: something hitting its stop.           |

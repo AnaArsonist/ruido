@@ -1,0 +1,25 @@
+{
+  "name": "ruido-monorepo",
+  "private": true,
+  "type": "module",
+  "packageManager": "bun@1.4.4",
+  "workspaces": [
+    "packages/*",
+    "apps/*",
+    "site"
+  ],
+  "trustedDependencies": [
+    "esbuild"
+  ],
+  "scripts": {
+    "dev": "bun --filter @anaarsonist/ruido --filter site dev",
+    "watch": "bun --filter @anaarsonist/ruido dev",
+    "build": "bun --filter @anaarsonist/ruido build",
+    "site:dev": "bun --filter site dev",
+    "site:build": "bun --filter site build",
+    "demo": "bun --filter demo dev",
+    "test": "bun --filter @anaarsonist/ruido test",
+    "typecheck": "bun --filter '*' typecheck",
+    "lint": "bun --filter site lint"
+  }
+}

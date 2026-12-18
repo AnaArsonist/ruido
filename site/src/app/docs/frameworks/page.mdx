@@ -1,0 +1,71 @@
+import { FrameworkTabs } from "@/components/code/framework-tabs";
+import { USAGE } from "@/content/frameworks";
+
+export const metadata = {
+  title: "Frameworks • ruido",
+  description: "Using ruido with React, Vue and Svelte.",
+};
+
+# Frameworks
+
+The core works anywhere HTML does. The adapters are thin wrappers that handle binding and cleanup for you.
+
+<FrameworkTabs tabs={USAGE} />
+
+## React
+
+```tsx
+import { useBind, useHold, useSound, useTheme, sound } from "@anaarsonist/ruido/react";
+import { wood } from "@anaarsonist/ruido/themes";
+
+function App() {
+  useBind();
+  useTheme(wood);
+  const done = useSound("success");
+  const busy = useHold("loading");
+
+  return (
+    <>
+      <button {...sound({ cue: "tap", emphasis: "subtle" })}>Skip</button>
+      <button onPointerDown={() => busy.start()} onPointerUp={busy.release}>Hold</button>
+    </>
+  );
+}
+```
+
+- `useBind(ref?)` binds the document, or the element in `ref`, for the life of the component.
+- `useSound(cue, options?)` returns a stable function that plays the cue. Options passed when calling it win.
+- `useHold(cue, options?)` returns `start` and `release`, and releases on unmount.
+- `useTheme(theme)` sets the active theme.
+- `sound(param)` spreads `data-ruido` attributes onto an element.
+
+## Vue
+
+```vue
+<script setup>
+import { vSound, useSound, useHold } from "@anaarsonist/ruido/vue";
+
+const done = useSound("success", { emphasis: "strong" });
+</script>
+
+<template>
+  <button v-sound="'tap'">Save</button>
+  <button v-sound="{ cue: 'open', emphasis: 'subtle' }">Menu</button>
+</template>
+```
+
+`vSound` binds the document while any element uses it. `useSound` and `useHold` accept refs.
+
+## Svelte
+
+```svelte
+<script>
+  import { sound, hold, play } from "@anaarsonist/ruido/svelte";
+</script>
+
+<button use:sound={"tap"}>Save</button>
+<button use:sound={{ cue: "toggle", on: "press" }}>Snap</button>
+<button use:hold={"loading"}>Hold me</button>
+```
+
+The Svelte adapter is plain actions, so it needs nothing compiled and works with Svelte 4 and 5.

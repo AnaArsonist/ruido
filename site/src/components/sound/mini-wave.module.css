@@ -1,0 +1,19 @@
+.box {
+  display: flex;
+  flex-shrink: 0;
+}
+
+.wave {
+  color: var(--faint);
+  transition: color 0.35s;
+}
+
+.wave[data-lit] {
+  color: var(--accent);
+  transition-duration: 0.08s;
+}
+
+.wave path {
+  transform-box: fill-box;
+  transform-origin: center;
+}

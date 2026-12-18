@@ -1,0 +1,63 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 8px;
+}
+
+.cue {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  align-items: stretch;
+  padding: 14px 14px 12px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--surface);
+  color: #4d4d4d;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+  transition: color 0.2s, background-color 0.2s;
+}
+
+.cue:hover,
+.cue:focus-visible {
+  color: var(--muted);
+  background: var(--surface-2);
+}
+
+.cue[data-active] {
+  color: var(--accent);
+}
+
+.title {
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+}
+
+.cue .wave {
+  height: 40px;
+  color: inherit;
+}
+
+.cue[data-wide] {
+  grid-column: span 2;
+}
+
+@media (max-width: 440px) {
+  .cue[data-wide] {
+    grid-column: auto;
+  }
+}
+
+.job {
+  color: var(--faint);
+  font-size: 12px;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}

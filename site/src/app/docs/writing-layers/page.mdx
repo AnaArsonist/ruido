@@ -1,0 +1,84 @@
+export const metadata = {
+  title: "Writing layers and effects • ruido",
+  description: "Add new layer types and effects with defineLayer and defineEffect.",
+};
+
+# Writing layers and effects
+
+The built-in layers and effects use the same public API you do, so anything they can do, yours can.
+
+## Layers
+
+A layer type is a function that returns `defineLayer(kind, options, defaults, render)`. `render` runs once per play and gets a render context:
+
+| Field          | What it is                                                      |
+| -------------- | --------------------------------------------------------------- |
+| `context`      | The `AudioContext`, or an `OfflineAudioContext` when rendering. |
+| `destination`  | Where to connect your output.                                   |
+| `time`         | When this layer starts, offset included.                        |
+| `pitch`        | Multiplier to apply to frequencies: play pitch and variation.   |
+| `force`        | How hard this play struck: scale levels and brightness by it.   |
+| `stretch`      | Multiplier for time-based values.                               |
+| `held`         | Whether this play came from `start()`.                          |
+| `noise(color)` | A cached looping noise buffer.                                  |
+
+`buildChain()` gives you the envelope, filter, tremolo and pan, and returns a `voice()` that stops your sources at the right moment.
+
+```ts
+import { buildChain, defineLayer, type LayerBase } from "@anaarsonist/ruido";
+
+export interface PulseOptions extends LayerBase {
+  frequency: number;
+  width?: number;
+}
+
+export function pulse(options: PulseOptions) {
+  return defineLayer("pulse", options, { decay: 0.2 }, (rc, env) => {
+    const chain = buildChain(rc, options, env);
+    const a = rc.context.createOscillator();
+    const b = rc.context.createOscillator();
+    const invert = rc.context.createGain();
+    a.type = b.type = "sawtooth";
+    a.frequency.value = b.frequency.value = options.frequency * rc.pitch;
+    b.detune.value = 1200 * (options.width ?? 0.5);
+    invert.gain.value = -1;
+    a.connect(chain.input);
+    b.connect(invert).connect(chain.input);
+    a.start(rc.time);
+    b.start(rc.time);
+    return chain.voice([a, b]);
+  });
+}
+```
+
+Your layer now takes every shared option: `attack`, `sustain`, `offset`, `pan`, `from` and the rest.
+
+## Effects
+
+An effect is `defineEffect({ kind, mode, mix, tail, build })`. `build(context)` returns an `input` and an `output` node.
+
+- **`mode: "send"`** builds once per context and is shared. Use it for anything with a tail.
+- **`mode: "insert"`** builds per play and runs in series.
+- **`tail`** is how long it rings after its input stops, in seconds, so offline rendering and idle suspension wait for it.
+
+```ts
+import { defineEffect } from "@anaarsonist/ruido";
+
+export function tremble({ rate = 7, depth = 0.6 } = {}) {
+  return defineEffect({
+    kind: "tremble",
+    mode: "insert",
+    build(context) {
+      const gain = context.createGain();
+      const lfo = context.createOscillator();
+      const amount = context.createGain();
+      gain.gain.value = 1 - depth / 2;
+      amount.gain.value = depth / 2;
+      lfo.frequency.value = rate;
+      lfo.connect(amount).connect(gain.gain);
+      lfo.start();
+      return { input: gain, output: gain };
+    },
+  });
+}
+```
