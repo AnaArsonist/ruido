@@ -14,6 +14,7 @@ interface PartsProps {
 }
 
 const LIFT = { type: "spring", stiffness: 500, damping: 30 } as const;
+const RETURN = { bounceStiffness: 700, bounceDamping: 50 };
 
 function Chip({ spec, lanes, span, onAdd, onHover }: { spec: PartSpec } & PartsProps) {
   const dragged = useRef(false);
@@ -39,6 +40,7 @@ function Chip({ spec, lanes, span, onAdd, onHover }: { spec: PartSpec } & PartsP
       drag
       dragSnapToOrigin
       dragMomentum={false}
+      dragTransition={RETURN}
       whileDrag={{ scale: 1.08, zIndex: 30 }}
       whileTap={{ scale: 0.95 }}
       transition={LIFT}
