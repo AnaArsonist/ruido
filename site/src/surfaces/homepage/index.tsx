@@ -14,6 +14,14 @@ export function Homepage() {
   return (
     <>
       <section className={styles.section}>
+        <p className={styles.prose}>
+          Your site already has its own typeface and palette. ruido gives it a
+          sound to match, written in code and synthesized live in the browser:
+          use the built-in cues or program your own.
+        </p>
+      </section>
+
+      <section className={styles.section}>
         <h2>Try it</h2>
         <TryIt />
       </section>
@@ -27,14 +35,15 @@ export function Homepage() {
         <h2>Usage</h2>
         <p className={styles.prose}>
           A cue is one sound for one job: a tap for a button, a keystroke in a
-          field, a chord when something works. Each is built from layers of
-          tones, FM, noise and struck materials, and every theme ships the
-          same eleven, so switching material changes how they sound, not your
-          code.
+          field, a chord when something works. Your code names the cue and the
+          theme decides how it sounds. Every theme ships the same eleven, so
+          changing your site&apos;s sound never means touching the code that
+          plays it.
         </p>
         <p className={styles.prose}>
-          Emphasis rearranges the layers rather than just turning them up. How
-          to build your own is in the{" "}
+          Each cue is a stack of layers: tones, FM, noise and struck materials.
+          Emphasis rearranges them rather than just turning them up. How to
+          write your own is in the{" "}
           <Link
             href="/docs/making-cues"
             data-ruido="tap"
@@ -53,6 +62,45 @@ export function Homepage() {
         <h2>Cues</h2>
         <SoundControls />
         <CueGrid />
+      </section>
+
+      <section className={styles.section}>
+        <h2>Make your own</h2>
+        <p className={styles.prose}>
+          The eleven cues above are a starting point. A cue is a few lines of
+          code: layers with envelopes, a little random variation, an effect or
+          two. Change a frequency or a decay and the sound becomes your
+          site&apos;s, not ruido&apos;s.
+        </p>
+        <p className={styles.prose}>
+          Build one in the{" "}
+          <Link
+            href="/playground"
+            data-ruido="open"
+            data-ruido-emphasis="subtle"
+          >
+            <Squiggle>playground</Squiggle>
+          </Link>
+          : drag layers onto a timeline, hear every change, then copy it into
+          your code. Put your cues in a theme that extends a built-in, and any
+          cue you leave out still plays.{" "}
+          <Link
+            href="/docs/making-cues"
+            data-ruido="tap"
+            data-ruido-emphasis="subtle"
+          >
+            <Squiggle>Making cues</Squiggle>
+          </Link>{" "}
+          and{" "}
+          <Link
+            href="/docs/themes"
+            data-ruido="tap"
+            data-ruido-emphasis="subtle"
+          >
+            <Squiggle>themes</Squiggle>
+          </Link>{" "}
+          cover the API, the same one the built-ins use.
+        </p>
       </section>
     </>
   );

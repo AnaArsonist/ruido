@@ -1,49 +1,45 @@
 "use client";
 
 import { motion } from "motion/react";
-import { useRef, type RefObject } from "react";
-import { PARTS, type Kind, type Part } from "./palette";
+import { useRef, type CSSProperties, type RefObject } from "react";
+import { PART_SPECS, type PartKind, type PartSpec } from "./model";
+import { timeAt } from "./timeline";
 import styles from "./styles.module.css";
 
-export interface DragState {
-  part: Part | null;
-  over: boolean;
+interface PartsProps {
+  lanes: RefObject<HTMLDivElement | null>;
+  span: number;
+  onAdd: (kind: PartKind, offset?: number) => void;
+  onHover: (time: number | null) => void;
 }
-
-interface PaletteProps {
-  target: RefObject<HTMLElement | null>;
-  onAdd: (part: Part) => void;
-  onDrag: (state: DragState) => void;
-}
-
-const GROUPS: { kind: Kind; label: string }[] = [
-  { kind: "layers", label: "Layers" },
-  { kind: "effects", label: "Effects" },
-];
 
 const LIFT = { type: "spring", stiffness: 500, damping: 30 } as const;
 
-function Chip({ part, target, onAdd, onDrag }: { part: Part } & PaletteProps) {
+function Chip({ spec, lanes, span, onAdd, onHover }: { spec: PartSpec } & PartsProps) {
   const dragged = useRef(false);
-  const over = useRef(false);
+  const over = useRef<number | null>(null);
 
-  const inside = (point: { x: number; y: number }) => {
-    const box = target.current?.getBoundingClientRect();
-    if (!box) return false;
+  const locate = (point: { x: number; y: number }): number | null => {
+    const element = lanes.current;
+    if (!element) return null;
+    const box = element.getBoundingClientRect();
     const x = point.x - window.scrollX;
     const y = point.y - window.scrollY;
-    return x >= box.left && x <= box.right && y >= box.top && y <= box.bottom;
+    if (x < box.left || x > box.right || y < box.top - 12 || y > box.bottom + 24) return null;
+    return Math.min(span, timeAt(element, x, span));
   };
 
   return (
     <motion.button
       type="button"
       className={styles.chip}
-      aria-label={`Add ${part.name}`}
+      style={{ "--hue": spec.hue } as CSSProperties}
+      title={`${spec.hint}. Click to add at the start, or drag onto the timeline.`}
+      aria-label={`Add ${spec.kind}`}
       drag
       dragSnapToOrigin
       dragMomentum={false}
-      whileDrag={{ scale: 1.1, zIndex: 20 }}
+      whileDrag={{ scale: 1.08, zIndex: 30 }}
       whileTap={{ scale: 0.95 }}
       transition={LIFT}
       onPointerDown={() => {
@@ -51,42 +47,35 @@ function Chip({ part, target, onAdd, onDrag }: { part: Part } & PaletteProps) {
       }}
       onDragStart={() => {
         dragged.current = true;
-        over.current = false;
-        onDrag({ part, over: false });
+        over.current = null;
       }}
       onDrag={(_, info) => {
-        const now = inside(info.point);
-        if (now === over.current) return;
-        over.current = now;
-        onDrag({ part, over: now });
+        const time = locate(info.point);
+        if (time === over.current) return;
+        over.current = time;
+        onHover(time);
       }}
       onDragEnd={(_, info) => {
-        if (inside(info.point)) onAdd(part);
-        over.current = false;
-        onDrag({ part: null, over: false });
+        const time = locate(info.point);
+        over.current = null;
+        onHover(null);
+        if (time !== null) onAdd(spec.kind, time);
       }}
-      onClick={() => {
-        if (dragged.current) return;
-        onAdd(part);
+      onClick={(event) => {
+        if (dragged.current && event.detail !== 0) return;
+        onAdd(spec.kind);
       }}
     >
-      {part.name}
+      {spec.kind}
     </motion.button>
   );
 }
 
-export function Palette(props: PaletteProps) {
+export function Parts(props: PartsProps) {
   return (
-    <div className={styles.palette}>
-      {GROUPS.map((group) => (
-        <div key={group.kind} className={styles.paletteRow}>
-          <span className={styles.paletteLabel}>{group.label}</span>
-          <div className={styles.chips}>
-            {PARTS.filter((part) => part.kind === group.kind).map((part) => (
-              <Chip key={part.name} part={part} {...props} />
-            ))}
-          </div>
-        </div>
+    <div className={styles.parts} role="group" aria-label="Parts">
+      {PART_SPECS.map((spec) => (
+        <Chip key={spec.kind} spec={spec} {...props} />
       ))}
     </div>
   );

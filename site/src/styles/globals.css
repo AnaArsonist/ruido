@@ -9,6 +9,7 @@
   --faint: #737373;
   --accent: #84caff;
   --wave: #84caff;
+  --focus-ring: color-mix(in srgb, var(--accent) 20%, transparent);
   --mono: var(--font-paper-mono), ui-monospace, "SF Mono", Menlo, monospace;
   --sans: "Allo", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   color-scheme: dark;
@@ -71,8 +72,18 @@ kbd {
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2.5px solid var(--focus-ring);
   outline-offset: 2px;
+}
+
+:where(:focus-visible) {
+  border-radius: 6px;
+}
+
+input,
+textarea,
+[contenteditable] {
+  caret-color: var(--accent);
 }
 
 ::view-transition-old(.page) {
@@ -80,20 +91,29 @@ kbd {
 }
 
 ::view-transition-new(.page) {
-  animation: 260ms cubic-bezier(0.2, 0, 0, 1) 80ms both page-in;
+  animation:
+    260ms cubic-bezier(0.2, 0, 0, 1) 80ms both page-in,
+    320ms cubic-bezier(0.2, 0, 0, 1) both page-settle;
 }
 
-::view-transition-group(.glide) {
+::view-transition-group(.glide),
+::view-transition-group(header) {
   animation-duration: 320ms;
   animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
 }
 
-::view-transition-old(.glide) {
+::view-transition-group(header) {
+  z-index: 1;
+}
+
+::view-transition-old(.glide),
+::view-transition-old(header) {
   animation: none;
   opacity: 0;
 }
 
-::view-transition-new(.glide) {
+::view-transition-new(.glide),
+::view-transition-new(header) {
   animation: none;
 }
 
@@ -108,7 +128,12 @@ kbd {
   from {
     opacity: 0;
     filter: blur(2px);
-    transform: translateY(6px);
+  }
+}
+
+@keyframes page-settle {
+  from {
+    transform: translateY(calc(6px - var(--page-shift, 0px)));
   }
 }
 

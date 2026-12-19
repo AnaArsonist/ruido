@@ -58,6 +58,11 @@
   text-underline-offset: 12%;
 }
 
+.brand:focus-visible {
+  outline: none;
+  color: var(--accent);
+}
+
 .name {
   display: flex;
   gap: 6px;

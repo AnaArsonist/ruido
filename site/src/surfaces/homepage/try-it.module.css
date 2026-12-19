@@ -102,7 +102,6 @@
   border-radius: 10px;
   background: var(--bg);
   color: var(--text);
-  caret-color: var(--accent);
   font: inherit;
   font-size: 12px;
   line-height: 1.55;

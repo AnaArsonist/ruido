@@ -17,13 +17,13 @@ src/
     code/               code blocks, syntax highlighting, install and framework tabs
     layout/             the shell (header and footer), author card, pronunciation
     sound/              sound settings provider, controls, volume, waveforms
-    ui/                 tabs, dropdown, squiggle underline
+    ui/                 tabs, dropdown, squiggle underline, custom text caret
   content/              site constants and framework usage samples
   og/                   the Open Graph image template, logo and its fonts
   surfaces/             page-level compositions
     docs/               sidebar, pager and live demos used by the MDX pages
     homepage/           try-it demos and the cue grid
-    playground/         editor, compiler, presets and the drag-and-drop palette
+    playground/         studio, timeline, inspector, cue cards, pack bar, model and codegen
   styles/globals.css    colour tokens and base styles
   mdx-components.tsx    how MDX renders code, headings and links
 ```

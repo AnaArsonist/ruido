@@ -2,23 +2,46 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ViewTransition, type ReactNode } from "react";
+import { useEffect, useRef, ViewTransition, type ReactNode } from "react";
 import { REPO_URL, VERSION } from "@/content/site";
 import { Author } from "./author";
 import { Pronounce } from "./pronounce";
 import { Volume } from "@/components/sound/volume";
+import { Caret } from "@/components/ui/caret";
 import styles from "./shell.module.css";
 
-const TAGLINE = "Interaction sounds, built from layers.";
+const TAGLINE = "A signature sound for every site.";
 
 export function Shell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const home = pathname === "/";
+  const header = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    const reset = () => root.style.setProperty("--page-shift", "0px");
+    const measure = (event: MouseEvent) => {
+      const bar = header.current;
+      const column = bar?.parentElement;
+      const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>("a[href]") : null;
+      if (!bar || !column || !link) return;
+      const internal = link.origin === location.origin && link.pathname !== location.pathname && !link.target && !link.hasAttribute("download");
+      if (!internal || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return reset();
+      const resting = column.getBoundingClientRect().top + window.scrollY + parseFloat(getComputedStyle(column).paddingTop) + parseFloat(getComputedStyle(bar).marginTop);
+      root.style.setProperty("--page-shift", `${Math.max(0, resting - bar.getBoundingClientRect().top)}px`);
+    };
+    document.addEventListener("click", measure, true);
+    window.addEventListener("popstate", reset);
+    return () => {
+      document.removeEventListener("click", measure, true);
+      window.removeEventListener("popstate", reset);
+    };
+  }, []);
 
   return (
     <div className={styles.frame}>
       <main className={styles.column}>
-        <header className={styles.header}>
+        <header ref={header} className={styles.header} style={{ viewTransitionName: "header" }}>
           <div className={styles.title}>
             <div className={styles.name}>
               {home ? (
@@ -49,7 +72,7 @@ export function Shell({ children }: { children: ReactNode }) {
           </nav>
         </header>
 
-        <ViewTransition update="page" default="none">
+        <ViewTransition name={`page${pathname.replace(/[^\w-]/g, "-")}`} update="page" default="none">
           {children}
         </ViewTransition>
 
@@ -79,6 +102,7 @@ export function Shell({ children }: { children: ReactNode }) {
           </footer>
         </ViewTransition>
       </main>
+      <Caret />
     </div>
   );
 }
