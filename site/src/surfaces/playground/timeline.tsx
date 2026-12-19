@@ -1,5 +1,6 @@
 "use client";
 
+import { TextMorph } from "torph/react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
   Fragment,
@@ -771,7 +772,7 @@ export function Timeline(props: TimelineProps) {
             }}
           >
             <span ref={outLabel} className={styles.outLabel}>
-              out <span>{gainText ? `peak ${gainText}` : ""}</span>
+              out <TextMorph as="span" respectReducedMotion>{gainText ? `peak ${gainText}` : ""}</TextMorph>
             </span>
             {wave && width > 0 ? (
               <div className={styles.waveLayer} style={{ left: INSET, right: INSET }}>

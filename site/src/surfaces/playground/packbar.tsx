@@ -1,5 +1,6 @@
 "use client";
 
+import { TextMorph } from "torph/react";
 import { AnimatePresence } from "motion/react";
 import { useRef, useState } from "react";
 import { FX_HINTS } from "./fx";
@@ -46,15 +47,17 @@ export function PackBar({ pack, inherited, canUndo, canRedo, onName, onSpace, on
   return (
     <div className={styles.packBar}>
       <div className={styles.packSettings}>
-        <input
-          className={styles.packName}
-          value={pack.name}
-          spellCheck={false}
-          autoComplete="off"
-          maxLength={40}
-          aria-label="Pack name"
-          onChange={(event) => onName(event.target.value)}
-        />
+        <span className={styles.packNameField}>
+          <input
+            className={styles.packName}
+            value={pack.name}
+            spellCheck={false}
+            autoComplete="off"
+            maxLength={40}
+            aria-label="Pack name"
+            onChange={(event) => onName(event.target.value)}
+          />
+        </span>
         <div className={styles.menuSlot}>
           <Trigger
             ref={spaceTrigger}
@@ -66,7 +69,7 @@ export function PackBar({ pack, inherited, canUndo, canRedo, onName, onSpace, on
             {effective ? (
               <>
                 {effective.kind}
-                <span className={styles.triggerValue}>{mixText(effective.mix)}</span>
+                <TextMorph as="span" className={styles.triggerValue} respectReducedMotion>{mixText(effective.mix)}</TextMorph>
               </>
             ) : (
               NONE

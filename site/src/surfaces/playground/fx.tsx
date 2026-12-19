@@ -1,5 +1,6 @@
 "use client";
 
+import { TextMorph } from "torph/react";
 import { animate, motion, useIsPresent, useMotionValue, useReducedMotion } from "motion/react";
 import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type Ref, type RefObject } from "react";
 import { EFFECT_MODES, EFFECT_PARAMS, roundFrequency, roundParam, type EffectKind, type EffectParamSpec, type EffectPatch, type EffectSlot } from "./model";
@@ -274,7 +275,7 @@ export function FxTag({ slot, arrangement, selected, onPress, onAudition, onNudg
       onKeyDown={onKeyDown}
     >
       <span>{SHORT[slot.kind]}</span>
-      {slot.kind === "saturate" ? <span className={styles.tagValue}>{driveText(slot.drive)}</span> : null}
+      {slot.kind === "saturate" ? <TextMorph as="span" className={styles.tagValue} respectReducedMotion>{driveText(slot.drive)}</TextMorph> : null}
       {mode === "send" ? (
         <span className={styles.bar} aria-hidden="true">
           <span style={{ width: `${clamp(slot.mix, 0, 1) * 100}%` }} />
@@ -384,7 +385,7 @@ export function SpaceTag({ kind, amount, min, max, scrub, onSet, onPress }: Spac
     >
       <span aria-hidden="true">→</span>
       <span>{kind}</span>
-      <span className={styles.tagValue}>{roomText(amount)}</span>
+      <TextMorph as="span" className={styles.tagValue} respectReducedMotion>{roomText(amount)}</TextMorph>
       {readout ? <span className={styles.readout}>{readout}</span> : null}
     </button>
   );

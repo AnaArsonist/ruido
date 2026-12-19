@@ -49,14 +49,40 @@
   min-width: 0;
 }
 
+.packNameField {
+  position: relative;
+  display: inline-flex;
+  margin-right: 6px;
+}
+
+.packNameField::after {
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  height: 2px;
+  background: var(--line);
+  content: "";
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='2'%3E%3Cline x1='1.75' y1='1' x2='4.25' y2='1' stroke='black' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E") round no-repeat left center / 6px 2px;
+  pointer-events: none;
+  transition: background-color 0.15s;
+}
+
+.packName:focus-visible {
+  outline: none;
+}
+
+.packNameField:focus-within::after {
+  background: var(--accent);
+}
+
 .packName {
   min-width: 4ch;
   max-width: 26ch;
-  margin-right: 6px;
   field-sizing: content;
   padding: 2px 0;
   border: 0;
-  border-bottom: 1px dashed var(--line);
+  border-radius: 0;
   outline: none;
   background: none;
   color: var(--text);
@@ -64,11 +90,6 @@
   font-size: 15px;
   font-weight: 500;
   letter-spacing: -0.015em;
-  transition: border-color 0.15s;
-}
-
-.packName:focus {
-  border-bottom-color: var(--accent);
 }
 
 .menuSlot {
@@ -1126,7 +1147,6 @@ button.crumb {
 }
 
 button.crumb:hover {
-  background: var(--surface-2);
   color: var(--text);
 }
 
@@ -1182,7 +1202,6 @@ button.crumb:hover {
 }
 
 .iconButton:hover:not(:disabled) {
-  background: var(--surface-2);
   color: var(--text);
 }
 
@@ -1334,12 +1353,28 @@ button.crumb:hover {
   font-size: 12px;
   text-align: right;
   font-variant-numeric: tabular-nums;
-  transition: background-color 0.15s;
 }
 
-.number input:hover,
-.number input:focus {
-  background: var(--surface-2);
+.numberValue {
+  position: relative;
+  display: inline-flex;
+}
+
+.numberValue[data-morph] input {
+  color: transparent;
+}
+
+.numberMorph {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 2px 4px;
+  color: var(--code);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
 }
 
 .effectList {
@@ -1370,7 +1405,10 @@ button.crumb:hover {
 }
 
 .addButton {
-  padding: 2px 6px;
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  padding: 2px 6px 2px 5px;
   border: 0;
   border-radius: 5px;
   background: none;
@@ -1385,9 +1423,12 @@ button.crumb:hover {
     color 0.15s;
 }
 
+.addIcon {
+  flex: none;
+}
+
 .addButton:hover,
 .addButton[aria-expanded="true"] {
-  background: var(--surface-2);
   color: var(--text);
 }
 
@@ -1433,10 +1474,6 @@ button.crumb:hover {
   letter-spacing: -0.02em;
   cursor: pointer;
   transition: background-color 0.15s;
-}
-
-.effectName:hover {
-  background: var(--surface-2);
 }
 
 .effectIndex {

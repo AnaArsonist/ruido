@@ -1,6 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { TextMorph } from "torph/react";
 import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { MaterialName } from "@anaarsonist/ruido/layers";
 import { EffectMenu, FX_HINTS, primarySpec, Segmented } from "./fx";
@@ -73,6 +74,7 @@ interface FieldProps {
 export function Field({ label, value, scale, format, parse, unit, limit, onChange }: FieldProps) {
   const id = useId();
   const [draft, setDraft] = useState<string | null>(null);
+  const [editing, setEditing] = useState(false);
   const shown = draft ?? format(value);
 
   const submit = () => {
@@ -96,20 +98,31 @@ export function Field({ label, value, scale, format, parse, unit, limit, onChang
         style={{ "--fill": `${(toSlider(value, scale) / RESOLUTION) * 100}%` } as CSSProperties}
       />
       <span className={styles.number}>
-        <input
-          aria-label={`${label} value`}
-          value={shown}
-          inputMode="decimal"
-          onChange={(event) => setDraft(event.target.value)}
-          onBlur={submit}
-          onKeyDown={(event) => {
-            if (event.key === "Enter") submit();
-            if (event.key === "Escape") {
-              event.stopPropagation();
-              setDraft(null);
-            }
-          }}
-        />
+        <span className={styles.numberValue} data-morph={editing ? undefined : true}>
+          <input
+            aria-label={`${label} value`}
+            value={shown}
+            inputMode="decimal"
+            onChange={(event) => setDraft(event.target.value)}
+            onFocus={() => setEditing(true)}
+            onBlur={() => {
+              setEditing(false);
+              submit();
+            }}
+            onKeyDown={(event) => {
+              if (event.key === "Enter") submit();
+              if (event.key === "Escape") {
+                event.stopPropagation();
+                setDraft(null);
+              }
+            }}
+          />
+          {editing ? null : (
+            <span className={styles.numberMorph} aria-hidden="true">
+              <TextMorph respectReducedMotion>{shown}</TextMorph>
+            </span>
+          )}
+        </span>
         {unit ? <span>{unit}</span> : null}
       </span>
     </div>
@@ -415,9 +428,12 @@ function EffectList({ cue, scope, row, label, onSelect, onCue, onTry }: EffectLi
   return (
     <div className={styles.effectList}>
       <div className={styles.effectListHead}>
-        <span className={styles.effectListTitle}>→ effects{effects.length ? <span> {effects.length}</span> : null}</span>
+        <span className={styles.effectListTitle}>→ effects{effects.length ? <span> <TextMorph as="span" respectReducedMotion>{String(effects.length)}</TextMorph></span> : null}</span>
         <button ref={plus} type="button" className={styles.addButton} aria-haspopup="menu" aria-expanded={menu} onClick={() => setMenu(!menu)}>
-          + Add effect
+          <svg className={styles.addIcon} width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+            <path d="M6 2v8M2 6h8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+          </svg>
+          Add effect
         </button>
         <AnimatePresence>
           {menu ? (
@@ -532,7 +548,7 @@ export function Inspector({ cue, selected, span, space, onSelect, onCue, onAudit
     onSelect(neighbour?.id ?? ("cue" in at.scope ? OUT : at.scope.clip));
   };
 
-  let hint: ReactNode = `${cue.clips.length} ${cue.clips.length === 1 ? "layer" : "layers"}`;
+  let hint: ReactNode = <TextMorph as="span" respectReducedMotion>{`${cue.clips.length} ${cue.clips.length === 1 ? "layer" : "layers"}`}</TextMorph>;
   let actions: ReactNode = null;
   let body: ReactNode;
   let bodyKey: string;

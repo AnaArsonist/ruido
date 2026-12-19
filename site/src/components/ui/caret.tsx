@@ -14,6 +14,7 @@ const TEXT_TYPES = new Set([
   "",
 ]);
 const GAP = 2;
+const HALF = 0.75;
 const COPIED = [
   "boxSizing",
   "width",
@@ -111,8 +112,10 @@ export function Caret() {
       const borderLeft = parseFloat(style.borderLeftWidth) || 0;
       const paddingTop = parseFloat(style.paddingTop) || 0;
       const paddingBottom = parseFloat(style.paddingBottom) || 0;
-      const left =
-        box.left + borderLeft + marker.offsetLeft - target.scrollLeft + GAP;
+      const next = target.value[start];
+      const trailing = next === undefined || next === "\n";
+      const point = box.left + borderLeft + marker.offsetLeft - target.scrollLeft;
+      const left = point + (trailing ? GAP : -HALF);
       const top = multiline
         ? box.top + borderTop + marker.offsetTop - target.scrollTop
         : box.top +
@@ -121,19 +124,19 @@ export function Caret() {
           (target.clientHeight - paddingTop - paddingBottom - height) / 2;
 
       if (
-        left < box.left ||
-        left > box.right ||
+        point < box.left - 1 ||
+        point > box.right + 1 ||
         top + height < box.top ||
         top > box.bottom
       )
         return hide();
 
-      const hit = document.elementFromPoint(left, top + height / 2);
+      const hit = document.elementFromPoint(Math.min(Math.max(point, box.left + 1), box.right - 1), top + height / 2);
       if (!hit || (hit !== target && !target.contains(hit))) return hide();
 
-      const next = `${left.toFixed(2)},${top.toFixed(2)},${height.toFixed(2)},${target.value.length}`;
-      if (next === last) return;
-      last = next;
+      const key = `${left.toFixed(2)},${top.toFixed(2)},${height.toFixed(2)},${target.value.length}`;
+      if (key === last) return;
+      last = key;
       delete caret.dataset.hidden;
       caret.style.transform = `translate(${left}px, ${top}px)`;
       caret.style.height = `${height}px`;
