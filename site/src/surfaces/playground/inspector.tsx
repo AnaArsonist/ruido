@@ -68,10 +68,11 @@ interface FieldProps {
   parse?: (text: string) => number | null;
   unit?: string;
   limit?: { min: number; max: number };
+  reset?: number;
   onChange: (value: number) => void;
 }
 
-export function Field({ label, value, scale, format, parse, unit, limit, onChange }: FieldProps) {
+export function Field({ label, value, scale, format, parse, unit, limit, reset, onChange }: FieldProps) {
   const id = useId();
   const [draft, setDraft] = useState<string | null>(null);
   const [editing, setEditing] = useState(false);
@@ -95,6 +96,7 @@ export function Field({ label, value, scale, format, parse, unit, limit, onChang
         max={RESOLUTION}
         value={toSlider(value, scale)}
         onChange={(event) => onChange(fromSlider(Number(event.target.value), scale))}
+        onDoubleClick={reset === undefined || reset === value ? undefined : () => onChange(reset)}
         style={{ "--fill": `${(toSlider(value, scale) / RESOLUTION) * 100}%` } as CSSProperties}
       />
       <span className={styles.number}>
@@ -168,7 +170,7 @@ const fixed = (places: number) => (value: number) => String(Math.round(value * 1
 const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
 const FREQUENCY: Scale = { min: 30, max: 12000, log: true };
-const PEAK: Scale = { min: 0.004, max: 0.6, log: true };
+const PEAK: Scale = { min: 0.004, max: 1, log: true };
 const WAVEFORMS: Waveform[] = ["sine", "triangle", "square", "sawtooth"];
 const MATERIALS: MaterialName[] = ["glass", "marimba", "bell", "metal", "wood"];
 const FILTERS: FilterType[] = ["lowpass", "bandpass", "highpass"];
@@ -240,7 +242,7 @@ function ClipFields({ clip, span, onEdit }: { clip: Clip; span: number; onEdit: 
       {hasQ ? (
         <Field label="Q" value={clip.q ?? Q_DEFAULT[clip.kind] ?? 1} scale={{ min: 0.3, max: 20, log: true }} format={fixed(2)} onChange={set("q")} />
       ) : null}
-      <Field label="Pan" value={clip.pan ?? 0} scale={{ min: -1, max: 1, step: 0.01 }} format={fixed(2)} onChange={set("pan")} />
+      <Field label="Pan" value={clip.pan ?? 0} scale={{ min: -1, max: 1, step: 0.01 }} format={fixed(2)} reset={0} onChange={set("pan")} />
       <Choice
         label="Plays at"
         items={FROM_ITEMS}
@@ -282,6 +284,7 @@ interface EffectFieldsProps {
 }
 
 export function EffectFields({ kind, values, onTune }: EffectFieldsProps) {
+  const defaults = createEffect(kind) as unknown as Record<string, unknown>;
   return (
     <>
       {paramOrder(kind).map((spec) =>
@@ -299,6 +302,7 @@ export function EffectFields({ kind, values, onTune }: EffectFieldsProps) {
             label={capital(spec.label)}
             value={Number(values[spec.key] ?? 0)}
             {...paramField(spec)}
+            reset={Number(defaults[spec.key] ?? 0)}
             onChange={(value) => onTune({ [spec.key]: value }, spec.key)}
           />
         ),
@@ -605,6 +609,7 @@ export function Inspector({ cue, selected, span, space, onSelect, onCue, onAudit
             value={cue.gain}
             scale={{ min: 0.25, max: 3, step: 0.01 }}
             format={fixed(2)}
+            reset={1}
             onChange={(gain) => onCue((current) => (current.gain === gain ? current : { ...current, gain }), `${cue.id}:gain`)}
           />
           <Field
@@ -613,6 +618,7 @@ export function Inspector({ cue, selected, span, space, onSelect, onCue, onAudit
             scale={ROOM_RANGE}
             format={fixed(2)}
             unit="×"
+            reset={1}
             onChange={(amount) => onCue((current) => withRoom(current, amount), `room:${cue.id}`)}
           />
           <span className={styles.fieldNote}>

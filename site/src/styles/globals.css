@@ -137,7 +137,7 @@ textarea,
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: reduce), (hover: none) and (pointer: coarse) {
   ::view-transition-group(*),
   ::view-transition-old(*),
   ::view-transition-new(*) {

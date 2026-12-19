@@ -504,17 +504,6 @@ export function Studio() {
       } else if (mod && event.key.toLowerCase() === "d" && selected) {
         event.preventDefault();
         duplicate(selected);
-      } else if (event.key === " " && !mod) {
-        const target = event.target as HTMLElement | null;
-        if (
-          target &&
-          target !== document.body &&
-          target.tagName === "BUTTON" &&
-          !target.closest("[data-lane]")
-        )
-          return;
-        event.preventDefault();
-        toggleCue();
       } else if (
         event.key.toLowerCase() === "e" &&
         !mod &&
@@ -536,8 +525,20 @@ export function Studio() {
         setSelected(parentOf(selected));
       }
     };
+    const onSpace = (event: KeyboardEvent) => {
+      if (event.key !== " " || event.metaKey || event.ctrlKey || event.altKey || editable(event.target)) return;
+      event.preventDefault();
+      event.stopPropagation();
+      if (event.type === "keydown" && !event.repeat) toggleCue();
+    };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    window.addEventListener("keydown", onSpace, true);
+    window.addEventListener("keyup", onSpace, true);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("keydown", onSpace, true);
+      window.removeEventListener("keyup", onSpace, true);
+    };
   }, [
     undo,
     redo,
