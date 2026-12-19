@@ -55,6 +55,12 @@
   white-space: nowrap;
 }
 
+.popover[data-plain] .itemName {
+  font-family: inherit;
+  font-size: 13px;
+  letter-spacing: -0.01em;
+}
+
 .itemHint {
   flex: 1;
   color: var(--faint);

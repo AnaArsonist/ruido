@@ -22,7 +22,7 @@ import {
   TEMPLATE_NAMES,
   type PackCue,
 } from "./model";
-import { TemplateMenu, Trigger } from "./popover";
+import { MenuItem, Popover, TemplateMenu, Trigger } from "./popover";
 import styles from "./styles.module.css";
 
 const PRESS = { type: "spring", stiffness: 500, damping: 30 } as const;
@@ -67,6 +67,7 @@ interface CardProps {
   onSelect: () => void;
   onRemove: () => void;
   onRename: (name: string) => void;
+  onDuplicate: () => void;
   ref?: Ref<HTMLDivElement>;
 }
 
@@ -120,6 +121,8 @@ function NameField({ name, others, onProblem, onDone }: NameFieldProps) {
   );
 }
 
+const NO_ANCHOR = { current: null };
+
 const onTitle = (event: MouseEvent) =>
   (event.target as HTMLElement).closest("[data-title]") !== null;
 
@@ -133,6 +136,7 @@ function Card({
   onSelect,
   onRemove,
   onRename,
+  onDuplicate,
   ref,
 }: CardProps) {
   const settled = useDebounced(cue, 200);
@@ -145,6 +149,12 @@ function Card({
   const [playing, setPlaying] = useState(0);
   const [editing, setEditing] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
+  const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
+  const card = useRef<HTMLButtonElement>(null);
+  const closeMenu = (refocus: boolean) => {
+    setMenu(null);
+    if (refocus) card.current?.focus();
+  };
 
   useEffect(() => {
     if (!armed) return;
@@ -165,6 +175,7 @@ function Card({
       className={styles.cardSlot}
       data-armed={armed || undefined}
       data-editing={editing || undefined}
+      data-menu={menu ? true : undefined}
       data-problem={editing && problem ? true : undefined}
       initial={reduced ? false : GONE}
       animate={HERE}
@@ -173,8 +184,17 @@ function Card({
       whileTap={editing ? undefined : { scale: 0.97, transition: PRESS }}
       transition={reduced ? { duration: 0 } : SETTLE}
       onPointerLeave={() => setArmed(false)}
+      onContextMenu={(event) => {
+        if (editing) return;
+        event.preventDefault();
+        const box = event.currentTarget.getBoundingClientRect();
+        const keyboard = event.clientX === 0 && event.clientY === 0;
+        setArmed(false);
+        setMenu({ x: keyboard ? 12 : event.clientX - box.left, y: keyboard ? box.height / 2 : event.clientY - box.top });
+      }}
     >
       <motion.button
+        ref={card}
         type="button"
         className={styles.card}
         aria-label={`${cue.name}: ${describe(cue)}`}
@@ -211,6 +231,29 @@ function Card({
         />
         <TextMorph className={styles.cardJob}>{caption}</TextMorph>
       </motion.button>
+      <AnimatePresence>
+        {menu ? (
+          <Popover label={`${cue.name} actions`} anchor={NO_ANCHOR} className={styles.cardMenu} style={{ left: menu.x, top: menu.y }} plain onClose={closeMenu}>
+            <MenuItem
+              onSelect={() => {
+                setMenu(null);
+                onDuplicate();
+              }}
+            >
+              Duplicate
+            </MenuItem>
+            <MenuItem
+              onSelect={() => {
+                setMenu(null);
+                setProblem(null);
+                setEditing(true);
+              }}
+            >
+              Rename
+            </MenuItem>
+          </Popover>
+        ) : null}
+      </AnimatePresence>
       {editing ? (
         <NameField
           name={cue.name}
@@ -274,6 +317,7 @@ interface CardsProps {
   onTry: (template: string) => void;
   onRemove: (id: string) => void;
   onRename: (id: string, name: string) => void;
+  onDuplicate: (id: string) => void;
 }
 
 function NewCard({
@@ -343,6 +387,7 @@ export function CueCards({
   onTry,
   onRemove,
   onRename,
+  onDuplicate,
 }: CardsProps) {
   const names = cues.map((cue) => cue.name);
 
@@ -361,6 +406,7 @@ export function CueCards({
             onSelect={() => onSelect(cue.id)}
             onRemove={() => onRemove(cue.id)}
             onRename={(name) => onRename(cue.id, name)}
+            onDuplicate={() => onDuplicate(cue.id)}
           />
         ))}
         <NewCard key="new" onAdd={onAdd} onTry={onTry} />

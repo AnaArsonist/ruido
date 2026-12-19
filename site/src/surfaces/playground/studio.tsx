@@ -16,6 +16,7 @@ import {
   addEffect,
   buildCue,
   copyClip,
+  copyCue,
   copyEffect,
   createClip,
   CUE_SCOPE,
@@ -374,6 +375,7 @@ export function Studio() {
     [cue.clips, updateCue],
   );
 
+  const [fresh, setFresh] = useState<string | null>(null);
   const duplicate = useCallback(
     (id: string) => {
       const source = cue.clips.find((item) => item.id === id);
@@ -383,7 +385,8 @@ export function Studio() {
         updateCue((current) =>
           addEffect(current, effect.scope, copy, effect.index + 1),
         );
-        setSelected(copy.id);
+        setFresh(copy.id);
+        setSelected("cue" in effect.scope ? OUT : effect.scope.clip);
         return;
       }
       if (!source) return;
@@ -431,6 +434,22 @@ export function Studio() {
     stopTrial();
     const built = buildCue(fresh);
     if (built.layers.length) play(built, { theme, emphasis });
+  };
+
+  const duplicateCue = (id: string) => {
+    settleFocus();
+    const source = pack.cues.find((item) => item.id === id);
+    if (!source) return;
+    const copy = copyCue(pack, source);
+    commit((current) => {
+      const index = current.cues.findIndex((item) => item.id === id);
+      if (index === -1) return current;
+      const cues = [...current.cues];
+      cues.splice(index + 1, 0, copy);
+      return { ...current, cues };
+    });
+    setActiveId(copy.id);
+    setSelected(null);
   };
 
   const removeCue = (id: string) => {
@@ -598,6 +617,7 @@ export function Studio() {
         onAdd={addCue}
         onTry={tryTemplate}
         onRemove={removeCue}
+        onDuplicate={duplicateCue}
         onRename={(id, name) =>
           commit((current) =>
             current.cues.some((item) => item.id === id && item.name !== name)
@@ -687,6 +707,7 @@ export function Studio() {
           selected={selected}
           span={span}
           space={theme.space ? theme.space.kind : null}
+          fresh={fresh}
           onSelect={select}
           onCue={updateCue}
           onAudition={audition}

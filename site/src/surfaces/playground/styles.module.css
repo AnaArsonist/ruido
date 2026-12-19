@@ -147,6 +147,15 @@
   min-width: 0;
 }
 
+.cardSlot[data-menu] {
+  z-index: 20;
+}
+
+.cardMenu {
+  top: 0;
+  min-width: 140px;
+}
+
 .cardSlot > .card {
   flex: 1;
 }
@@ -745,12 +754,6 @@
 
 .lane {
   position: relative;
-  height: 52px;
-  transition: height 0.24s cubic-bezier(0.2, 0, 0, 1);
-}
-
-.lane[data-effects] {
-  height: 84px;
 }
 
 .lane::before {

@@ -52,6 +52,9 @@ const FLOOR_DB = -48;
 const EDGE_ROOM = 110;
 const DROP_SLOP = 32;
 const INSTANT = { duration: 0 } as const;
+const LANE = 52;
+const LANE_FX = 84;
+const LANE_SPRING = { type: "spring", stiffness: 420, damping: 40 } as const;
 const MENU_WIDTH = 220;
 
 export const OUT = "out";
@@ -484,6 +487,7 @@ export function withRoom(cue: PackCue, amount: number): PackCue {
 const sameTarget = (a: Target | null, b: Target | null) => a === b || (!!a && !!b && a.row === b.row && a.index === b.index && a.x === b.x);
 
 export function Timeline(props: TimelineProps) {
+  const still = useReducedMotion();
   const { cue, span, selected, lanes, wave, ghost, playhead, space, gesture, menu, onCue, onSelect, onAudition, onTry, onTemplate, onMenu } = props;
   const [width, setWidth] = useState(0);
   const [hot, setHot] = useState<string | null>(null);
@@ -701,10 +705,15 @@ export function Timeline(props: TimelineProps) {
                 </span>
               </div>
             ) : (
-              cue.clips.map((clip, index) => (
-                <div
+              <AnimatePresence key={cue.id} initial={false}>
+              {cue.clips.map((clip, index) => (
+                <motion.div
                   key={clip.id}
                   className={styles.lane}
+                  initial={still ? false : { height: 0, opacity: 0, overflow: "clip" }}
+                  animate={{ height: clip.effects?.length ? LANE_FX : LANE, opacity: 1, transitionEnd: { overflow: "visible" } }}
+                  exit={still ? { opacity: 0, transition: INSTANT } : { height: 0, opacity: 0, overflow: "clip" }}
+                  transition={still ? INSTANT : { height: LANE_SPRING, opacity: { duration: 0.16 } }}
                   data-lane=""
                   data-blank=""
                   data-effects={clip.effects?.length ? true : undefined}
@@ -738,8 +747,9 @@ export function Timeline(props: TimelineProps) {
                     menu={menu === clip.id && !pointed}
                     tools={tools}
                   />
-                </div>
-              ))
+                </motion.div>
+              ))}
+              </AnimatePresence>
             )}
           </div>
           <div className={styles.outRow} data-menu-row={OUT} onContextMenu={onContext}>

@@ -361,6 +361,7 @@ type CueEdit = (update: (cue: PackCue) => PackCue, group?: string) => void;
 
 interface EffectBlockProps {
   slot: EffectSlot;
+  enter: boolean;
   index: number;
   count: number;
   scope: EffectScope;
@@ -368,16 +369,16 @@ interface EffectBlockProps {
   onCue: CueEdit;
 }
 
-function EffectBlock({ slot, index, count, scope, onSelect, onCue }: EffectBlockProps) {
+function EffectBlock({ slot, enter, index, count, scope, onSelect, onCue }: EffectBlockProps) {
   const reduced = useReducedMotion();
   return (
     <motion.div
       className={styles.effect}
       layout={reduced ? false : "position"}
-      initial={reduced ? false : { opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={reduced ? { opacity: 0, transition: INSTANT } : { opacity: 0 }}
-      transition={reduced ? INSTANT : { layout: RESIZE, default: FADE }}
+      initial={reduced || !enter ? false : { opacity: 0, height: 0, marginTop: -14, overflow: "clip" }}
+      animate={{ opacity: 1, height: "auto", marginTop: 0, transitionEnd: { overflow: "visible" } }}
+      exit={reduced ? { opacity: 0, transition: INSTANT } : { opacity: 0, height: 0, marginTop: -14, overflow: "clip" }}
+      transition={reduced ? INSTANT : { layout: RESIZE, height: RESIZE, marginTop: RESIZE, default: FADE }}
     >
       <div className={styles.effectHead}>
         <button type="button" className={styles.effectName} onClick={() => onSelect(slot.id)} aria-label={`Show only ${slot.kind}`}>
@@ -419,13 +420,15 @@ interface EffectListProps {
   scope: EffectScope;
   row: string;
   label: string;
+  fresh: string | null;
   onSelect: (id: string) => void;
   onCue: CueEdit;
   onTry: (row: string, slot: EffectSlot) => void;
 }
 
-function EffectList({ cue, scope, row, label, onSelect, onCue, onTry }: EffectListProps) {
+function EffectList({ cue, scope, row, label, fresh, onSelect, onCue, onTry }: EffectListProps) {
   const effects = effectsIn(cue, scope);
+  const [born] = useState(() => new Set(effectsIn(cue, scope).map((slot) => slot.id)));
   const [menu, setMenu] = useState(false);
   const plus = useRef<HTMLButtonElement>(null);
 
@@ -464,9 +467,9 @@ function EffectList({ cue, scope, row, label, onSelect, onCue, onTry }: EffectLi
       {effects.length === 0 ? (
         <p className={styles.empty}>No effects yet. They run in order, top to bottom.</p>
       ) : (
-        <AnimatePresence initial={false}>
+        <AnimatePresence>
           {effects.map((slot, index) => (
-            <EffectBlock key={slot.id} slot={slot} index={index} count={effects.length} scope={scope} onSelect={onSelect} onCue={onCue} />
+            <EffectBlock key={slot.id} slot={slot} enter={!born.has(slot.id) || slot.id === fresh} index={index} count={effects.length} scope={scope} onSelect={onSelect} onCue={onCue} />
           ))}
         </AnimatePresence>
       )}
@@ -521,6 +524,7 @@ export interface InspectorProps {
   selected: string | null;
   span: number;
   space: string | null;
+  fresh: string | null;
   onSelect: (id: string | null) => void;
   onCue: CueEdit;
   onAudition: (id: string) => void;
@@ -529,7 +533,7 @@ export interface InspectorProps {
   onTry: (row: string, slot: EffectSlot) => void;
 }
 
-export function Inspector({ cue, selected, span, space, onSelect, onCue, onAudition, onDuplicate, onRemoveClip, onTry }: InspectorProps) {
+export function Inspector({ cue, selected, span, space, fresh, onSelect, onCue, onAudition, onDuplicate, onRemoveClip, onTry }: InspectorProps) {
   const reduced = useReducedMotion();
   const clip = cue.clips.find((item) => item.id === selected) ?? null;
   const found = !clip && selected && selected !== OUT ? findEffect(cue, selected) : null;
@@ -576,7 +580,7 @@ export function Inspector({ cue, selected, span, space, onSelect, onCue, onAudit
             onEdit={(update, field) => onCue((current) => editClip(current, clip.id, update), `${clip.id}:${field}`)}
           />
         </div>
-        <EffectList cue={cue} scope={{ clip: clip.id }} row={clip.id} label={rowName(clip)} onSelect={onSelect} onCue={onCue} onTry={onTry} />
+        <EffectList cue={cue} scope={{ clip: clip.id }} row={clip.id} label={rowName(clip)} fresh={fresh} onSelect={onSelect} onCue={onCue} onTry={onTry} />
       </>
     );
   } else if (found) {
@@ -625,7 +629,7 @@ export function Inspector({ cue, selected, span, space, onSelect, onCue, onAudit
             {space ? `How much this cue rings into the pack's ${space}.` : "The pack has no space, so this does nothing until you pick one."}
           </span>
         </div>
-        <EffectList cue={cue} scope={CUE_SCOPE} row={OUT} label="the cue output" onSelect={onSelect} onCue={onCue} onTry={onTry} />
+        <EffectList cue={cue} scope={CUE_SCOPE} row={OUT} label="the cue output" fresh={fresh} onSelect={onSelect} onCue={onCue} onTry={onTry} />
       </>
     );
   }

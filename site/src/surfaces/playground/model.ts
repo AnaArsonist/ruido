@@ -606,6 +606,14 @@ export function cueNameProblem(name: string, others: readonly string[]): string 
 
 export const cleanCueName = (text: string) => text.replace(/\s+/g, "-").slice(0, 32);
 
+export function copyCue(pack: Pack, source: PackCue): PackCue {
+  const used = new Set(pack.cues.map((cue) => cue.name));
+  const base = `${source.name.slice(0, 26)}-copy`;
+  let name = base;
+  for (let n = 2; used.has(name); n++) name = `${base}${n}`;
+  return { ...source, id: uid("q"), name, clips: source.clips.map((clip) => copyClip(clip)), effects: source.effects.map(copyEffect) };
+}
+
 export function nextCueName(pack: Pack): string {
   const used = new Set(pack.cues.map((cue) => cue.name));
   const free = BUILTIN_NAMES.find((name) => !used.has(name));

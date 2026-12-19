@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { useCallback, useEffect, useId, useRef, useState, type FocusEvent, type KeyboardEvent, type ReactNode, type Ref, type RefObject } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type CSSProperties, type FocusEvent, type KeyboardEvent, type ReactNode, type Ref, type RefObject } from "react";
 import styles from "./popover.module.css";
 
 const POP = { type: "spring", stiffness: 520, damping: 36 } as const;
@@ -15,13 +15,15 @@ interface PopoverProps {
   anchor: RefObject<HTMLElement | null>;
   align?: "start" | "end";
   className?: string;
+  style?: CSSProperties;
+  plain?: boolean;
   onClose: (refocus: boolean) => void;
   onNavigate?: (item: HTMLElement) => void;
   onPointerLeave?: () => void;
   children: ReactNode;
 }
 
-export function Popover({ label, anchor, align = "start", className, onClose, onNavigate, onPointerLeave, children }: PopoverProps) {
+export function Popover({ label, anchor, align = "start", className, style, plain, onClose, onNavigate, onPointerLeave, children }: PopoverProps) {
   const root = useRef<HTMLDivElement>(null);
   const latest = useRef(onClose);
   const reduced = useReducedMotion();
@@ -78,6 +80,8 @@ export function Popover({ label, anchor, align = "start", className, onClose, on
       aria-label={label}
       className={className ? `${styles.popover} ${className}` : styles.popover}
       data-align={align}
+      style={style}
+      data-plain={plain ? true : undefined}
       initial={reduced ? false : { opacity: 0, scale: 0.96, y: -4 }}
       animate={{ opacity: 1, scale: 1, y: 0 }}
       exit={reduced ? { opacity: 0, transition: INSTANT } : { opacity: 0, scale: 0.96, y: -4 }}
