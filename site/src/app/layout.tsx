@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { Analytics } from "@vercel/analytics/next";
 import type { ReactNode } from "react";
 import { Shell } from "@/components/layout/shell";
 import { SoundProvider } from "@/components/sound/sound-settings";
@@ -28,6 +29,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
         <SoundProvider>
           <Shell>{children}</Shell>
         </SoundProvider>
+        <Analytics />
       </body>
     </html>
   );
