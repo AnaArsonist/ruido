@@ -43,9 +43,14 @@ export function struck(options: StruckOptions): Layer[] {
     from,
     offset,
     pan,
+    effects,
   } = options;
   const modes = typeof material === "string" ? materials[material] : material;
-  const shared = { ...(offset !== undefined ? { offset } : {}), ...(pan !== undefined ? { pan } : {}) };
+  const shared = {
+    ...(offset !== undefined ? { offset } : {}),
+    ...(pan !== undefined ? { pan } : {}),
+    ...(effects ? { effects } : {}),
+  };
 
   const layers: Layer[] = modes
     .filter(([ratio]) => frequency * ratio <= ceiling)

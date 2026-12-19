@@ -142,6 +142,7 @@ export function defineLayer(
     offset: Math.max(0, options.offset ?? 0),
     length: envelopeLength(env),
     ...(options.from ? { from: options.from } : {}),
+    ...(options.effects?.length ? { effects: options.effects } : {}),
     render: (rc) => render(rc, env),
   };
 }

@@ -2,7 +2,7 @@
 
 # ruido
 
-Layered interaction sounds for the web, synthesized live with Web Audio. No audio files, zero runtime dependencies.
+Signature interaction sounds for your site, programmed in code and synthesized live with Web Audio. No audio files, zero runtime dependencies.
 
 **[Docs and playground →](https://ruido.ana.sh)**
 

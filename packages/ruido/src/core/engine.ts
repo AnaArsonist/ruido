@@ -133,8 +133,9 @@ function finishAt(voice: Voice, end: number): void {
   const audio = context;
   if (!audio || !Number.isFinite(end)) return;
   if (voice.timer !== undefined) clearTimeout(voice.timer);
-  tailUntil = Math.max(tailUntil, end + voice.rendered.tail);
-  voice.timer = setTimeout(() => finish(voice), Math.max(0, end - audio.currentTime + CLEANUP_PADDING) * 1000);
+  const { tail, linger } = voice.rendered;
+  tailUntil = Math.max(tailUntil, end + tail);
+  voice.timer = setTimeout(() => finish(voice), Math.max(0, end + linger - audio.currentTime + CLEANUP_PADDING) * 1000);
 }
 
 function fadeVoice(voice: Voice, at: number, duration: number): void {

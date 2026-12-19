@@ -1,7 +1,7 @@
 {
   "name": "@anaarsonist/ruido",
-  "version": "0.1.0",
-  "description": "Layered interaction sounds for the web, synthesized live with Web Audio. Composable layers, themes and framework adapters, zero runtime dependencies.",
+  "version": "0.2.0",
+  "description": "Programmable UI and interaction sounds for the web, synthesized live with Web Audio. Custom cues and themes from composable layers, framework adapters, zero runtime dependencies.",
   "keywords": [
     "web-audio",
     "sound",
