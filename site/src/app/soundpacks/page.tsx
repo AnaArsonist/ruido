@@ -7,7 +7,7 @@ import { Soundpacks } from "@/surfaces/soundpacks/index";
 const DIRECTORY = join(process.cwd(), "src/content/soundpacks");
 
 const sources: Record<string, string> = Object.fromEntries(
-  await Promise.all(SOUNDPACKS.map(async ({ slug }) => [slug, await readFile(join(DIRECTORY, `${slug}.ts`), "utf8")] as const)),
+  await Promise.all(SOUNDPACKS.map(async ({ theme }) => [theme.name, await readFile(join(DIRECTORY, `${theme.name}.ts`), "utf8")] as const)),
 );
 
 export const metadata: Metadata = {

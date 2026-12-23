@@ -17,17 +17,20 @@ export function Soundpacks({ sources }: { sources: Record<string, string> }) {
     <section className={styles.page} aria-label="Soundpacks">
       <Tabs label="Emphasis" items={EMPHASIS_TABS} value={emphasis} onChange={setEmphasis} />
       <ul className={styles.packs}>
-        {SOUNDPACKS.map((pack, index) => (
-          <Pack
-            key={pack.slug}
-            pack={pack}
-            source={sources[pack.slug] ?? ""}
-            emphasis={emphasis}
-            divided={index > 0}
-            open={open === pack.slug}
-            onToggle={() => setOpen((current) => (current === pack.slug ? null : pack.slug))}
-          />
-        ))}
+        {SOUNDPACKS.map((pack, index) => {
+          const { name } = pack.theme;
+          return (
+            <Pack
+              key={name}
+              pack={pack}
+              source={sources[name] ?? ""}
+              emphasis={emphasis}
+              divided={index > 0}
+              open={open === name}
+              onToggle={() => setOpen((current) => (current === name ? null : name))}
+            />
+          );
+        })}
       </ul>
     </section>
   );
