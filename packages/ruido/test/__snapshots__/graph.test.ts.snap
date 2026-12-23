@@ -1,0 +1,364 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`graph of cues without layer effects > glass/close 1`] = `
+{
+  "normal": "22 e7f8edb3b6a07701 tail=0.3280",
+  "normal+pan": "23 0a427cd1442155fb tail=0.3280",
+  "strong": "25 532a2910ff9e961a tail=0.3280",
+  "strong+pan": "26 bc4a6de34977ec6d tail=0.3280",
+  "subtle": "18 bb5fab230479947d tail=0.3280",
+  "subtle+pan": "19 1a3ea9a40b201a4e tail=0.3280",
+}
+`;
+
+exports[`graph of cues without layer effects > glass/error 1`] = `
+{
+  "normal": "31 3d857de075e3196e tail=0.3280",
+  "normal+pan": "32 3ae705d0fdb8a55e tail=0.3280",
+  "strong": "37 26d0884296523b28 tail=0.3280",
+  "strong+pan": "38 09a28901fbd2d4fb tail=0.3280",
+  "subtle": "20 843ba922449d2e34 tail=0.3280",
+  "subtle+pan": "21 b356b72db8dbfe6b tail=0.3280",
+}
+`;
+
+exports[`graph of cues without layer effects > glass/loading 1`] = `
+{
+  "normal": "23 36bf4b9f1e619599 tail=0.3280",
+  "normal+pan": "24 0bef22c361ba1951 tail=0.3280",
+  "strong": "25 366c6a6f6632b455 tail=0.3280",
+  "strong+pan": "26 8cb822828b030750 tail=0.3280",
+  "subtle": "20 0c677b5751ba71f5 tail=0.3280",
+  "subtle+pan": "21 ecb9733b225c1be5 tail=0.3280",
+}
+`;
+
+exports[`graph of cues without layer effects > glass/notify 1`] = `
+{
+  "normal": "21 529c8ba3b9edcc79 tail=0.3280",
+  "normal+pan": "22 7de81c75cd802dd3 tail=0.3280",
+  "strong": "27 3fdcafdf7ea9f2e1 tail=0.3280",
+  "strong+pan": "28 85fe03032db033b5 tail=0.3280",
+  "subtle": "15 4ff25a72a0bbdba4 tail=0.3280",
+  "subtle+pan": "16 cdf91c881356f6c2 tail=0.3280",
+}
+`;
+
+exports[`graph of cues without layer effects > glass/open 1`] = `
+{
+  "normal": "20 61160ddd04ca05cb tail=0.3280",
+  "normal+pan": "21 78dde7267205ee60 tail=0.3280",
+  "strong": "26 9059be7b8bbb0ab9 tail=0.3280",
+  "strong+pan": "27 9c79b3a9daf2d19f tail=0.3280",
+  "subtle": "18 7cf43c62d9f45914 tail=0.3280",
+  "subtle+pan": "19 26c9b18c34f46ce6 tail=0.3280",
+}
+`;
+
+exports[`graph of cues without layer effects > glass/select 1`] = `
+{
+  "normal": "19 0cff8955936791bb tail=0.3280",
+  "normal+pan": "20 bb2790af57ee29ad tail=0.3280",
+  "strong": "21 84c6e61943f31e13 tail=0.3280",
+  "strong+pan": "22 c960e70cb90b1252 tail=0.3280",
+  "subtle": "12 dae88047932440b1 tail=0.3280",
+  "subtle+pan": "13 4820c6b8d8fb146e tail=0.3280",
+}
+`;
+
+exports[`graph of cues without layer effects > glass/success 1`] = `
+{
+  "normal": "28 fbce72909f70117e tail=0.3280",
+  "normal+pan": "29 fa46fa62bbcc5e34 tail=0.3280",
+  "strong": "34 340a084745210475 tail=0.3280",
+  "strong+pan": "35 eb8e4c5c34d94f8e tail=0.3280",
+  "subtle": "20 95f48819b8356de7 tail=0.3280",
+  "subtle+pan": "21 a629afbfb648dec5 tail=0.3280",
+}
+`;
+
+exports[`graph of cues without layer effects > glass/tap 1`] = `
+{
+  "normal": "21 b2f4f8a10663621f tail=0.3280",
+  "normal+pan": "22 1192daf7784b796d tail=0.3280",
+  "strong": "29 9351dfa013c3724e tail=0.3280",
+  "strong+pan": "30 fc640c6996849117 tail=0.3280",
+  "subtle": "12 5161990f901bfb49 tail=0.3280",
+  "subtle+pan": "13 efc5990a2e8fdcf8 tail=0.3280",
+}
+`;
+
+exports[`graph of cues without layer effects > glass/toggle 1`] = `
+{
+  "normal": "18 ebaafaab1053a145 tail=0.3280",
+  "normal+pan": "19 fbc8e66d50a77e83 tail=0.3280",
+  "strong": "20 dde47f2a6486db80 tail=0.3280",
+  "strong+pan": "21 bc58c6b23b6b3514 tail=0.3280",
+  "subtle": "15 6b37a19f018e37d5 tail=0.3280",
+  "subtle+pan": "16 dbe48013f5d6b765 tail=0.3280",
+}
+`;
+
+exports[`graph of cues without layer effects > glass/type 1`] = `
+{
+  "normal": "19 a51258b1af479f0f tail=0.3280",
+  "normal+pan": "20 40cdd9b1df5501cf tail=0.3280",
+  "strong": "22 11c934371e27936d tail=0.3280",
+  "strong+pan": "23 ebce5f79ceb26bbf tail=0.3280",
+  "subtle": "16 6cad50bad367ff30 tail=0.3280",
+  "subtle+pan": "17 4e4925704694d736 tail=0.3280",
+}
+`;
+
+exports[`graph of cues without layer effects > glass/warning 1`] = `
+{
+  "normal": "28 ad09e207f3b62835 tail=0.3280",
+  "normal+pan": "29 484600b210689c5c tail=0.3280",
+  "strong": "34 da1d390d98539da7 tail=0.3280",
+  "strong+pan": "35 c7c2bdc58bbefc5f tail=0.3280",
+  "subtle": "15 4c5c504e807d3c00 tail=0.3280",
+  "subtle+pan": "16 925fc31315fce41d tail=0.3280",
+}
+`;
+
+exports[`graph of cues without layer effects > synth/close 1`] = `
+{
+  "normal": "13 c040fd49f94de583 tail=0.9200",
+  "normal+pan": "14 aca29430f25bd522 tail=0.9200",
+  "strong": "17 8c3a3b616c2a401f tail=0.9200",
+  "strong+pan": "18 f9b0f6a58fe29f4f tail=0.9200",
+  "subtle": "13 540d66d5313068bf tail=0.9200",
+  "subtle+pan": "14 7d63fed858a22e4a tail=0.9200",
+}
+`;
+
+exports[`graph of cues without layer effects > synth/error 1`] = `
+{
+  "normal": "23 3e8bef32a97f5244 tail=0.9200",
+  "normal+pan": "24 79b8a25ce174f4fa tail=0.9200",
+  "strong": "25 1ec2c8f65a590744 tail=0.9200",
+  "strong+pan": "26 4eb632ed6c39c833 tail=0.9200",
+  "subtle": "20 f196d983b5c2e525 tail=0.9200",
+  "subtle+pan": "21 7860b165834b902b tail=0.9200",
+}
+`;
+
+exports[`graph of cues without layer effects > synth/loading 1`] = `
+{
+  "normal": "25 3f8b7f6780650f01 tail=0.9200",
+  "normal+pan": "26 18dbadcbff50201d tail=0.9200",
+  "strong": "27 984cf4eca80704b6 tail=0.9200",
+  "strong+pan": "28 32dc42afb3f110ed tail=0.9200",
+  "subtle": "20 49b7549cb3696dd6 tail=0.9200",
+  "subtle+pan": "21 824e6b4397825ec5 tail=0.9200",
+}
+`;
+
+exports[`graph of cues without layer effects > synth/notify 1`] = `
+{
+  "normal": "27 3ae5686b983325e1 tail=0.9432",
+  "normal+pan": "28 4c98fd10530103be tail=0.9432",
+  "strong": "31 7adcc1b5d7148983 tail=0.9432",
+  "strong+pan": "32 ee0471b35dba1749 tail=0.9432",
+  "subtle": "23 20291e4656483f94 tail=0.9432",
+  "subtle+pan": "24 0c7aec2edbfd3560 tail=0.9432",
+}
+`;
+
+exports[`graph of cues without layer effects > synth/open 1`] = `
+{
+  "normal": "26 180674b6b5d0def0 tail=0.9432",
+  "normal+pan": "27 22bddf44bdbb7afa tail=0.9432",
+  "strong": "28 b49f824c25348c9e tail=0.9432",
+  "strong+pan": "29 c87d9a70f78b8346 tail=0.9432",
+  "subtle": "22 80a298caf42620f4 tail=0.9432",
+  "subtle+pan": "23 8a81b5d124dd4403 tail=0.9432",
+}
+`;
+
+exports[`graph of cues without layer effects > synth/select 1`] = `
+{
+  "normal": "14 9088b7b7983ef011 tail=0.9200",
+  "normal+pan": "15 5950aead6b58ba7f tail=0.9200",
+  "strong": "18 773816268ab14558 tail=0.9200",
+  "strong+pan": "19 f130b367e251e935 tail=0.9200",
+  "subtle": "14 64f39057cdf15ee1 tail=0.9200",
+  "subtle+pan": "15 3d8c1cdf01b16f09 tail=0.9200",
+}
+`;
+
+exports[`graph of cues without layer effects > synth/success 1`] = `
+{
+  "normal": "31 60fdce052b71c5bb tail=0.9432",
+  "normal+pan": "32 976d0c6d48154a67 tail=0.9432",
+  "strong": "35 29a04e0b817aa105 tail=0.9432",
+  "strong+pan": "36 b0f767215ef8be0f tail=0.9432",
+  "subtle": "27 a7f1cabdc32cd183 tail=0.9432",
+  "subtle+pan": "28 6519dbd08e1e3fd2 tail=0.9432",
+}
+`;
+
+exports[`graph of cues without layer effects > synth/tap 1`] = `
+{
+  "normal": "17 431307334c095fe9 tail=0.9200",
+  "normal+pan": "18 07b4e135122beec3 tail=0.9200",
+  "strong": "21 3be5c3f2c3c469e4 tail=0.9200",
+  "strong+pan": "22 715d67ef8a70e2cd tail=0.9200",
+  "subtle": "14 0b97a776a4228f8c tail=0.9200",
+  "subtle+pan": "15 a7c2c103053e455d tail=0.9200",
+}
+`;
+
+exports[`graph of cues without layer effects > synth/toggle 1`] = `
+{
+  "normal": "17 bf37b259dcfad08f tail=0.9200",
+  "normal+pan": "18 4c9f49119d9b8a2f tail=0.9200",
+  "strong": "19 3755a94164091be3 tail=0.9200",
+  "strong+pan": "20 ee7e4e68ba8c565e tail=0.9200",
+  "subtle": "13 28c01632d61b2418 tail=0.9200",
+  "subtle+pan": "14 94ed511df8ea302b tail=0.9200",
+}
+`;
+
+exports[`graph of cues without layer effects > synth/type 1`] = `
+{
+  "normal": "19 c884e7f134997dcb tail=0.9200",
+  "normal+pan": "20 4cf28af1076e0a5f tail=0.9200",
+  "strong": "21 37f6ce103d5675aa tail=0.9200",
+  "strong+pan": "22 39cac87a3ae903a8 tail=0.9200",
+  "subtle": "16 ab58e7550e28ec03 tail=0.9200",
+  "subtle+pan": "17 b9ced1de7647ec24 tail=0.9200",
+}
+`;
+
+exports[`graph of cues without layer effects > synth/warning 1`] = `
+{
+  "normal": "27 89bd4ce200eed99c tail=0.9432",
+  "normal+pan": "28 ca4d0a9c87fb5606 tail=0.9432",
+  "strong": "29 8371afd20eeebfa8 tail=0.9432",
+  "strong+pan": "30 a2fd84d7a53f4345 tail=0.9432",
+  "subtle": "23 860405500738910e tail=0.9432",
+  "subtle+pan": "24 379e3685e93dbe87 tail=0.9432",
+}
+`;
+
+exports[`graph of cues without layer effects > wood/close 1`] = `
+{
+  "normal": "22 8cde435f4e655f71 tail=0.5620",
+  "normal+pan": "23 5aa2d4690f5506e3 tail=0.5620",
+  "strong": "25 7f8a5a3956b62817 tail=0.5620",
+  "strong+pan": "26 8dc54ce53a1d76eb tail=0.5620",
+  "subtle": "18 82d071cfe88bcba5 tail=0.5620",
+  "subtle+pan": "19 d90440f0672fb4da tail=0.5620",
+}
+`;
+
+exports[`graph of cues without layer effects > wood/error 1`] = `
+{
+  "normal": "31 5a94e0cee67d42ac tail=0.5620",
+  "normal+pan": "32 27548593b6dfbc01 tail=0.5620",
+  "strong": "34 49a5baeaae58a430 tail=0.5620",
+  "strong+pan": "35 73096bb1e8d03f1b tail=0.5620",
+  "subtle": "20 57bd57800ed572c2 tail=0.5620",
+  "subtle+pan": "21 d71e859440bb4b52 tail=0.5620",
+}
+`;
+
+exports[`graph of cues without layer effects > wood/loading 1`] = `
+{
+  "normal": "25 a4329194de7d594a tail=0.5620",
+  "normal+pan": "26 15f4a2ba6e8222d8 tail=0.5620",
+  "strong": "27 86b93f7b84c5aae1 tail=0.5620",
+  "strong+pan": "28 c7f4ac0b94574c35 tail=0.5620",
+  "subtle": "22 aeca133572c9906b tail=0.5620",
+  "subtle+pan": "23 6133024b5a568ef1 tail=0.5620",
+}
+`;
+
+exports[`graph of cues without layer effects > wood/notify 1`] = `
+{
+  "normal": "22 54d804703f7c95de tail=0.5620",
+  "normal+pan": "23 92e5cdc92a3746ef tail=0.5620",
+  "strong": "28 6db72f761060b914 tail=0.5620",
+  "strong+pan": "29 56f02e31044db947 tail=0.5620",
+  "subtle": "15 978cbe3c0718db86 tail=0.5620",
+  "subtle+pan": "16 8a9a302275cc7ff8 tail=0.5620",
+}
+`;
+
+exports[`graph of cues without layer effects > wood/open 1`] = `
+{
+  "normal": "22 c31f184baa104521 tail=0.5620",
+  "normal+pan": "23 20c4d6b1bcc01edb tail=0.5620",
+  "strong": "26 e63eba1c169fad3e tail=0.5620",
+  "strong+pan": "27 7aec5990f4e07d92 tail=0.5620",
+  "subtle": "18 e539e3f34adc9229 tail=0.5620",
+  "subtle+pan": "19 b125563a1f463470 tail=0.5620",
+}
+`;
+
+exports[`graph of cues without layer effects > wood/select 1`] = `
+{
+  "normal": "22 028196b187a216e7 tail=0.5620",
+  "normal+pan": "23 7262668f2e93fd6d tail=0.5620",
+  "strong": "24 ac46c307684ddad1 tail=0.5620",
+  "strong+pan": "25 ee9a3f0ba61aca65 tail=0.5620",
+  "subtle": "15 824d34e1956e179b tail=0.5620",
+  "subtle+pan": "16 80ad840ccf7eeac6 tail=0.5620",
+}
+`;
+
+exports[`graph of cues without layer effects > wood/success 1`] = `
+{
+  "normal": "33 df6e3b6b4363709d tail=0.5620",
+  "normal+pan": "34 72b07c355e059e4b tail=0.5620",
+  "strong": "37 e440ec0de86f121b tail=0.5620",
+  "strong+pan": "38 493becb38d60fe35 tail=0.5620",
+  "subtle": "20 40e18139a831d883 tail=0.5620",
+  "subtle+pan": "21 a9c7b448b447b4e2 tail=0.5620",
+}
+`;
+
+exports[`graph of cues without layer effects > wood/tap 1`] = `
+{
+  "normal": "21 92b293480ad0829e tail=0.5620",
+  "normal+pan": "22 b3c4ee28b7cc792e tail=0.5620",
+  "strong": "27 e5fce95d9d7e7b93 tail=0.5620",
+  "strong+pan": "28 55e5b97342c0bce5 tail=0.5620",
+  "subtle": "15 82ae58e138a700f7 tail=0.5620",
+  "subtle+pan": "16 fa8ec900a6dfd4d2 tail=0.5620",
+}
+`;
+
+exports[`graph of cues without layer effects > wood/toggle 1`] = `
+{
+  "normal": "17 5c2ef09ad182c250 tail=0.5620",
+  "normal+pan": "18 f655b7f8d96cdaea tail=0.5620",
+  "strong": "20 6c290dabc8c92669 tail=0.5620",
+  "strong+pan": "21 029fde4e72f3ca6c tail=0.5620",
+  "subtle": "15 4b322425b380b607 tail=0.5620",
+  "subtle+pan": "16 8c269edf6dd4894d tail=0.5620",
+}
+`;
+
+exports[`graph of cues without layer effects > wood/type 1`] = `
+{
+  "normal": "18 ca58c1bb9e32eb95 tail=0.5620",
+  "normal+pan": "19 c75f4ee85bf4c556 tail=0.5620",
+  "strong": "21 76a5bce47b6f44b6 tail=0.5620",
+  "strong+pan": "22 628eb0a952f29d97 tail=0.5620",
+  "subtle": "15 29c6f86025107252 tail=0.5620",
+  "subtle+pan": "16 cdb154983d622fae tail=0.5620",
+}
+`;
+
+exports[`graph of cues without layer effects > wood/warning 1`] = `
+{
+  "normal": "23 48698d8b65704555 tail=0.5620",
+  "normal+pan": "24 a38468f1281d8f1f tail=0.5620",
+  "strong": "29 7675ad8a14ddcea0 tail=0.5620",
+  "strong+pan": "30 bd15b39daf50f0a3 tail=0.5620",
+  "subtle": "15 648f95ce20b646c4 tail=0.5620",
+  "subtle+pan": "16 206af1f3a1f39d8d tail=0.5620",
+}
+`;

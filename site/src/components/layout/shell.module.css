@@ -18,7 +18,7 @@
 .header {
   position: sticky;
   top: 0;
-  z-index: 5;
+  z-index: 60;
   display: flex;
   gap: 32px;
   align-items: flex-start;
@@ -58,6 +58,11 @@
   text-underline-offset: 12%;
 }
 
+.brand:focus-visible {
+  outline: none;
+  color: var(--accent);
+}
+
 .name {
   display: flex;
   gap: 6px;
@@ -79,7 +84,6 @@
 
 .links {
   display: flex;
-  gap: 12px;
   align-items: center;
   justify-content: flex-end;
 }
@@ -102,6 +106,7 @@
   display: block;
   width: 18px;
   height: 18px;
+  margin-left: 12px;
   padding: 0;
   background: currentColor;
   mask: url("/icons/github.svg") center / 18px 18px no-repeat;

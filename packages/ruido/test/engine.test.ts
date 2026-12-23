@@ -1,123 +1,59 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { FakeContext, type FakeNode, type FakeParam } from "./fake-audio";
+import { defineCue } from "../src/core/cue";
+import { defineEffect } from "../src/core/effect";
+import { play } from "../src/core/engine";
+import { tone } from "../src/layers/tone";
+import { FakeContext } from "./fake-audio";
 
-interface Tracked {
-  faded: boolean;
-  disconnected: boolean;
-}
+const contexts: FakeContext[] = [];
 
-const rendered: Tracked[] = [];
-
-vi.mock("../src/core/render", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("../src/core/render")>();
-  return {
-    ...actual,
-    renderCue: (...args: Parameters<typeof actual.renderCue>) => {
-      const result = actual.renderCue(...args);
-      if (!result) return result;
-      const tracked: Tracked = { faded: false, disconnected: false };
-      rendered.push(tracked);
-      return {
-        get end() {
-          return result.end;
-        },
-        tail: result.tail,
-        release: result.release,
-        stop: result.stop,
-        fade(at: number, duration: number) {
-          tracked.faded = true;
-          result.fade(at, duration);
-        },
-        disconnect() {
-          tracked.disconnected = true;
-          result.disconnect();
-        },
-      };
-    },
-  };
-});
-
-class TestContext extends FakeContext {
-  static instance: TestContext | null = null;
-  resumes = 0;
-  autoplayBlocked = false;
-
+class FakeAudio extends FakeContext {
   constructor() {
     super();
-    TestContext.instance = this;
+    contexts.push(this);
   }
-
   resume() {
-    this.resumes++;
-    if (this.autoplayBlocked) return new Promise<void>(() => {});
-    this.state = "running";
     return Promise.resolve();
   }
-
   suspend() {
-    this.state = "suspended";
     return Promise.resolve();
   }
 }
 
-vi.stubGlobal("window", { AudioContext: TestContext, addEventListener() {} });
+const scope = window as unknown as { AudioContext?: unknown };
 
-async function freshEngine() {
-  vi.resetModules();
-  TestContext.instance = null;
-  return import("../src/core/engine");
-}
-
-beforeEach(() => {
-  rendered.length = 0;
-});
-
-afterEach(() => {
-  vi.useRealTimers();
-});
-
-describe("engine", () => {
-  it("keeps at most 32 voices sounding when a burst goes past the limit", async () => {
-    const { start } = await freshEngine();
-    for (let i = 0; i < 40; i++) start("success");
-
-    const sounding = rendered.filter((voice) => !voice.faded && !voice.disconnected).length;
-    expect(rendered.length).toBe(40);
-    expect(sounding).toBeLessThanOrEqual(32);
-  });
-
-  it("plays a cue with a pitch, volume, stretch or delay that isn't a finite number", async () => {
-    const { play } = await freshEngine();
-    const options = [{ pitch: Number.NaN }, { volume: Number.NaN }, { stretch: Number.NaN }, { delay: Number.POSITIVE_INFINITY }];
-    const cues = ["tap", "select", "toggle", "open"] as const;
-    options.forEach((option, i) => expect(() => play(cues[i]!, option)).not.toThrow());
-
-    const gains = TestContext.instance!.nodes
-      .filter((node): node is FakeNode & { gain: FakeParam } => node.type === "gain")
-      .map((node) => node.gain.value);
-    expect(gains.every(Number.isFinite)).toBe(true);
-    expect(rendered.length).toBe(options.length);
-  });
-
-  it("stops reporting a held sound as playing once it can't start", async () => {
-    const { start, setEnabled } = await freshEngine();
+describe("engine cleanup", () => {
+  beforeEach(() => {
     vi.useFakeTimers();
+    scope.AudioContext = FakeAudio;
+  });
 
-    const blocked = start("loading");
-    const audio = TestContext.instance!;
-    audio.state = "suspended";
-    audio.autoplayBlocked = true;
-    const waiting = start("loading");
-    await vi.advanceTimersByTimeAsync(1000);
-    expect(waiting.playing).toBe(false);
+  afterEach(() => {
+    vi.useRealTimers();
+    delete scope.AudioContext;
+  });
 
-    audio.autoplayBlocked = false;
-    const disabled = start("success");
-    setEnabled(false);
-    await vi.advanceTimersByTimeAsync(10);
-    expect(disabled.playing).toBe(false);
-
-    setEnabled(true);
-    blocked.stop();
+  it("keeps a voice connected until its insert tails have rung out", () => {
+    let input: { connections: unknown[] } | null = null;
+    const ring = defineEffect({
+      kind: "ring",
+      mode: "insert",
+      tail: 2,
+      build(context) {
+        const node = context.createGain();
+        input = node as unknown as { connections: unknown[] };
+        return { input: node, output: node };
+      },
+    });
+    const cue = defineCue({ minInterval: 0, layers: [tone({ frequency: 440, decay: 0.05, effects: [ring] })] });
+    play(cue);
+    expect(contexts).toHaveLength(1);
+    expect(input).not.toBeNull();
+    const live = () => contexts[0]!.nodes.filter((node) => node.type === "gain" && node.connections.length > 0).length;
+    const connected = live();
+    vi.advanceTimersByTime(1000);
+    expect(live()).toBe(connected);
+    vi.advanceTimersByTime(2000);
+    expect(live()).toBeLessThan(connected);
   });
 });

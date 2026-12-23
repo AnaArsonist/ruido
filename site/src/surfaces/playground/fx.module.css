@@ -1,0 +1,469 @@
+.cell {
+  --cell-bg: var(--surface);
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.cell[data-out] {
+  --cell-bg: var(--out-bg, var(--surface));
+  top: 4px;
+  right: auto;
+  bottom: auto;
+  height: 20px;
+}
+
+.rail {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  right: 6px;
+  z-index: 4;
+  display: flex;
+  gap: 3px;
+  align-items: center;
+  width: max-content;
+  height: 22px;
+  pointer-events: auto;
+  padding-left: 8px;
+  border-radius: 4px;
+  transition:
+    background-color 0.15s,
+    box-shadow 0.15s;
+}
+
+.cell[data-out] .rail {
+  top: 0;
+  right: auto;
+  left: 0;
+  gap: 4px;
+  height: 20px;
+  padding-left: 0;
+  translate: none;
+}
+
+.cell[data-out] .rail::before {
+  display: none;
+}
+
+.cell[data-out] .rail[data-open] {
+  background: none;
+  box-shadow: none;
+}
+
+.cell[data-out] .tag,
+.cell[data-out] .more,
+.cell[data-out] .space {
+  height: 20px;
+  padding: 0 8px 1px;
+  border-radius: 999px;
+}
+
+.cell[data-out] .tag {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--text) 13%, var(--surface));
+  color: color-mix(in srgb, var(--text) 78%, transparent);
+}
+
+.cell[data-out] .tag:hover {
+  color: var(--text);
+}
+
+.cell[data-out] .tag[aria-pressed="true"],
+.cell[data-out] .tag[data-scrubbing] {
+  border-color: color-mix(in srgb, var(--accent) 70%, transparent);
+  color: var(--text);
+}
+
+.cell[data-out] .tag .tagValue {
+  color: var(--muted);
+}
+
+.cell:not([data-out]) {
+  --tab: color-mix(in srgb, var(--text) 13%, var(--surface));
+  right: auto;
+  bottom: auto;
+  height: 26px;
+}
+
+.cell:not([data-out]) .rail {
+  top: 0;
+  right: auto;
+  left: 0;
+  gap: 2px;
+  height: 26px;
+  padding: 0 3px;
+  border-radius: 0 0 9px 9px;
+  background: var(--tab);
+  translate: none;
+}
+
+.cell:not([data-out]) .rail:not(:has(.tag, .more)) {
+  visibility: hidden;
+}
+
+.cell:not([data-out]) .rail[data-open] {
+  background: var(--tab);
+  box-shadow: none;
+}
+
+.cell:not([data-out]) .rail::before,
+.cell:not([data-out]) .rail::after {
+  position: absolute;
+  top: 0;
+  width: 10px;
+  height: 10px;
+  background: var(--tab);
+  content: "";
+  opacity: 1;
+}
+
+.cell:not([data-out]) .rail::before {
+  left: -10px;
+  mask: radial-gradient(circle at 0 100%, transparent 9.5px, #000 10.5px);
+}
+
+.cell:not([data-out]) .rail::after {
+  right: -10px;
+  mask: radial-gradient(circle at 100% 100%, transparent 9.5px, #000 10.5px);
+}
+
+.cell:not([data-out]) .tag,
+.cell:not([data-out]) .more {
+  height: 22px;
+  padding: 0 6px 1px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: color-mix(in srgb, var(--text) 78%, transparent);
+}
+
+.cell:not([data-out]) .tag:hover {
+  color: var(--text);
+  background: color-mix(in srgb, var(--text) 7%, transparent);
+}
+
+.cell:not([data-out]) .tag[aria-pressed="true"],
+.cell:not([data-out]) .tag[data-scrubbing] {
+  color: var(--text);
+  background: color-mix(in srgb, var(--text) 10%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 70%, transparent);
+}
+
+.cell[data-out] .space {
+  background: transparent;
+}
+
+.menuAt {
+  top: auto;
+  right: auto;
+  transform-origin: top left;
+}
+
+.rail[data-open] {
+  z-index: 6;
+  background: var(--cell-bg);
+  box-shadow: -16px 0 12px -4px var(--cell-bg);
+}
+
+.cell:has([data-lifted]) .rail {
+  z-index: 40;
+}
+
+.rail::before {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 8px;
+  height: 1px;
+  background: color-mix(in srgb, var(--hue, var(--faint)) 40%, transparent);
+  content: "";
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.rail[data-linked]::before {
+  opacity: 1;
+}
+
+.tag,
+.more,
+.space {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  gap: 4px;
+  align-items: center;
+  height: 22px;
+  padding: 0 5px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  user-select: none;
+  transition:
+    border-color 0.15s,
+    color 0.15s,
+    background-color 0.15s;
+}
+
+.tag,
+.space {
+  cursor: ew-resize;
+  touch-action: none;
+}
+
+.tag:hover,
+.space:hover {
+  border-color: color-mix(in srgb, var(--faint) 70%, transparent);
+  color: var(--text);
+}
+
+.tag[aria-pressed="true"],
+.tag[data-scrubbing],
+.space[data-scrubbing] {
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+.tag[data-lifted] {
+  z-index: 30;
+  background: var(--surface-2);
+  box-shadow: 0 8px 20px rgb(0 0 0 / 0.45);
+  cursor: grabbing;
+}
+
+.tag[data-copy]::after {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  display: grid;
+  place-items: center;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--bg);
+  font-size: 10px;
+  font-weight: 600;
+  content: "+";
+}
+
+.tagValue {
+  color: var(--faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.tag:hover .tagValue,
+.tag[aria-pressed="true"] .tagValue,
+.space:hover .tagValue,
+.space[data-scrubbing] .tagValue {
+  color: var(--muted);
+}
+
+.bar {
+  position: absolute;
+  right: 3px;
+  bottom: 2px;
+  left: 3px;
+  height: 2px;
+  overflow: hidden;
+  border-radius: 1px;
+  background: color-mix(in srgb, var(--faint) 25%, transparent);
+  pointer-events: none;
+}
+
+.bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--muted);
+}
+
+.tag[aria-pressed="true"] .bar span,
+.tag[data-scrubbing] .bar span {
+  background: var(--text);
+}
+
+.more {
+  border-color: transparent;
+  color: var(--faint);
+  cursor: pointer;
+}
+
+.more:hover {
+  color: var(--text);
+}
+
+.space {
+  border-style: dashed;
+  border-color: color-mix(in srgb, var(--faint) 55%, transparent);
+  color: var(--faint);
+}
+
+.readout {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  z-index: 40;
+  padding: 3px 7px;
+  border-radius: 6px;
+  background: var(--text);
+  color: var(--bg);
+  font-family: var(--mono);
+  font-size: 11px;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+
+.marker {
+  position: absolute;
+  top: 7px;
+  z-index: 8;
+  width: 2px;
+  height: 26px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: var(--accent);
+  pointer-events: none;
+}
+
+.cell[data-out] .marker {
+  top: 4px;
+}
+
+.menu {
+  position: absolute;
+  top: 34px;
+  right: 6px;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  width: 220px;
+  padding: 4px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.45);
+  transform-origin: top right;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+}
+
+.group + .group {
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px solid color-mix(in srgb, var(--text) 6%, transparent);
+}
+
+.groupTitle {
+  padding: 4px 8px 3px;
+  color: var(--faint);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.item {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+  justify-content: space-between;
+  width: 100%;
+  padding: 5px 8px;
+  border: 0;
+  border-radius: 7px;
+  outline: none;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color 0.12s,
+    color 0.12s;
+}
+
+.item:focus {
+  background: #303030;
+  color: var(--text);
+}
+
+.itemName {
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: -0.02em;
+}
+
+.itemHint {
+  color: var(--faint);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.segmented {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-self: start;
+  max-width: 100%;
+  padding: 2px;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--bg) 55%, var(--surface));
+}
+
+.segmented button {
+  position: relative;
+  padding: 3px 9px;
+  border: 0;
+  border-radius: 5px;
+  outline: none;
+  background: none;
+  color: var(--faint);
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 300;
+  letter-spacing: -0.02em;
+  cursor: pointer;
+  transition: color 0.15s;
+}
+
+.segmented button:hover,
+.segmented button[aria-checked="true"] {
+  color: var(--text);
+}
+
+.thumb {
+  position: absolute;
+  inset: 0;
+  border-radius: 5px;
+  background: var(--surface-2);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.3);
+}
+
+.segment {
+  position: relative;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rail,
+  .tag,
+  .space {
+    transition: none;
+  }
+}
+
+.cell:not([data-out]) .tagValue {
+  color: var(--muted);
+}

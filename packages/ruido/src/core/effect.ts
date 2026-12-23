@@ -29,17 +29,51 @@ export function defineEffect(definition: EffectDefinition): Effect {
   };
 }
 
-const sends = new WeakMap<BaseAudioContext, Map<Effect, EffectNodes>>();
+const SEND_LINGER = 0.5;
 
-export function sharedSend(context: BaseAudioContext, effect: Effect, destination: AudioNode): EffectNodes {
+interface SharedSend {
+  readonly nodes: EffectNodes;
+  users: number;
+  timer?: ReturnType<typeof setTimeout>;
+}
+
+const sends = new WeakMap<BaseAudioContext, Map<Effect, SharedSend>>();
+
+function entry(context: BaseAudioContext, effect: Effect, destination: AudioNode): SharedSend {
   let cache = sends.get(context);
   if (!cache) sends.set(context, (cache = new Map()));
   const existing = cache.get(effect);
   if (existing) return existing;
   const nodes = effect.build(context);
   nodes.output.connect(destination);
-  cache.set(effect, nodes);
-  return nodes;
+  const created: SharedSend = { nodes, users: 0 };
+  cache.set(effect, created);
+  return created;
+}
+
+export function sharedSend(context: BaseAudioContext, effect: Effect, destination: AudioNode): EffectNodes {
+  return entry(context, effect, destination).nodes;
+}
+
+export function acquireSend(context: BaseAudioContext, effect: Effect, destination: AudioNode): EffectNodes {
+  const send = entry(context, effect, destination);
+  if (send.timer !== undefined) clearTimeout(send.timer);
+  send.timer = undefined;
+  send.users += 1;
+  return send.nodes;
+}
+
+export function releaseSend(context: BaseAudioContext, effect: Effect): void {
+  const cache = sends.get(context);
+  const send = cache?.get(effect);
+  if (!cache || !send || send.users === 0) return;
+  send.users -= 1;
+  if (send.users > 0) return;
+  send.timer = setTimeout(() => {
+    if (send.users > 0 || cache.get(effect) !== send) return;
+    cache.delete(effect);
+    send.nodes.output.disconnect();
+  }, (effect.tail + SEND_LINGER) * 1000);
 }
 
 export function insert(context: BaseAudioContext, effect: Effect, source: AudioNode): AudioNode {

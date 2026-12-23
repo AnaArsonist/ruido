@@ -1,0 +1,231 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item,
+.clip {
+  aspect-ratio: 16 / 10;
+  min-width: 0;
+  border-radius: 12px;
+  transition:
+    opacity 0.25s 0.12s,
+    scale 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.item:active,
+.clip:active {
+  scale: 0.97;
+  transition:
+    opacity 0.25s 0.12s,
+    scale 0s;
+}
+
+.item a,
+.clip .site {
+  cursor: pointer;
+}
+
+.clip .handle {
+  cursor: alias;
+}
+
+.grid[data-playing] > :not([data-active]) {
+  opacity: 0.4;
+}
+
+.clip {
+  position: relative;
+  isolation: isolate;
+  will-change: scale;
+  overflow: hidden;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 13px;
+  letter-spacing: -0.015em;
+}
+
+.clip video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.clip a {
+  color: var(--text);
+  text-decoration: none;
+}
+
+.blur {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 72px;
+  background: linear-gradient(transparent, rgb(0 0 0 / 0.7));
+  pointer-events: none;
+}
+
+.blur span {
+  position: absolute;
+  inset: 0;
+}
+
+.blur span:nth-child(1) {
+  backdrop-filter: blur(1px);
+  mask-image: linear-gradient(transparent, #000 30%);
+}
+
+.blur span:nth-child(2) {
+  backdrop-filter: blur(2px);
+  mask-image: linear-gradient(transparent 20%, #000 50%);
+}
+
+.blur span:nth-child(3) {
+  backdrop-filter: blur(4px);
+  mask-image: linear-gradient(transparent 40%, #000 70%);
+}
+
+.blur span:nth-child(4) {
+  backdrop-filter: blur(8px);
+  mask-image: linear-gradient(transparent 60%, #000 90%);
+}
+
+.site {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  padding: 12px;
+  border-radius: inherit;
+  font-weight: 500;
+  line-height: 20px;
+}
+
+.site span {
+  max-width: 40%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.site:focus-visible {
+  outline-offset: -3px;
+}
+
+.handle {
+  position: absolute;
+  right: 9px;
+  bottom: 9px;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  max-width: 60%;
+  padding: 3px 9px 3px 3px;
+  border-radius: 999px;
+  background: rgb(38 38 38 / 0.85);
+  font-size: 12px;
+  line-height: 20px;
+  transition: background-color 0.15s;
+}
+
+.handle:not(:has(img)) {
+  padding-left: 9px;
+}
+
+.handle img {
+  flex: none;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.handle span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.handle:hover {
+  background: rgb(52 52 52 / 0.9);
+}
+
+.progress {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.2s;
+  pointer-events: none;
+}
+
+.progress path {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2px;
+  stroke-linecap: round;
+  stroke-dasharray: 0 2;
+}
+
+.clip[data-active] .progress {
+  opacity: 1;
+}
+
+.submit {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  border-radius: inherit;
+  color: var(--text);
+  font-size: 14px;
+  letter-spacing: -0.015em;
+  text-decoration: none;
+}
+
+.outline {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.outline rect {
+  width: calc(100% - 2px);
+  height: calc(100% - 2px);
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 2px;
+  stroke-linecap: round;
+  transition: stroke 0.15s;
+}
+
+.submit > span:first-of-type {
+  color: var(--muted);
+}
+
+.submit:hover .outline rect {
+  stroke: var(--faint);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .item:active,
+  .clip:active {
+    scale: none;
+  }
+}
+
+@media (max-width: 520px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -8,9 +8,9 @@ const PERIOD = 7;
 const AMPLITUDE = 1.4;
 const HEIGHT = 6;
 
-function wave(width: number): string {
-  const start = STROKE / 2;
-  const end = width - STROKE / 2;
+export function squigglePath(width: number, stroke = STROKE): string {
+  const start = stroke / 2;
+  const end = width - stroke / 2;
   const halves = Math.max(2, Math.round((end - start) / (PERIOD / 2)));
   const half = (end - start) / halves;
   const middle = HEIGHT / 2;
@@ -36,8 +36,8 @@ export function Squiggle({ children }: { children: ReactNode }) {
       {children}
       {width > STROKE * 2 ? (
         <svg className={styles.line} width={width} height={HEIGHT} viewBox={`0 0 ${width} ${HEIGHT}`} aria-hidden="true">
-          <path className={styles.base} d={wave(width)} strokeWidth={STROKE} />
-          <path className={styles.paint} d={wave(width)} strokeWidth={STROKE} pathLength={1} />
+          <path className={styles.base} d={squigglePath(width)} strokeWidth={STROKE} />
+          <path className={styles.paint} d={squigglePath(width)} strokeWidth={STROKE} pathLength={1} />
         </svg>
       ) : null}
     </span>

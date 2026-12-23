@@ -71,3 +71,42 @@ export function defineTheme(definition: ThemeDefinition): Theme {
     __ruido: "theme",
   };
 }
+
+export interface Tails {
+  readonly tail: number;
+  readonly linger: number;
+}
+
+function chainTails(effects: readonly Effect[], start: number): Tails {
+  let linger = start;
+  let tail = start;
+  for (const effect of effects) {
+    if (effect.mode === "insert") linger += effect.tail;
+    else if (effect.mix > 0) tail = Math.max(tail, linger + effect.tail);
+  }
+  return { tail: Math.max(tail, linger), linger };
+}
+
+export function activeSpace(cue: Cue, theme: Theme): Effect | null {
+  return theme.space && theme.space.mix * cue.room * theme.room > 0 ? theme.space : null;
+}
+
+export function effectTails(cue: Cue, layers: readonly Layer[], space: Effect | null): Tails {
+  let tail = 0;
+  let groups = 0;
+  const seen = new Set<readonly Effect[]>();
+  for (const layer of layers) {
+    if (!layer.effects?.length || seen.has(layer.effects)) continue;
+    seen.add(layer.effects);
+    const group = chainTails(layer.effects, 0);
+    tail = Math.max(tail, group.tail);
+    groups = Math.max(groups, group.linger);
+  }
+  const chain = chainTails(cue.effects, groups);
+  tail = Math.max(tail, chain.tail, space ? chain.linger + space.tail : 0);
+  return { tail, linger: chain.linger };
+}
+
+export function cueTail(cue: Cue, emphasis: Emphasis, space: Effect | null): number {
+  return effectTails(cue, arrange(cue.layers, emphasis), space).tail;
+}

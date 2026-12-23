@@ -7,7 +7,6 @@ const MODULATION_FADE_IN = 0.12;
 
 export const clamp = (value: number, min: number, max: number): number => Math.min(max, Math.max(min, value));
 
-// Web Audio throws on NaN and Infinity, so an option that isn't a finite number falls back to its default
 export const finite = (value: number | undefined, fallback: number): number =>
   value !== undefined && Number.isFinite(value) ? value : fallback;
 
@@ -146,6 +145,7 @@ export function defineLayer(
     offset: Math.max(0, options.offset ?? 0),
     length: envelopeLength(env),
     ...(options.from ? { from: options.from } : {}),
+    ...(options.effects?.length ? { effects: options.effects } : {}),
     render: (rc) => render(rc, env),
   };
 }

@@ -17,6 +17,7 @@ export interface LayerBase extends EnvelopeOptions {
   offset?: number;
   from?: "normal" | "strong";
   pan?: number;
+  effects?: readonly Effect[];
 }
 
 export interface FilterOptions {
@@ -57,6 +58,7 @@ export interface Layer {
   readonly offset: number;
   readonly length: number;
   readonly from?: "normal" | "strong";
+  readonly effects?: readonly Effect[];
   render(rc: RenderContext): LayerVoice;
 }
 

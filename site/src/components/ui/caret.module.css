@@ -1,0 +1,41 @@
+.mirror {
+  position: fixed;
+  top: 0;
+  left: -9999px;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.caret {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1000;
+  width: 1.5px;
+  border-radius: 1px;
+  background: var(--accent);
+  pointer-events: none;
+  animation: blink 1.06s steps(1) infinite;
+}
+
+.caret[data-hidden] {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .caret {
+    animation: none;
+  }
+}
+
+@keyframes blink {
+  0%,
+  45% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}

@@ -134,8 +134,9 @@ function finishAt(voice: Voice, end: number): void {
   const audio = context;
   if (!audio || !Number.isFinite(end)) return;
   if (voice.timer !== undefined) clearTimeout(voice.timer);
-  tailUntil = Math.max(tailUntil, end + voice.rendered.tail);
-  voice.timer = setTimeout(() => finish(voice), Math.max(0, end - audio.currentTime + CLEANUP_PADDING) * 1000);
+  const { tail, linger } = voice.rendered;
+  tailUntil = Math.max(tailUntil, end + tail);
+  voice.timer = setTimeout(() => finish(voice), Math.max(0, end + linger - audio.currentTime + CLEANUP_PADDING) * 1000);
 }
 
 function fadeVoice(voice: Voice, at: number, duration: number): void {
@@ -154,8 +155,6 @@ function startVoice(audio: AudioContext, resolved: Resolved, options: PlayOption
     const previous = latest.get(resolved.key);
     if (previous) fadeVoice(previous, at, REPLACE_FADE);
   }
-  // Voices stay in `active` until their fade ends, so count and steal only the ones
-  // still sounding. Otherwise every new voice steals the same fading one.
   let oldest: Voice | undefined;
   let sounding = 0;
   for (const voice of active) {
@@ -234,7 +233,6 @@ function trigger(cue: CueName | Cue, options: PlayOptions, held: boolean): Handl
   const handle = new VoiceHandle();
   const go = (running = true) => {
     if (handle.isCancelled) return;
-    // A voice that won't start cancels its handle, so `playing` doesn't stay true
     handle.attach(running && enabled ? startVoice(audio, resolved, options, held) : null);
   };
   if (audio.state === "running") go();

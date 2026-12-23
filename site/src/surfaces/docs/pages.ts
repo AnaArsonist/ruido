@@ -9,6 +9,7 @@ export const SECTIONS: { title: string; pages: DocPage[] }[] = [
       { href: "/docs/binding", title: "Binding to the DOM" },
       { href: "/docs/themes", title: "Themes" },
       { href: "/docs/frameworks", title: "Frameworks" },
+      { href: "/docs/skill", title: "Agent skill" },
     ],
   },
   {

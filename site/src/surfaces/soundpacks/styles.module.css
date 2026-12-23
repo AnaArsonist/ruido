@@ -1,0 +1,177 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: flex-start;
+  width: 100%;
+}
+
+.packs {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pack {
+  min-width: 0;
+}
+
+.divider {
+  height: 6px;
+  color: var(--text);
+}
+
+.divider svg {
+  display: block;
+  overflow: visible;
+}
+
+.divider path {
+  fill: none;
+  stroke: currentColor;
+  stroke-opacity: 0.08;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.row {
+  position: relative;
+}
+
+.heading {
+  margin: 0;
+  font: inherit;
+}
+
+.menuSlot {
+  position: absolute;
+  top: 0;
+  right: 28px;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+}
+
+.copy {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--faint);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.15s;
+}
+
+.copy:hover,
+.copy[aria-expanded="true"] {
+  color: var(--text);
+}
+
+.menuSlot .menu {
+  top: calc(100% - 4px);
+  min-width: 140px;
+}
+
+.header {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+  padding: 11px 0;
+  border: 0;
+  background: none;
+  color: var(--faint);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: color 0.15s;
+}
+
+.header:hover,
+.header[aria-expanded="true"] {
+  color: var(--muted);
+}
+
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.name {
+  margin-right: auto;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: normal;
+  letter-spacing: -0.015em;
+}
+
+.chevron {
+  flex-shrink: 0;
+}
+
+.panel {
+  overflow: hidden;
+}
+
+.cues {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 8px;
+  padding-bottom: 16px;
+}
+
+.chip {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: stretch;
+  min-width: 0;
+  padding: 10px 10px 9px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--surface);
+  color: #4d4d4d;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+  transition:
+    color 0.2s,
+    background-color 0.2s;
+}
+
+.chip:hover,
+.chip:focus-visible {
+  background: var(--surface-2);
+  color: var(--muted);
+}
+
+.chip[data-active] {
+  color: var(--accent);
+}
+
+.chip[data-wide] {
+  grid-column: span 2;
+}
+
+.chipName {
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+}
+
+.chip .chipWave {
+  display: block;
+  height: 28px;
+  color: inherit;
+}

@@ -13,6 +13,10 @@
   pointer-events: none;
 }
 
+.squiggle:has(> code) .line {
+  margin-top: 1px;
+}
+
 .line path {
   fill: none;
   stroke-linecap: round;

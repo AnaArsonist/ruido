@@ -1,6 +1,6 @@
 # ruido
 
-Layered interaction sounds for the web, synthesized live with Web Audio. No audio files, zero runtime dependencies.
+Signature interaction sounds for your site, programmed in code and synthesized live with Web Audio. No audio files, zero runtime dependencies.
 
 **[Docs and playground →](https://ruido.ana.sh)**
 
@@ -116,7 +116,7 @@ Every name is also at its own path (`@anaarsonist/ruido/layers/fm`, `@anaarsonis
 | `@anaarsonist/ruido/layers/struck` | `struck()`: a struck object built from its modes: `glass`, `marimba`, `bell`, `metal`, `wood`. |
 | `@anaarsonist/ruido/layers/kit`    | `knock()`, `tick()`, `click()`, `air()`, `thud()`: small building blocks for UI sounds.        |
 
-Every layer accepts `attack`, `decay`, `sustain`, `release`, `hold`, `peak`, `offset`, `pan` and `from` (the lowest emphasis it plays at).
+Every layer accepts `attack`, `decay`, `sustain`, `release`, `hold`, `peak`, `offset`, `pan`, `from` (the lowest emphasis it plays at) and `effects` (a chain for that layer alone, before the cue's own effects). Layers built by one helper call, like the partials of a `struck()`, share one chain.
 
 A new layer type is a function that returns `defineLayer(kind, options, defaults, render)`. `render` gets the audio context, start time and the play's pitch, force and stretch. `buildChain()` gives you the envelope, filter, tremolo and pan for free.
 
@@ -128,7 +128,7 @@ A new layer type is a function that returns `defineLayer(kind, options, defaults
 | `@anaarsonist/ruido/effects/echo`     | `echo()`: a ping-pong delay with a filtered feedback loop.               |
 | `@anaarsonist/ruido/effects/saturate` | `saturate()`: tanh drive with a tone control.                            |
 
-Send effects (reverb, echo) are built once per audio context and shared by every cue that uses them, so they cost almost nothing per play. Insert effects (saturate) run in series on that play. A theme's `space` is the send every cue in it rings into; `room` on a cue scales how much.
+Send effects (reverb, echo) are built once per audio context and shared by every play that uses the same effect, so they cost almost nothing per play; once nothing has used one for longer than its tail, it is released and rebuilt on next use. Insert effects (saturate) are built for each play. A list of effects, on a cue or a layer, runs in order: each insert processes what came before it, and each send taps the signal at its position in the list, so a send placed before an insert hears the dry sound. A theme's `space` is the send every cue in it rings into, after the cue's effects; `room` on a cue scales how much.
 
 ### Offline rendering
 

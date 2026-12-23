@@ -1,13 +1,14 @@
-import { arrange, EMPHASIS_GAIN } from "./cue.js";
-import { insert, sharedSend, type Effect } from "./effect.js";
+import { activeSpace, arrange, effectTails, EMPHASIS_GAIN } from "./cue.js";
+import { acquireSend, insert, releaseSend, type Effect } from "./effect.js";
 import { clamp, finite } from "./layer.js";
 import { getNoise, type Bus } from "./output.js";
 import { nudge } from "./random.js";
-import type { Cue, Emphasis, PlayOptions, RenderContext, Theme } from "./types.js";
+import type { Cue, Emphasis, Layer, PlayOptions, RenderContext, Theme } from "./types.js";
 
 export interface Rendered {
   readonly end: number;
   readonly tail: number;
+  readonly linger: number;
   release(at: number): number;
   stop(at: number): void;
   fade(at: number, duration: number): void;
@@ -41,38 +42,78 @@ export function renderCue(
   const master = context.createGain();
   const level = cue.gain * theme.gain * EMPHASIS_GAIN[emphasis] * clamp(finite(options.volume, 1), 0, 1);
   master.gain.value = level;
+  const pan = options.pan ? clamp(options.pan, -1, 1) : 0;
+  const space = activeSpace(cue, theme);
+  const { tail, linger } = effectTails(cue, layers, space);
 
   const owned: AudioNode[] = [master];
+  const faders: AudioParam[] = [master.gain];
+  let used: Effect[] = [];
+  const tap = (from: AudioNode, effect: Effect, amount: number, panned: boolean): AudioParam | null => {
+    if (amount <= 0) return null;
+    const gain = context.createGain();
+    gain.gain.value = amount;
+    owned.push(gain);
+    let node = from.connect(gain);
+    if (pan && !panned) {
+      const panner = context.createStereoPanner();
+      panner.pan.value = pan;
+      owned.push(panner);
+      node = node.connect(panner);
+    }
+    node.connect(acquireSend(context, effect, bus.input).input);
+    used.push(effect);
+    return gain.gain;
+  };
+
   let output: AudioNode = master;
+  const sends: { effect: Effect; from: AudioNode }[] = [];
   for (const effect of cue.effects) {
-    if (effect.mode !== "insert") continue;
-    output = insert(context, effect, output);
-    owned.push(output);
+    if (effect.mode === "insert") {
+      output = insert(context, effect, output);
+      owned.push(output);
+    } else sends.push({ effect, from: output });
   }
-  if (options.pan) {
+  const chainEnd = output;
+  if (pan) {
     const panner = context.createStereoPanner();
-    panner.pan.value = clamp(options.pan, -1, 1);
+    panner.pan.value = pan;
     output.connect(panner);
     output = panner;
     owned.push(panner);
   }
   output.connect(bus.input);
+  for (const { effect, from } of sends) {
+    if (from === chainEnd) tap(output, effect, effect.mix, true);
+    else tap(from, effect, effect.mix, false);
+  }
+  if (space) tap(output, space, space.mix * cue.room * theme.room, true);
 
-  let tail = 0;
-  const send = (effect: Effect, amount: number) => {
-    if (amount <= 0) return;
-    const gain = context.createGain();
-    gain.gain.value = amount;
-    output.connect(gain).connect(sharedSend(context, effect, bus.input).input);
-    owned.push(gain);
-    tail = Math.max(tail, effect.tail);
+  const groups = new Map<readonly Effect[], AudioNode>();
+  const destinationOf = (layer: Layer): AudioNode => {
+    const effects = layer.effects;
+    if (!effects?.length) return master;
+    const existing = groups.get(effects);
+    if (existing) return existing;
+    const input = context.createGain();
+    owned.push(input);
+    let node: AudioNode = input;
+    for (const effect of effects) {
+      if (effect.mode === "insert") {
+        node = insert(context, effect, node);
+        owned.push(node);
+        continue;
+      }
+      const fader = tap(node, effect, effect.mix * level, false);
+      if (fader) faders.push(fader);
+    }
+    node.connect(master);
+    groups.set(effects, input);
+    return input;
   };
-  for (const effect of cue.effects) if (effect.mode === "send") send(effect, effect.mix);
-  if (theme.space) send(theme.space, theme.space.mix * cue.room * theme.room);
 
-  const base: Omit<RenderContext, "time"> = {
+  const base: Omit<RenderContext, "time" | "destination"> = {
     context,
-    destination: master,
     pitch,
     force,
     stretch,
@@ -80,13 +121,16 @@ export function renderCue(
     random: Math.random,
     noise: (color) => getNoise(context, color),
   };
-  const voices = layers.map((layer) => layer.render({ ...base, time: startTime + layer.offset * stretch }));
+  const voices = layers.map((layer) =>
+    layer.render({ ...base, destination: destinationOf(layer), time: startTime + layer.offset * stretch }),
+  );
 
   return {
     get end() {
       return Math.max(...voices.map((voice) => voice.end));
     },
     tail,
+    linger,
     release(at) {
       return Math.max(...voices.map((voice) => voice.release(at)));
     },
@@ -94,13 +138,17 @@ export function renderCue(
       for (const voice of voices) voice.stop(at);
     },
     fade(at, duration) {
-      master.gain.cancelScheduledValues(at);
-      master.gain.setValueAtTime(master.gain.value, at);
-      master.gain.setTargetAtTime(0, at, duration / 4);
+      for (const param of faders) {
+        param.cancelScheduledValues(at);
+        param.setValueAtTime(param.value, at);
+        param.setTargetAtTime(0, at, duration / 4);
+      }
       for (const voice of voices) voice.stop(at + duration);
     },
     disconnect() {
       for (const node of owned) node.disconnect();
+      for (const effect of used) releaseSend(context, effect);
+      used = [];
     },
   };
 }

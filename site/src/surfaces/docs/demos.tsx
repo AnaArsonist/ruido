@@ -6,7 +6,7 @@ import { JOBS } from "@/surfaces/homepage/cue-grid";
 import { useSoundSettings } from "@/components/sound/sound-settings";
 import styles from "./styles.module.css";
 
-export function Play({ cue, label, ...options }: { cue: CueName; label?: string } & Omit<PlayOptions, "theme">) {
+export function Play({ cue, label, ...options }: { cue: CueName; label?: string } & PlayOptions) {
   const { theme, emphasis } = useSoundSettings();
   return (
     <button type="button" className={styles.play} onClick={() => play(cue, { theme, emphasis, ...options })}>
