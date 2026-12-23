@@ -1,13 +1,14 @@
 "use client";
 
 import { TextMorph } from "torph/react";
-import { AnimatePresence } from "motion/react";
-import { useRef, useState } from "react";
+import { AnimatePresence, useAnimate, useReducedMotion } from "motion/react";
+import { useEffect, useRef, useState } from "react";
 import { FX_HINTS } from "./fx";
 import { SPACE_DEFAULTS, SPACE_KINDS, type Pack, type SpaceSlot } from "./model";
 import { HelpTip, MenuItem, Popover, Trigger, useQueued } from "./popover";
 import styles from "./styles.module.css";
 
+const SHAKE = [0, -5, 5, -4, 3, -1, 0];
 const NONE = "none";
 const INHERIT = "inherit";
 const SPACE_ITEMS = [INHERIT, NONE, ...SPACE_KINDS] as const;
@@ -24,13 +25,28 @@ interface PackBarProps {
   onUndo: () => void;
   onRedo: () => void;
   onStartOver: () => void;
+  problem: { text: string } | null;
+  onPaste: () => void;
+  onFile: (file: File) => void;
 }
 
 const mixText = (mix: number) => (Math.round(mix * 100) / 100).toFixed(2).replace(/^0/, "");
 
-export function PackBar({ pack, inherited, canUndo, canRedo, onName, onSpace, onTrySpace, onUndo, onRedo, onStartOver }: PackBarProps) {
+export function PackBar({ pack, inherited, canUndo, canRedo, onName, onSpace, onTrySpace, onUndo, onRedo, onStartOver, problem, onPaste, onFile }: PackBarProps) {
   const [open, setOpen] = useState(false);
   const spaceTrigger = useRef<HTMLButtonElement>(null);
+  const [importing, setImporting] = useState(false);
+  const importTrigger = useRef<HTMLButtonElement>(null);
+  const [importLabel, animate] = useAnimate<HTMLSpanElement>();
+  const reduced = useReducedMotion();
+
+  useEffect(() => {
+    if (!problem || reduced) return;
+    const shake = animate(importLabel.current, { x: SHAKE }, { duration: 0.4, ease: "easeInOut" });
+    return () => shake.complete();
+  }, [problem, reduced, animate, importLabel]);
+
+  const picker = useRef<HTMLInputElement>(null);
   const space = pack.space;
   const choice: SpaceChoice = space === undefined ? INHERIT : space === null ? NONE : space.kind;
   const effective = space === undefined ? inherited : space;
@@ -42,6 +58,11 @@ export function PackBar({ pack, inherited, canUndo, canRedo, onName, onSpace, on
   const close = (refocus: boolean) => {
     setOpen(false);
     if (refocus) spaceTrigger.current?.focus();
+  };
+
+  const closeImport = (refocus: boolean) => {
+    setImporting(false);
+    if (refocus) importTrigger.current?.focus();
   };
 
   return (
@@ -119,6 +140,57 @@ export function PackBar({ pack, inherited, canUndo, canRedo, onName, onSpace, on
         <button type="button" className={styles.textButton} onClick={onRedo} disabled={!canRedo} aria-keyshortcuts="Meta+Shift+Z">
           Redo
         </button>
+        <div className={styles.menuSlot}>
+          <button
+            ref={importTrigger}
+            type="button"
+            className={styles.textButton}
+            aria-haspopup="menu"
+            aria-expanded={importing}
+            data-problem={problem ? true : undefined}
+            onClick={() => setImporting(!importing)}
+          >
+            <span ref={importLabel} className={styles.importLabel}>
+              <TextMorph as="span" respectReducedMotion>{problem?.text ?? "Import"}</TextMorph>
+            </span>
+          </button>
+          <span className={styles.announce} role="status">
+            {problem?.text}
+          </span>
+          <AnimatePresence>
+            {importing ? (
+              <Popover label="Import" anchor={importTrigger} className={styles.importMenu} plain onClose={closeImport}>
+                <MenuItem
+                  onSelect={() => {
+                    closeImport(true);
+                    onPaste();
+                  }}
+                >
+                  Paste
+                </MenuItem>
+                <MenuItem
+                  onSelect={() => {
+                    closeImport(true);
+                    picker.current?.click();
+                  }}
+                >
+                  Select file
+                </MenuItem>
+              </Popover>
+            ) : null}
+          </AnimatePresence>
+        </div>
+        <input
+          ref={picker}
+          type="file"
+          accept=".ts,.tsx,.mts,.js,.mjs,.jsx"
+          hidden
+          onChange={(event) => {
+            const file = event.target.files?.[0];
+            event.target.value = "";
+            if (file) onFile(file);
+          }}
+        />
         <button type="button" className={styles.textButton} onClick={onStartOver}>
           Start over
         </button>
@@ -132,6 +204,9 @@ export function PackBar({ pack, inherited, canUndo, canRedo, onName, onSpace, on
             </li>
             <li>
               <kbd>E</kbd> adds an effect to the selected row, <kbd>Esc</kbd> steps back out.
+            </li>
+            <li>
+              Import a pack by pasting its code or selecting its file, or drop the file anywhere on the page.
             </li>
             <li>
               <kbd>Space</kbd> plays, <kbd>⌘</kbd> <kbd>Z</kbd> undoes, <kbd>⌘</kbd> <kbd>D</kbd> duplicates. Double-click to hear a row alone.

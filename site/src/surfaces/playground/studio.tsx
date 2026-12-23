@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { play, renderToBuffer, type Handle } from "@anaarsonist/ruido";
 import { motion, useReducedMotion } from "motion/react";
 import { TextMorph } from "torph/react";
@@ -10,6 +10,7 @@ import { Tabs } from "@/components/ui/tabs";
 import { packCode, packFilename, usageCode } from "./codegen";
 import { useDebounced, useHistory } from "./history";
 import { CueCards } from "./cards";
+import { ImportError, readPack } from "./import";
 import { Inspector } from "./inspector";
 import { PackBar } from "./packbar";
 import {
@@ -44,6 +45,8 @@ import styles from "./styles.module.css";
 const STORAGE_KEY = "ruido:pack:v1";
 const SPANS = [0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 6];
 const WAVE_COLUMNS = 80;
+const MAX_IMPORT_BYTES = 1_000_000;
+const PROBLEM_MS = 3000;
 const CODE_TABS = [
   { value: "pack", label: "Pack" },
   { value: "usage", label: "Usage" },
@@ -477,7 +480,83 @@ export function Studio() {
     if (built.layers.length) play(built, { theme, emphasis });
   };
 
+  const [notice, setNotice] = useState<string | null>(null);
+  const [problem, setProblem] = useState<{ text: string } | null>(null);
+  const [dropping, setDropping] = useState(false);
+
+  const importPack = async (source: string, read: () => Promise<string>) => {
+    try {
+      const { pack: next, omitted } = readPack(await read());
+      settleFocus();
+      stopTrial();
+      stopCue();
+      reset(next);
+      setActiveId(next.cues[0]!.id);
+      setSelected(null);
+      setNotice(
+        omitted.length
+          ? `Imported ${source}, leaving out what the playground can't edit: ${omitted.join(", ")}.`
+          : null,
+      );
+      setProblem(null);
+    } catch (reason) {
+      setProblem({ text: reason instanceof ImportError ? reason.message : "Can't read this pack" });
+    }
+  };
+
+  useEffect(() => {
+    if (!problem) return;
+    const timer = setTimeout(() => setProblem(null), PROBLEM_MS);
+    return () => clearTimeout(timer);
+  }, [problem]);
+
+  const importFile = (file: File) =>
+    importPack(file.name, async () => {
+      if (file.size > MAX_IMPORT_BYTES) throw new ImportError("Too large for a pack");
+      return file.text();
+    });
+
+  const importClipboard = () =>
+    importPack("from your clipboard", async () => {
+      const text = await navigator.clipboard.readText().catch(() => {
+        throw new ImportError("Clipboard is blocked");
+      });
+      if (!text.trim()) throw new ImportError("Clipboard is empty");
+      if (text.length > MAX_IMPORT_BYTES) throw new ImportError("Too large for a pack");
+      return text;
+    });
+
+  const onDropFile = useEffectEvent((file: File) => void importFile(file));
+
+  useEffect(() => {
+    const carriesFile = (event: DragEvent) => event.dataTransfer?.types.includes("Files") ?? false;
+    const over = (event: DragEvent) => {
+      if (!carriesFile(event)) return;
+      event.preventDefault();
+      setDropping(true);
+    };
+    const leave = (event: DragEvent) => {
+      if (!event.relatedTarget) setDropping(false);
+    };
+    const drop = (event: DragEvent) => {
+      if (!carriesFile(event)) return;
+      event.preventDefault();
+      setDropping(false);
+      const file = event.dataTransfer?.files[0];
+      if (file) onDropFile(file);
+    };
+    window.addEventListener("dragover", over);
+    window.addEventListener("dragleave", leave);
+    window.addEventListener("drop", drop);
+    return () => {
+      window.removeEventListener("dragover", over);
+      window.removeEventListener("dragleave", leave);
+      window.removeEventListener("drop", drop);
+    };
+  }, []);
+
   const startOver = () => {
+    setNotice(null);
     const fresh = starterPack();
     reset(fresh);
     setActiveId(fresh.cues[0]!.id);
@@ -573,7 +652,7 @@ export function Studio() {
     codeTab === "pack" ? packCode(settledPack) : usageCode(settledPack);
 
   return (
-    <div className={styles.studio}>
+    <div className={styles.studio} data-dropping={dropping || undefined}>
       <PackBar
         pack={pack}
         inherited={
@@ -602,7 +681,19 @@ export function Studio() {
         onUndo={undo}
         onRedo={redo}
         onStartOver={startOver}
+        problem={problem}
+        onPaste={importClipboard}
+        onFile={importFile}
       />
+
+      {notice ? (
+        <div className={styles.notice} role="status">
+          <p>{notice}</p>
+          <button type="button" className={styles.textButton} onClick={() => setNotice(null)}>
+            Dismiss
+          </button>
+        </div>
+      ) : null}
 
       <CueCards
         cues={pack.cues}

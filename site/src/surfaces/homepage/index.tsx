@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { CueGrid } from "./cue-grid";
+import { CodeBlock } from "@/components/code/code-block";
 import { FrameworkTabs } from "@/components/code/framework-tabs";
 import { Install } from "@/components/code/install";
 import { Squiggle } from "@/components/ui/squiggle";
@@ -101,6 +102,20 @@ export function Homepage() {
           </Link>{" "}
           cover the API, the same one the built-ins use.
         </p>
+      </section>
+
+      <section className={styles.section}>
+        <h2>Agent skill</h2>
+        <p className={styles.prose}>
+          ruido has a skill for coding agents. It teaches yours which cue fits
+          which moment, how to turn a description into a sound, and which
+          mistakes play nothing without an error. What it covers is in the{" "}
+          <Link href="/docs/skill" data-ruido="tap" data-ruido-emphasis="subtle">
+            <Squiggle>skill docs</Squiggle>
+          </Link>
+          .
+        </p>
+        <CodeBlock code="npx skills add AnaArsonist/ruido" prompt="$" />
       </section>
     </>
   );

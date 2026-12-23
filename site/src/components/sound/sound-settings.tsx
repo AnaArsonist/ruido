@@ -1,10 +1,12 @@
 "use client";
 
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { bind, setEnabled, setTheme, setVolume, type Emphasis, type Theme } from "@anaarsonist/ruido";
+import { bind, registerTheme, setEnabled, setTheme, setVolume, type Emphasis, type Theme } from "@anaarsonist/ruido";
 import { glass, synth, wood } from "@anaarsonist/ruido/themes";
 
 export const THEMES: Theme[] = [glass, wood, synth];
+THEMES.forEach(registerTheme);
+
 export const EMPHASES: Emphasis[] = ["subtle", "normal", "strong"];
 
 interface SoundSettings {

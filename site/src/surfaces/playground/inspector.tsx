@@ -1,8 +1,8 @@
 "use client";
 
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { animate, AnimatePresence, motion, useReducedMotion, type AnimationPlaybackControls } from "motion/react";
 import { TextMorph } from "torph/react";
-import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { MaterialName } from "@anaarsonist/ruido/layers";
 import { EffectMenu, FX_HINTS, primarySpec, Segmented } from "./fx";
 import {
@@ -47,6 +47,7 @@ const RESOLUTION = 1000;
 const RESIZE = { type: "spring", stiffness: 380, damping: 40 } as const;
 const FADE = { duration: 0.16, ease: [0.2, 0, 0, 1] } as const;
 const INSTANT = { duration: 0 } as const;
+const GLIDE = { duration: 0.35, ease: [0.2, 0, 0, 1] } as const;
 
 function toSlider(value: number, { min, max, log }: Scale): number {
   const clamped = Math.min(max, Math.max(min, value));
@@ -74,16 +75,67 @@ interface FieldProps {
 
 export function Field({ label, value, scale, format, parse, unit, limit, reset, onChange }: FieldProps) {
   const id = useId();
+  const reduced = useReducedMotion();
   const [draft, setDraft] = useState<string | null>(null);
   const [editing, setEditing] = useState(false);
-  const shown = draft ?? format(value);
+  const [glide, setGlide] = useState<number | null>(null);
+  const [aim, setAim] = useState(0);
+  const controls = useRef<AnimationPlaybackControls | null>(null);
+  const pending = useRef(false);
+  const at = useRef(0);
+  const committed = format(value);
+  const target = toSlider(value, scale);
+  const position = glide ?? target;
+
+  useEffect(() => () => controls.current?.stop(), []);
+
+  useEffect(() => {
+    if (!pending.current && controls.current === null) return;
+    pending.current = false;
+    controls.current?.stop();
+    controls.current = animate(at.current, target, {
+      ...GLIDE,
+      onUpdate: (next) => {
+        at.current = next;
+        setGlide(next);
+      },
+      onComplete: () => {
+        controls.current = null;
+        setGlide(null);
+      },
+    });
+  }, [target, aim]);
+
+  const settle = () => {
+    controls.current?.stop();
+    controls.current = null;
+    pending.current = false;
+    setGlide(null);
+  };
+
+  const interrupt = () => {
+    if (glide !== null) settle();
+  };
+
+  const commit = (next: number) => {
+    if (reduced) settle();
+    else {
+      controls.current?.stop();
+      controls.current = null;
+      pending.current = true;
+      at.current = position;
+      setGlide(position);
+      setAim((count) => count + 1);
+    }
+    onChange(next);
+  };
 
   const submit = () => {
     if (draft === null) return;
     const parsed = parse ? parse(draft) : Number.parseFloat(draft);
     setDraft(null);
     const bound = limit ?? scale;
-    if (parsed !== null && Number.isFinite(parsed)) onChange(Math.min(bound.max, Math.max(bound.min, parsed)));
+    if (parsed !== null && Number.isFinite(parsed)) commit(Math.min(bound.max, Math.max(bound.min, parsed)));
   };
 
   return (
@@ -94,16 +146,21 @@ export function Field({ label, value, scale, format, parse, unit, limit, reset, 
         type="range"
         min={0}
         max={RESOLUTION}
-        value={toSlider(value, scale)}
-        onChange={(event) => onChange(fromSlider(Number(event.target.value), scale))}
-        onDoubleClick={reset === undefined || reset === value ? undefined : () => onChange(reset)}
-        style={{ "--fill": `${(toSlider(value, scale) / RESOLUTION) * 100}%` } as CSSProperties}
+        value={position}
+        onChange={(event) => {
+          interrupt();
+          onChange(fromSlider(Number(event.target.value), scale));
+        }}
+        onPointerDown={interrupt}
+        onKeyDown={interrupt}
+        onDoubleClick={reset === undefined || reset === value ? undefined : () => commit(reset)}
+        style={{ "--fill": `${(position / RESOLUTION) * 100}%` } as CSSProperties}
       />
       <span className={styles.number}>
         <span className={styles.numberValue} data-morph={editing ? undefined : true}>
           <input
             aria-label={`${label} value`}
-            value={shown}
+            value={draft ?? committed}
             inputMode="decimal"
             onChange={(event) => setDraft(event.target.value)}
             onFocus={() => setEditing(true)}
@@ -112,18 +169,16 @@ export function Field({ label, value, scale, format, parse, unit, limit, reset, 
               submit();
             }}
             onKeyDown={(event) => {
-              if (event.key === "Enter") submit();
+              if (event.key === "Enter") event.currentTarget.blur();
               if (event.key === "Escape") {
                 event.stopPropagation();
                 setDraft(null);
               }
             }}
           />
-          {editing ? null : (
-            <span className={styles.numberMorph} aria-hidden="true">
-              <TextMorph respectReducedMotion>{shown}</TextMorph>
-            </span>
-          )}
+          <span className={styles.numberMorph} aria-hidden="true">
+            <TextMorph respectReducedMotion>{committed}</TextMorph>
+          </span>
         </span>
         {unit ? <span>{unit}</span> : null}
       </span>

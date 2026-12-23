@@ -1,0 +1,47 @@
+export const metadata = {
+  title: "Agent skill • ruido",
+  description: "A skill that teaches coding agents to wire ruido into an app and to design cues and themes.",
+};
+
+# Agent skill
+
+ruido has a skill for coding agents. With it installed, your agent knows which cue fits which moment, how to wire sounds into your framework, how to turn a description into a cue, and which mistakes play nothing without an error.
+
+## Install
+
+```sh
+npx skills add AnaArsonist/ruido
+```
+
+That copies [`skills/ruido`](https://github.com/AnaArsonist/ruido/tree/main/skills/ruido) from the repository into your project, for Claude Code and the other agents the skills CLI supports. You can also copy the folder by hand.
+
+## Ask for sounds
+
+Once it is installed, ask in plain words:
+
+- "Add UI sounds to this app. Keep it quiet, people have it open all day."
+- "Make the tap softer and warmer."
+- "Give the site a theme that sounds like paper."
+- "The success sound never plays after saving. Why?"
+
+## What it knows
+
+| File                         | What is in it                                                                                          |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `SKILL.md`                   | Binding once, which cue fits which moment, what to leave silent, a sound switch, and silent failures. |
+| `references/wiring.md`       | Setup for plain HTML, React, Next.js, Vue and Svelte, and a checklist for a sound that is not playing. |
+| `references/cues.md`         | The eleven cues one by one: the job, how each theme builds it, and what to keep in your own.           |
+| `references/sound-design.md` | What frequencies, intervals, envelopes and materials say, and how words like "warmer" become numbers.  |
+| `scripts/measure.mjs`        | Renders cues offline and prints length, peak, loudness and brightness next to the built-ins.           |
+
+## Measuring
+
+An agent cannot hear what it writes, so the skill comes with a script that renders cues in Node and compares each one with the built-in cue doing the same job:
+
+```sh
+node .claude/skills/ruido/scripts/measure.mjs src/sounds.ts --wav cues
+```
+
+The path depends on where your agent keeps its skills. The script needs `node-web-audio-api` as a dev dependency, and `--wav` writes every cue as a file so you can listen before anything ships.
+
+The numbers say how long and how loud a cue is, never whether it sounds good. That part is yours: the [playground](/playground) is the place to adjust a cue by ear.

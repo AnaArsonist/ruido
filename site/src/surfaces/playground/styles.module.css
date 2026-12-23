@@ -1,26 +1,3 @@
-.main {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.head h1 {
-  margin: 0;
-  color: var(--text);
-  font-size: 16px;
-  font-weight: 600;
-  line-height: normal;
-  letter-spacing: -0.015em;
-}
-
-.head p {
-  margin: 8px 0 8px;
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.6;
-  letter-spacing: -0.01em;
-}
-
 .loading {
   height: 640px;
   border-radius: 12px;
@@ -125,13 +102,40 @@
   transition: color 0.15s;
 }
 
-.textButton:hover:not(:disabled) {
+.textButton:hover:not(:disabled),
+.textButton[aria-expanded="true"] {
   color: var(--text);
+}
+
+.textButton[data-problem],
+.textButton[data-problem]:hover:not(:disabled) {
+  color: #f2b8bc;
+}
+
+.importLabel {
+  display: inline-block;
+}
+
+.announce {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .textButton:disabled {
   opacity: 0.4;
   cursor: default;
+}
+
+.history .menuSlot {
+  display: flex;
+}
+
+.menuSlot .importMenu {
+  min-width: 120px;
 }
 
 .cards {
@@ -1380,6 +1384,10 @@ button.crumb:hover {
   pointer-events: none;
 }
 
+.numberValue:not([data-morph]) .numberMorph {
+  visibility: hidden;
+}
+
 .effectList {
   display: flex;
   flex-direction: column;
@@ -1508,6 +1516,32 @@ button.crumb:hover {
   gap: 8px 16px;
   align-items: center;
   justify-content: space-between;
+}
+
+.studio[data-dropping] {
+  outline: 2px dashed var(--accent);
+  outline-offset: 12px;
+  border-radius: 4px;
+}
+
+.notice {
+  display: flex;
+  gap: 16px;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+  letter-spacing: -0.01em;
+}
+
+.notice p {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .error {

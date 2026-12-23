@@ -10,14 +10,7 @@ const Studio = dynamic(() => import("./studio").then((module) => module.Studio),
 
 export function Playground() {
   return (
-    <section className={styles.main}>
-      <div className={styles.head}>
-        <h1>Playground</h1>
-        <p>
-          Build a soundpack. Each card is a cue: drag parts onto its timeline to shape it, then copy the pack, a theme of your own,
-          into your app.
-        </p>
-      </div>
+    <section aria-label="Playground">
       <Studio />
     </section>
   );

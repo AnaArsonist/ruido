@@ -139,7 +139,7 @@ export const PART_SPECS: PartSpec[] = [
 
 export const SPEC: Record<PartKind, PartSpec> = Object.fromEntries(PART_SPECS.map((spec) => [spec.kind, spec])) as Record<PartKind, PartSpec>;
 
-const EFFECT_KINDS: EffectKind[] = ["room", "hall", "reverb", "echo", "saturate"];
+export const EFFECT_KINDS: EffectKind[] = ["room", "hall", "reverb", "echo", "saturate"];
 
 export interface EffectParamSpec {
   key: EffectParam;
@@ -187,7 +187,7 @@ export const EFFECT_PARAMS: Record<EffectKind, readonly EffectParamSpec[]> = {
 
 export const EFFECT_MODES: Record<EffectKind, "send" | "insert"> = { room: "send", hall: "send", reverb: "send", echo: "send", saturate: "insert" };
 
-const LIBRARY_DEFAULTS: { [K in EffectKind]: EffectValuesOf<K> } = {
+export const LIBRARY_DEFAULTS: { [K in EffectKind]: EffectValuesOf<K> } = {
   room: { kind: "room", mix: 0.08, decay: 0.32, predelay: 0.008, damping: 0.6, width: 1, tone: 3800, seed: 7 },
   hall: { kind: "hall", mix: 0.22, decay: 2.4, predelay: 0.025, damping: 0.45, width: 1, tone: 5000, seed: 7 },
   reverb: { kind: "reverb", mix: 0.25, decay: 1.2, predelay: 0.01, damping: 0.5, width: 1, tone: 6000, seed: 7 },
@@ -246,7 +246,7 @@ export function copyClip(source: Clip, values: Partial<Clip> = {}): Clip {
 
 const BUILTIN_NAMES = ["tap", "select", "toggle", "open", "close", "success", "warning", "error", "notify", "type", "loading"];
 
-const HELPER_DEFAULTS: Partial<Record<PartKind, { attack: number; decay: number }>> = {
+export const HELPER_DEFAULTS: Partial<Record<PartKind, { attack: number; decay: number }>> = {
   knock: { attack: 0.001, decay: 0.03 },
   tick: { attack: 0.0008, decay: 0.005 },
   click: { attack: 0.0008, decay: 0.006 },

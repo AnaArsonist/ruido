@@ -68,6 +68,14 @@ export function Shell({ children }: { children: ReactNode }) {
             >
               Docs
             </Link>
+            <Link
+              href="/soundpacks"
+              data-ruido="tap"
+              data-ruido-emphasis="subtle"
+              aria-current={pathname === "/soundpacks" ? "page" : undefined}
+            >
+              Soundpacks
+            </Link>
             <a href={REPO_URL} className={styles.github} aria-label="GitHub" data-ruido="tap" data-ruido-emphasis="subtle" />
           </nav>
         </header>
@@ -95,6 +103,22 @@ export function Shell({ children }: { children: ReactNode }) {
                   aria-current={pathname === "/playground" ? "page" : undefined}
                 >
                   Playground
+                </Link>
+                <Link
+                  href="/soundpacks"
+                  data-ruido="tap"
+                  data-ruido-emphasis="subtle"
+                  aria-current={pathname === "/soundpacks" ? "page" : undefined}
+                >
+                  Soundpacks
+                </Link>
+                <Link
+                  href="/showcase"
+                  data-ruido="tap"
+                  data-ruido-emphasis="subtle"
+                  aria-current={pathname === "/showcase" ? "page" : undefined}
+                >
+                  Showcase
                 </Link>
               </p>
             </div>
