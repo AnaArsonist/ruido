@@ -7,6 +7,9 @@ const MODULATION_FADE_IN = 0.12;
 
 export const clamp = (value: number, min: number, max: number): number => Math.min(max, Math.max(min, value));
 
+export const finite = (value: number | undefined, fallback: number): number =>
+  value !== undefined && Number.isFinite(value) ? value : fallback;
+
 export function clampFrequency(context: BaseAudioContext, frequency: number): number {
   return clamp(frequency, 10, (context.sampleRate / 2) * 0.95);
 }
