@@ -40,17 +40,27 @@ vi.mock("../src/core/render", async (importOriginal) => {
 
 class TestContext extends FakeContext {
   static instance: TestContext | null = null;
+  static initialState: AudioContextState = "running";
+  static initiallyBlocked = false;
   resumes = 0;
   autoplayBlocked = false;
+  resumeWait: Promise<void> | null = null;
 
   constructor() {
     super();
+    this.state = TestContext.initialState;
+    this.autoplayBlocked = TestContext.initiallyBlocked;
     TestContext.instance = this;
   }
 
   resume() {
     this.resumes++;
     if (this.autoplayBlocked) return new Promise<void>(() => {});
+    if (this.resumeWait) {
+      return this.resumeWait.then(() => {
+        this.state = "running";
+      });
+    }
     this.state = "running";
     return Promise.resolve();
   }
@@ -71,6 +81,8 @@ async function freshEngine() {
 
 beforeEach(() => {
   rendered.length = 0;
+  TestContext.initialState = "running";
+  TestContext.initiallyBlocked = false;
 });
 
 afterEach(() => {
@@ -100,14 +112,37 @@ describe("engine limits", () => {
     expect(rendered.length).toBe(options.length);
   });
 
+  it("keeps a voice queued while a previously-running context resumes slowly", async () => {
+    const { play } = await freshEngine();
+    vi.useFakeTimers();
+    play("tap");
+
+    const audio = TestContext.instance!;
+    const before = rendered.length;
+    audio.state = "suspended";
+    let finishResume!: () => void;
+    audio.resumeWait = new Promise<void>((resolve) => {
+      finishResume = resolve;
+    });
+    const handle = play("success");
+
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(handle.playing).toBe(true);
+    expect(rendered.length).toBe(before);
+
+    finishResume();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(rendered.length).toBe(before + 1);
+  });
+
   it("stops reporting a held sound as playing once it can't start", async () => {
+    TestContext.initialState = "suspended";
+    TestContext.initiallyBlocked = true;
     const { start, setEnabled } = await freshEngine();
     vi.useFakeTimers();
 
     const blocked = start("loading");
     const audio = TestContext.instance!;
-    audio.state = "suspended";
-    audio.autoplayBlocked = true;
     const waiting = start("loading");
     await vi.advanceTimersByTimeAsync(1000);
     expect(waiting.playing).toBe(false);
