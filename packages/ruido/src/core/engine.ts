@@ -11,6 +11,7 @@ const REPLACE_FADE = 0.05;
 const STEAL_FADE = 0.02;
 const CLEANUP_PADDING = 0.25;
 const RESUME_TIMEOUT = 300;
+const SLOW_RESUME_TIMEOUT = 3000;
 const IDLE_MIN = 1500;
 
 interface Voice {
@@ -87,19 +88,17 @@ function getBus(audio: AudioContext): Bus {
   return bus;
 }
 
-function whenRunning(audio: AudioContext, timeout?: number): Promise<boolean> {
+function whenRunning(audio: AudioContext, timeout = hasRun ? SLOW_RESUME_TIMEOUT : RESUME_TIMEOUT): Promise<boolean> {
   if (audio.state === "running") {
     hasRun = true;
     return Promise.resolve(true);
   }
-  const waitWithoutTimeout = hasRun && timeout === undefined;
   return new Promise((resolve) => {
-    let timer: ReturnType<typeof setTimeout> | undefined;
     let settled = false;
     const settle = (running: boolean) => {
       if (settled) return;
       settled = true;
-      if (timer !== undefined) clearTimeout(timer);
+      clearTimeout(timer);
       if (running) {
         hasRun = true;
       } else {
@@ -107,9 +106,7 @@ function whenRunning(audio: AudioContext, timeout?: number): Promise<boolean> {
       }
       resolve(running);
     };
-    if (!waitWithoutTimeout) {
-      timer = setTimeout(() => settle(false), timeout ?? RESUME_TIMEOUT);
-    }
+    const timer = setTimeout(() => settle(false), timeout);
     audio.resume().then(
       () => settle(audio.state === "running"),
       () => settle(false),

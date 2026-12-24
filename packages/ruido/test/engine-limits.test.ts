@@ -135,6 +135,28 @@ describe("engine limits", () => {
     expect(rendered.length).toBe(before + 1);
   });
 
+  it("drops queued voices when a previously-running context never resumes in time", async () => {
+    const { play } = await freshEngine();
+    vi.useFakeTimers();
+    play("tap");
+
+    const audio = TestContext.instance!;
+    const before = rendered.length;
+    audio.state = "suspended";
+    let finishResume!: () => void;
+    audio.resumeWait = new Promise<void>((resolve) => {
+      finishResume = resolve;
+    });
+    const handles = [play("success"), play("success"), play("success")];
+
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(handles.some((handle) => handle.playing)).toBe(false);
+
+    finishResume();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(rendered.length).toBe(before);
+  });
+
   it("stops reporting a held sound as playing once it can't start", async () => {
     TestContext.initialState = "suspended";
     TestContext.initiallyBlocked = true;
