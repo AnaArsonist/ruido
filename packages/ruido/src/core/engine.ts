@@ -11,6 +11,7 @@ const REPLACE_FADE = 0.05;
 const STEAL_FADE = 0.02;
 const CLEANUP_PADDING = 0.25;
 const RESUME_TIMEOUT = 300;
+const SLOW_RESUME_TIMEOUT = 3000;
 const IDLE_MIN = 1500;
 
 interface Voice {
@@ -27,6 +28,7 @@ let enabled = true;
 let volume = 1;
 let armed = false;
 let blocked = false;
+let hasRun = false;
 let tailUntil = 0;
 let idleTimer: ReturnType<typeof setTimeout> | undefined;
 const active = new Set<Voice>();
@@ -50,7 +52,10 @@ function arm(): void {
     if (!blocked || !enabled || !context || context.state === "running") return;
     context.resume().then(
       () => {
-        if (context?.state === "running") blocked = false;
+        if (context?.state === "running") {
+          blocked = false;
+          hasRun = true;
+        }
       },
       () => {},
     );
@@ -72,6 +77,8 @@ function getContext(): AudioContext | null {
   bus = null;
   active.clear();
   latest.clear();
+  blocked = false;
+  hasRun = false;
   arm();
   return context;
 }
@@ -81,25 +88,28 @@ function getBus(audio: AudioContext): Bus {
   return bus;
 }
 
-function whenRunning(audio: AudioContext, timeout = RESUME_TIMEOUT): Promise<boolean> {
-  if (audio.state === "running") return Promise.resolve(true);
+function whenRunning(audio: AudioContext, timeout = hasRun ? SLOW_RESUME_TIMEOUT : RESUME_TIMEOUT): Promise<boolean> {
+  if (audio.state === "running") {
+    hasRun = true;
+    return Promise.resolve(true);
+  }
   return new Promise((resolve) => {
-    const timer = setTimeout(() => {
-      blocked = true;
-      resolve(false);
-    }, timeout);
-    audio.resume().then(
-      () => {
-        clearTimeout(timer);
-        const running = audio.state === "running";
-        if (!running) blocked = true;
-        resolve(running);
-      },
-      () => {
-        clearTimeout(timer);
+    let settled = false;
+    const settle = (running: boolean) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      if (running) {
+        hasRun = true;
+      } else {
         blocked = true;
-        resolve(false);
-      },
+      }
+      resolve(running);
+    };
+    const timer = setTimeout(() => settle(false), timeout);
+    audio.resume().then(
+      () => settle(audio.state === "running"),
+      () => settle(false),
     );
   });
 }
@@ -116,7 +126,10 @@ function scheduleIdle(): void {
   const wait = Math.max(IDLE_MIN, (tailUntil - audio.currentTime + 0.5) * 1000);
   idleTimer = setTimeout(() => {
     idleTimer = undefined;
-    if (active.size === 0 && audio.state === "running") audio.suspend().catch(() => {});
+    if (active.size === 0 && audio.state === "running") {
+      hasRun = true;
+      audio.suspend().catch(() => {});
+    }
   }, wait);
 }
 
@@ -235,8 +248,10 @@ function trigger(cue: CueName | Cue, options: PlayOptions, held: boolean): Handl
     if (handle.isCancelled) return;
     handle.attach(running && enabled ? startVoice(audio, resolved, options, held) : null);
   };
-  if (audio.state === "running") go();
-  else void whenRunning(audio).then(go);
+  if (audio.state === "running") {
+    hasRun = true;
+    go();
+  } else void whenRunning(audio).then(go);
   return handle;
 }
 
