@@ -82,8 +82,7 @@ function isDisabled(element: Element): boolean {
 
 const UNSET = new Set(["", "true"]);
 
-function cueOf(element: Element, fallback: CueName, theme: PlayOptions["theme"]): CueName {
-  const value = element.getAttribute("data-ruido")?.trim() ?? "";
+function cueOf(value: string, fallback: CueName, theme: PlayOptions["theme"]): CueName {
   if (UNSET.has(value)) return fallback;
   return resolveCue(value, theme) ? value : fallback;
 }
@@ -97,10 +96,10 @@ const DEFAULT_CUE: Record<Trigger, CueName> = {
   focus: "select",
 };
 
-const handled = new WeakSet<Event>();
+const pending = new WeakMap<Event, () => void>();
 
-function handle(event: Event, root: ParentNode, trigger: Trigger, extra?: (element: Element) => PlayOptions | null): void {
-  if (handled.has(event)) return;
+function prepare(event: Event, root: ParentNode, trigger: Trigger, extra?: (element: Element) => PlayOptions | null): void {
+  if (pending.has(event)) return;
   const target = event.target;
   if (!(target instanceof Element)) return;
   const element = target.closest(SELECTOR);
@@ -108,47 +107,60 @@ function handle(event: Event, root: ParentNode, trigger: Trigger, extra?: (eleme
   if (triggerOf(element) !== trigger || isDisabled(element) || isPassword(element)) return;
   const shape = extra ? extra(element) : {};
   if (shape === null) return;
-  handled.add(event);
+  const name = element.getAttribute("data-ruido")?.trim() ?? "";
   const base = optionsFor(element);
   const merged: PlayOptions = { ...shape, ...base };
   if (shape.emphasis && base.emphasis !== "subtle") merged.emphasis = shape.emphasis;
   if (shape.pitch !== undefined) merged.pitch = shape.pitch + (base.pitch ?? 0);
-  play(cueOf(element, DEFAULT_CUE[trigger], merged.theme), merged);
+  pending.set(event, () => play(cueOf(name, DEFAULT_CUE[trigger], merged.theme), merged));
+}
+
+function flush(event: Event): void {
+  const run = pending.get(event);
+  if (!run) return;
+  pending.delete(event);
+  run();
 }
 
 function listen(root: ParentNode): () => void {
   const target = root as unknown as EventTarget;
   const listeners: [string, (event: Event) => void][] = [
-    ["click", (event) => handle(event, root, "click")],
-    ["pointerdown", (event) => handle(event, root, "press")],
+    ["click", (event) => prepare(event, root, "click")],
+    ["pointerdown", (event) => prepare(event, root, "press")],
     [
       "keydown",
       (event) => {
         const keyboard = event as KeyboardEvent;
-        handle(keyboard, root, "key", (element) => {
+        prepare(keyboard, root, "key", (element) => {
           const kind = keyKind(keyboard, element);
           return kind ? KEY_SHAPES[kind] : null;
         });
-        if ((keyboard.key === "Enter" || keyboard.key === " ") && !keyboard.repeat) handle(keyboard, root, "press");
+        if ((keyboard.key === "Enter" || keyboard.key === " ") && !keyboard.repeat) prepare(keyboard, root, "press");
       },
     ],
-    ["change", (event) => handle(event, root, "change")],
-    ["focusin", (event) => handle(event, root, "focus")],
+    ["change", (event) => prepare(event, root, "change")],
+    ["focusin", (event) => prepare(event, root, "focus")],
     [
       "pointerover",
       (event) => {
         const pointer = event as PointerEvent;
         if (pointer.pointerType && pointer.pointerType !== "mouse") return;
-        handle(pointer, root, "hover", (element) => {
+        prepare(pointer, root, "hover", (element) => {
           const from = pointer.relatedTarget;
           return from instanceof Node && element.contains(from) ? null : {};
         });
       },
     ],
   ];
-  for (const [type, listener] of listeners) target.addEventListener(type, listener, { passive: true });
+  for (const [type, listener] of listeners) {
+    target.addEventListener(type, listener, { capture: true, passive: true });
+    target.addEventListener(type, flush, { passive: true });
+  }
   return () => {
-    for (const [type, listener] of listeners) target.removeEventListener(type, listener);
+    for (const [type, listener] of listeners) {
+      target.removeEventListener(type, listener, { capture: true });
+      target.removeEventListener(type, flush);
+    }
   };
 }
 

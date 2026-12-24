@@ -76,6 +76,43 @@ describe("bind", () => {
     expect(played).toHaveLength(1);
   });
 
+  it("reads the attributes before the click handlers change them", () => {
+    html(`<button data-ruido="open" data-ruido-emphasis="subtle">x</button>`);
+    const button = document.querySelector("button")!;
+    button.addEventListener("click", () => {
+      button.setAttribute("data-ruido", "close");
+      button.setAttribute("data-ruido-emphasis", "strong");
+    });
+    button.click();
+    button.click();
+    expect(played).toEqual([
+      ["open", { emphasis: "subtle" }],
+      ["close", { emphasis: "strong" }],
+    ]);
+  });
+
+  it("plays for a button whose click disables or removes it", () => {
+    html(`<button data-ruido="success">x</button><button data-ruido="close">y</button>`);
+    const [save, dismiss] = [...document.querySelectorAll("button")];
+    save!.addEventListener("click", () => (save!.disabled = true));
+    dismiss!.addEventListener("click", () => dismiss!.remove());
+    save!.click();
+    dismiss!.click();
+    expect(played.map(([cue]) => cue)).toEqual(["success", "close"]);
+  });
+
+  it("plays after the click handlers and not when they stop the event", () => {
+    html(`<button data-ruido>x</button><button data-ruido>y</button>`);
+    const [first, second] = [...document.querySelectorAll("button")];
+    const before: number[] = [];
+    first!.addEventListener("click", () => before.push(played.length));
+    second!.addEventListener("click", (event) => event.stopPropagation());
+    first!.click();
+    second!.click();
+    expect(before).toEqual([0]);
+    expect(played).toHaveLength(1);
+  });
+
   it("stays quiet for disabled controls and password fields", () => {
     html(`<button data-ruido aria-disabled="true">x</button><input type="password" data-ruido>`);
     document.querySelector("button")!.click();

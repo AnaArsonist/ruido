@@ -2,6 +2,7 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
+import type { Emphasis } from "@anaarsonist/ruido";
 import styles from "./dropdown.module.css";
 
 const POP = { type: "spring", stiffness: 520, damping: 24 } as const;
@@ -11,6 +12,7 @@ interface DropdownProps<T extends string> {
   items: readonly T[];
   value: T;
   onChange: (value: T) => void;
+  emphasis?: Emphasis;
 }
 
 export function Dropdown<T extends string>({
@@ -18,6 +20,7 @@ export function Dropdown<T extends string>({
   items,
   value,
   onChange,
+  emphasis,
 }: DropdownProps<T>) {
   const id = useId();
   const root = useRef<HTMLDivElement>(null);
@@ -117,6 +120,7 @@ export function Dropdown<T extends string>({
                 tabIndex={-1}
                 className={styles.option}
                 data-ruido="select"
+                data-ruido-emphasis={emphasis}
                 onPointerMove={(event) => {
                   if (document.activeElement !== event.currentTarget)
                     event.currentTarget.focus();

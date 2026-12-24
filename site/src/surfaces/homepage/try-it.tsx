@@ -38,7 +38,7 @@ function SaveButton({
     const timer = setTimeout(
       () => {
         if (state === "saving") {
-          play("success", { emphasis: "strong" });
+          play("success", { emphasis });
           onSound();
           setState("saved");
         } else {
@@ -48,7 +48,7 @@ function SaveButton({
       state === "saving" ? SAVING_MS : SAVED_MS,
     );
     return () => clearTimeout(timer);
-  }, [state, onSound]);
+  }, [state, emphasis, onSound]);
 
   return (
     <motion.button

@@ -17,6 +17,7 @@ export function SoundControls({ className }: { className?: string }) {
         label="Material"
         items={MATERIALS}
         value={theme.name}
+        emphasis={emphasis}
         onChange={(name) => setTheme(THEMES.find((item) => item.name === name) ?? theme)}
       />
       <Tabs label="Emphasis" items={EMPHASIS_TABS} value={emphasis} onChange={setEmphasis} />
