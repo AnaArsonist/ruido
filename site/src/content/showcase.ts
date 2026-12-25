@@ -23,6 +23,13 @@ export const SHOWCASE: ShowcaseEntry[] = [
     video: "/showcase/rotato.mp4",
   },
   {
+    name: "mkm.fyi",
+    site: "https://mkm.fyi",
+    handle: "milindmishra_",
+    avatar: "/showcase/mkm.png",
+    video: "/showcase/mkm.mp4",
+  },
+  {
     name: "ana.sh",
     site: "https://ana.sh",
     handle: "anahoward",
