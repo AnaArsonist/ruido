@@ -15,4 +15,18 @@ export const SHOWCASE: ShowcaseEntry[] = [
     avatar: "/showcase/teki.png",
     video: "/showcase/teki.mp4",
   },
+  {
+    name: "Rotato",
+    site: "https://rotato.jeiwinfrey.com",
+    handle: "briedbotato",
+    avatar: "/showcase/rotato.png",
+    video: "/showcase/rotato.mp4",
+  },
+  {
+    name: "ana.sh",
+    site: "https://ana.sh",
+    handle: "anahoward",
+    avatar: "/images/ana.jpg",
+    video: "/showcase/ana.mp4",
+  },
 ];
