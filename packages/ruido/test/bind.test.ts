@@ -144,6 +144,90 @@ describe("bind", () => {
     expect(played[0]![0]).toBe("select");
   });
 
+  describe("release", () => {
+    const pointer = (element: Element, type: string, pointerId = 1) =>
+      element.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerId }));
+    const DOWN = ["tap", { pitch: -2 }];
+    const UP = ["tap", { emphasis: "subtle", pitch: 3 }];
+
+    it("plays a lower press and a lighter, higher release, and nothing on click", () => {
+      html(`<button data-ruido data-ruido-release>x</button>`);
+      const button = document.querySelector("button")!;
+      pointer(button, "pointerdown");
+      expect(played).toEqual([DOWN]);
+      pointer(button, "pointerup");
+      button.click();
+      expect(played).toEqual([DOWN, UP]);
+    });
+
+    it("answers Enter and Space once per press", () => {
+      html(`<button data-ruido data-ruido-release="true">x</button>`);
+      const button = document.querySelector("button")!;
+      key(button, { key: "Enter" });
+      key(button, { key: "Enter", repeat: true });
+      button.dispatchEvent(new KeyboardEvent("keyup", { bubbles: true, key: "Shift" }));
+      expect(played).toEqual([DOWN]);
+      button.dispatchEvent(new KeyboardEvent("keyup", { bubbles: true, key: "Enter" }));
+      expect(played).toEqual([DOWN, UP]);
+    });
+
+    it("plays a named release cue as written", () => {
+      html(`<button data-ruido="tap" data-ruido-release="toggle" data-ruido-emphasis="strong">x</button>`);
+      const button = document.querySelector("button")!;
+      pointer(button, "pointerdown");
+      pointer(button, "pointerup");
+      expect(played).toEqual([
+        ["tap", { emphasis: "strong" }],
+        ["toggle", { emphasis: "strong" }],
+      ]);
+    });
+
+    it("releases outside the element and the bound root, even once the element is gone", () => {
+      unbind();
+      html(`<main><button data-ruido data-ruido-release>x</button></main><p></p>`);
+      const stop = bind(document.querySelector("main")!);
+      const button = document.querySelector("button")!;
+      pointer(button, "pointerdown");
+      button.remove();
+      pointer(document.querySelector("p")!, "pointerup");
+      expect(played).toEqual([DOWN, UP]);
+      stop();
+      unbind = bind();
+    });
+
+    it("has no release after a cancelled, stopped or disabled press, or for another pointer", () => {
+      html(`<button data-ruido data-ruido-release>x</button>`);
+      const button = document.querySelector("button")!;
+      pointer(button, "pointerdown");
+      pointer(button, "pointerup", 2);
+      pointer(button, "pointercancel");
+      pointer(button, "pointerup");
+      expect(played).toEqual([DOWN]);
+      button.addEventListener("pointerdown", (event) => event.stopPropagation(), { once: true });
+      pointer(button, "pointerdown");
+      pointer(button, "pointerup");
+      button.disabled = true;
+      pointer(button, "pointerdown");
+      pointer(button, "pointerup");
+      expect(played).toEqual([DOWN]);
+    });
+
+    it("plays one release with two bound roots", () => {
+      const second = bind(document.body);
+      html(`<button data-ruido data-ruido-release>x</button>`);
+      const button = document.querySelector("button")!;
+      pointer(button, "pointerdown");
+      pointer(button, "pointerup");
+      second();
+      expect(played).toEqual([DOWN, UP]);
+    });
+
+    it("leaves fields, choices and explicit triggers alone", () => {
+      html(`<input data-ruido data-ruido-release><input type="checkbox" data-ruido data-ruido-release><button data-ruido data-ruido-on="click" data-ruido-release>x</button>`);
+      expect([...document.querySelectorAll("[data-ruido]")].map(triggerOf)).toEqual(["key", "change", "click"]);
+    });
+  });
+
   it("stops listening once every caller has unbound", () => {
     unbind();
     html(`<button data-ruido>x</button>`);
@@ -160,6 +244,12 @@ describe("attrs and attach", () => {
       "data-ruido-on": "press",
       "data-ruido-emphasis": "strong",
     });
+  });
+
+  it("spells release as a bare attribute or a cue", () => {
+    expect(attrs({ cue: "tap", release: true })).toEqual({ "data-ruido": "tap", "data-ruido-release": "" });
+    expect(attrs({ cue: "tap", release: "toggle" })["data-ruido-release"]).toBe("toggle");
+    expect(attrs({ cue: "tap", release: false })).toEqual({ "data-ruido": "tap" });
   });
 
   it("attaches, updates and cleans up an element", () => {

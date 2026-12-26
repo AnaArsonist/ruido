@@ -1,3 +1,5 @@
+import { DemoRow, PressPair } from "@/surfaces/docs/index";
+
 export const metadata = {
   title: "Binding to the DOM • ruido",
   description: "Wire sounds to markup with data-ruido attributes and bind().",
@@ -21,6 +23,7 @@ It returns a function that removes the listeners. You can bind a smaller root, l
 | --------------------- | --------------------------------------------------------- |
 | `data-ruido`          | The cue. Empty uses the trigger's default cue.            |
 | `data-ruido-on`       | Which interaction plays it. Inferred when left out.       |
+| `data-ruido-release`  | Plays on press and again on release. Empty shapes one cue into both; a cue name plays that cue on release. |
 | `data-ruido-emphasis` | `subtle`, `normal` or `strong`. Inherited from ancestors. |
 | `data-ruido-theme`    | A registered theme name. Inherited from ancestors.        |
 | `data-ruido-volume`   | `0–1` for this element.                                   |
@@ -35,11 +38,31 @@ When marked elements nest, the innermost one decides, and one event never plays 
 | `click`         | `click`, so Enter and Space on buttons count | `tap`       | Everything else                         |
 | `key`           | `keydown` that edits text                    | `type`      | Text inputs, textareas, contenteditable |
 | `change`        | `change`                                     | `select`    | Selects, checkboxes, radios, ranges     |
-| `press`         | `pointerdown`, Enter or Space                | `tap`       | Never                                   |
+| `press`         | `pointerdown`, Enter or Space                | `tap`       | Anything with `data-ruido-release`, except the two rows above |
 | `hover`         | Mouse entering the element                   | `select`    | Never                                   |
 | `focus`         | `focusin`                                    | `select`    | Never                                   |
 
 Disabled controls and anything inside `aria-disabled="true"` stay silent.
+
+## Press and release
+
+A real button sounds once going down and again coming back up. Add `data-ruido-release` to get both:
+
+```html
+<button data-ruido data-ruido-release>Save</button>
+```
+
+<DemoRow>
+  <PressPair />
+</DemoRow>
+
+- The press plays the cue a little lower, and the release plays it lighter and higher.
+- It works with a mouse, touch, Enter and Space. The button no longer plays on `click`.
+- Letting go outside the button still plays the release. A press that turns into a scroll doesn't.
+- Name a cue to use a different one on release, played as is: `data-ruido-release="select"`.
+- Leave it off rows and cards people scroll by touch, because the press sounds as soon as a finger lands.
+
+Text fields, selects, checkboxes, radios and ranges ignore it.
 
 ## Typing
 
@@ -56,6 +79,7 @@ Disabled controls and anything inside `aria-disabled="true"` stay silent.
 import { attach, attrs } from "@anaarsonist/ruido";
 
 attrs({ cue: "success", emphasis: "strong" });
+attrs({ cue: "tap", release: true });
 
 const handle = attach(button, { cue: "toggle", on: "press" });
 handle.update("close");

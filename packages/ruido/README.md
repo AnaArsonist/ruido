@@ -30,10 +30,17 @@ play("success", { emphasis: "strong" });
 
 `bind()` picks the event from the element: buttons and links play on click, text fields on keys that edit text, selects, checkboxes and radios on change. Override it with `data-ruido-on="press | click | change | key | hover | focus"`.
 
+Give a button separate sounds for down and up with `data-ruido-release`. It makes a button feel much more physical:
+
+```html
+<button data-ruido data-ruido-release>Save</button>
+```
+
 | Attribute             | Meaning                                                   |
 | --------------------- | --------------------------------------------------------- |
 | `data-ruido`          | The cue name. Empty uses the trigger's default.           |
 | `data-ruido-on`       | Which interaction plays it.                               |
+| `data-ruido-release`  | Plays on press and again on release. Empty shapes one cue into both; a cue name plays that cue on release. |
 | `data-ruido-emphasis` | `subtle`, `normal` or `strong`. Inherited from ancestors. |
 | `data-ruido-theme`    | A registered theme name. Inherited from ancestors.        |
 | `data-ruido-volume`   | 0–1 for this element.                                     |

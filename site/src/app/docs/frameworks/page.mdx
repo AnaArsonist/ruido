@@ -37,7 +37,7 @@ function App() {
 - `useSound(cue, options?)` returns a stable function that plays the cue. Options passed when calling it win.
 - `useHold(cue, options?)` returns `start` and `release`, and releases on unmount.
 - `useTheme(theme)` sets the active theme.
-- `sound(param)` spreads `data-ruido` attributes onto an element.
+- `sound(param)` spreads `data-ruido` attributes onto an element. `sound({ cue: "tap", release: true })` plays on press and again on release.
 
 ## Vue
 

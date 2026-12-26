@@ -31,7 +31,7 @@ export function triggerOf(element: Element): Trigger {
   if (explicit && TRIGGERS.includes(explicit as Trigger)) return explicit as Trigger;
   if (isTextEntry(element)) return "key";
   if (isChoice(element)) return "change";
-  return "click";
+  return element.hasAttribute("data-ruido-release") ? "press" : "click";
 }
 
 function isEmptyField(element: Element): boolean {
@@ -96,9 +96,24 @@ const DEFAULT_CUE: Record<Trigger, CueName> = {
   focus: "select",
 };
 
+const PRESS_PITCH = -2;
+const RELEASE_PITCH = 3;
+
+type Held = Map<number | string, () => void>;
+
+function pressId(event: Event): number | string {
+  return "key" in event ? (event as KeyboardEvent).key : (event as PointerEvent).pointerId;
+}
+
 const pending = new WeakMap<Event, () => void>();
 
-function prepare(event: Event, root: ParentNode, trigger: Trigger, extra?: (element: Element) => PlayOptions | null): void {
+function prepare(
+  event: Event,
+  root: ParentNode,
+  trigger: Trigger,
+  extra?: ((element: Element) => PlayOptions | null) | null,
+  held?: Held,
+): void {
   if (pending.has(event)) return;
   const target = event.target;
   if (!(target instanceof Element)) return;
@@ -112,7 +127,20 @@ function prepare(event: Event, root: ParentNode, trigger: Trigger, extra?: (elem
   const merged: PlayOptions = { ...shape, ...base };
   if (shape.emphasis && base.emphasis !== "subtle") merged.emphasis = shape.emphasis;
   if (shape.pitch !== undefined) merged.pitch = shape.pitch + (base.pitch ?? 0);
-  pending.set(event, () => play(cueOf(name, DEFAULT_CUE[trigger], merged.theme), merged));
+  const cue = cueOf(name, DEFAULT_CUE[trigger], merged.theme);
+  const release = held ? element.getAttribute("data-ruido-release")?.trim() : undefined;
+  if (!held || release === undefined) {
+    pending.set(event, () => play(cue, merged));
+    return;
+  }
+  const pitch = merged.pitch ?? 0;
+  const named = !UNSET.has(release) && resolveCue(release, merged.theme) !== null;
+  const down = named ? merged : { ...merged, pitch: pitch + PRESS_PITCH };
+  const up: PlayOptions = named ? merged : { ...merged, emphasis: "subtle", pitch: pitch + RELEASE_PITCH };
+  pending.set(event, () => {
+    held.set(pressId(event), () => play(named ? release : cue, up));
+    play(cue, down);
+  });
 }
 
 function flush(event: Event): void {
@@ -124,9 +152,28 @@ function flush(event: Event): void {
 
 function listen(root: ParentNode): () => void {
   const target = root as unknown as EventTarget;
+  const page = root.ownerDocument ?? target;
+  const held: Held = new Map();
+  const press = (event: Event) => {
+    held.delete(pressId(event));
+    prepare(event, root, "press", null, held);
+  };
+  const cancel = (event: Event) => {
+    held.delete(pressId(event));
+  };
+  const release = (event: Event) => {
+    const run = held.get(pressId(event));
+    cancel(event);
+    run?.();
+  };
+  const endings: [string, (event: Event) => void][] = [
+    ["pointerup", release],
+    ["pointercancel", cancel],
+    ["keyup", release],
+  ];
   const listeners: [string, (event: Event) => void][] = [
     ["click", (event) => prepare(event, root, "click")],
-    ["pointerdown", (event) => prepare(event, root, "press")],
+    ["pointerdown", press],
     [
       "keydown",
       (event) => {
@@ -135,7 +182,7 @@ function listen(root: ParentNode): () => void {
           const kind = keyKind(keyboard, element);
           return kind ? KEY_SHAPES[kind] : null;
         });
-        if ((keyboard.key === "Enter" || keyboard.key === " ") && !keyboard.repeat) prepare(keyboard, root, "press");
+        if ((keyboard.key === "Enter" || keyboard.key === " ") && !keyboard.repeat) press(keyboard);
       },
     ],
     ["change", (event) => prepare(event, root, "change")],
@@ -156,11 +203,14 @@ function listen(root: ParentNode): () => void {
     target.addEventListener(type, listener, { capture: true, passive: true });
     target.addEventListener(type, flush, { passive: true });
   }
+  for (const [type, listener] of endings) page.addEventListener(type, listener, { capture: true, passive: true });
   return () => {
     for (const [type, listener] of listeners) {
       target.removeEventListener(type, listener, { capture: true });
       target.removeEventListener(type, flush);
     }
+    for (const [type, listener] of endings) page.removeEventListener(type, listener, { capture: true });
+    held.clear();
   };
 }
 
@@ -191,6 +241,7 @@ export type SoundParam =
   | {
       cue?: CueName;
       on?: Trigger;
+      release?: CueName | boolean;
       emphasis?: Emphasis;
       theme?: string;
       volume?: number;
@@ -201,6 +252,7 @@ export function attrs(param: SoundParam = "tap"): Record<string, string> {
   const value = typeof param === "string" ? { cue: param } : param;
   const result: Record<string, string> = { "data-ruido": value.cue ?? "" };
   if (value.on) result["data-ruido-on"] = value.on;
+  if (value.release) result["data-ruido-release"] = value.release === true ? "" : value.release;
   if (value.emphasis) result["data-ruido-emphasis"] = value.emphasis;
   if (value.theme) result["data-ruido-theme"] = value.theme;
   if (value.volume !== undefined) result["data-ruido-volume"] = String(value.volume);
@@ -208,7 +260,7 @@ export function attrs(param: SoundParam = "tap"): Record<string, string> {
   return result;
 }
 
-const ATTRIBUTES = ["data-ruido", "data-ruido-on", "data-ruido-emphasis", "data-ruido-theme", "data-ruido-volume", "data-ruido-pitch"];
+const ATTRIBUTES = ["data-ruido", "data-ruido-on", "data-ruido-release", "data-ruido-emphasis", "data-ruido-theme", "data-ruido-volume", "data-ruido-pitch"];
 
 export function attach(element: Element, param: SoundParam = "tap"): { update(param: SoundParam): void; destroy(): void } {
   const apply = (next: SoundParam) => {

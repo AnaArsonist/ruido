@@ -55,7 +55,7 @@ Interaction cues sit together around −24, results about 4 dB above them, typin
 
 **Job.** Confirms a deliberate press. The most common cue and the one that sets the character of a theme.
 
-**In an app.** The default for anything clicked: `<button data-ruido>`. Use `subtle` for secondary, icon and navigation buttons, normal for the main action of a view. Do not use `tap` for the result of the press.
+**In an app.** The default for anything clicked: `<button data-ruido>`. Use `subtle` for secondary, icon and navigation buttons, normal for the main action of a view. Do not use `tap` for the result of the press. On buttons add `data-ruido-release`, which plays it a little lower on press and lighter and higher on release.
 
 **Built-in recipes.**
 
@@ -63,7 +63,7 @@ Interaction cues sit together around −24, results about 4 dB above them, typin
 - `wood`: a wood block at C5 (523 Hz, decay 0.09, `hardness: 1600`) and a knock at 240 Hz. Strong adds the block at C4.
 - `synth`: an FM pluck at 880 Hz (`ratio: 2`, index 2.5 falling to 0.1 in 40 ms, decay 0.09) and a 5 kHz tick. Strong adds an FM voice at 440 Hz.
 
-**Build your own.** One struck event, never two notes. The body always plays; put the tick and knock on `from: "normal"` and the octave below on `from: "strong"`. Keep the body's decay under 0.2 s. Give it `vary: { pitch: 0.01, level: 0.1 }` or close, so repeated presses do not sound stamped out.
+**Build your own.** One struck event, never two notes. The body always plays; put the tick and knock on `from: "normal"` and the octave below on `from: "strong"`. Keep the body's decay under 0.2 s. Give it `vary: { pitch: 0.01, level: 0.1 }` or close, so repeated presses do not sound stamped out. `data-ruido-release` gets a down and an up from one `tap` by shifting pitch and emphasis. If you build two cues instead, keep the material the same, give the down the knock and the weight, and make the up shorter, brighter and quieter.
 
 ## type
 
@@ -97,7 +97,7 @@ Interaction cues sit together around −24, results about 4 dB above them, typin
 
 **Job.** One thing flipping between two states: a switch, a checkbox, a like, a pin. It should sound mechanical, like a switch that leaves one position and lands in the other.
 
-**In an app.** Checkboxes default to `select`, so write `data-ruido="toggle"`. The same goes for a custom `<button role="switch">`. To tell on from off, shift the pitch with state. By the time ruido reads the attribute the state has already changed, so `data-ruido-pitch={on ? "2" : "-2"}` plays a little higher as it turns on and lower as it turns off. From a handler it is `play("toggle", { pitch: next ? 2 : -2 })`.
+**In an app.** Checkboxes default to `select`, so write `data-ruido="toggle"`. The same goes for a custom `<button role="switch">`. To tell on from off, shift the pitch with state. ruido reads the attribute before the state changes, so `data-ruido-pitch={on ? "-2" : "2"}` plays a little higher as it turns on and lower as it turns off. From a handler it is `play("toggle", { pitch: next ? 2 : -2 })`.
 
 **Built-in recipes.**
 
@@ -125,7 +125,7 @@ Interaction cues sit together around −24, results about 4 dB above them, typin
 
 **Job.** Something leaves. The mirror of `open`: falling, shorter, drier, ending on a small stop.
 
-**In an app.** With `open`, from the same place. For a trigger that does both, play from its handler: `play(open ? "close" : "open")`. A Close button inside the thing it closes usually unmounts on its own click, which makes a `data-ruido` attribute on it silent, so play that from the handler or the state callback too.
+**In an app.** With `open`, from the same place. For a trigger that does both, `data-ruido={open ? "close" : "open"}` names what the click is about to do. A Close button can carry `data-ruido="close"` even though it unmounts on its own click. If the thing also closes by Escape or a click outside, play from the state callback instead and leave both unmarked.
 
 **Built-in recipes.**
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { cues, play, start, type CueName, type Emphasis, type Handle, type PlayOptions } from "@anaarsonist/ruido";
+import { attrs, cues, play, start, type CueName, type Emphasis, type Handle, type PlayOptions } from "@anaarsonist/ruido";
 import { JOBS } from "@/content/cues";
 import { useSoundSettings } from "@/components/sound/sound-settings";
 import styles from "./styles.module.css";
@@ -40,6 +40,20 @@ export function Hold({ cue = "loading", label }: { cue?: CueName; label?: string
     >
       <span aria-hidden="true">◉</span> {label ?? `Hold ${cue}`}
     </button>
+  );
+}
+
+export function PressPair() {
+  const { emphasis } = useSoundSettings();
+  return (
+    <>
+      <button type="button" className={styles.play} {...attrs({ cue: "tap", emphasis })}>
+        <span aria-hidden="true">▶</span> One sound
+      </button>
+      <button type="button" className={styles.play} {...attrs({ cue: "tap", release: true, emphasis })}>
+        <span aria-hidden="true">▶</span> Down and up
+      </button>
+    </>
   );
 }
 

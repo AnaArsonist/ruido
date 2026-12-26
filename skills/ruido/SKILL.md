@@ -65,7 +65,7 @@ A cue names the job, not the sound, so choose by what happened. `references/cues
 **Interactions go in markup, results go in code.** A click is known to the element, so mark the element. A result is only known to the code that got it, so play it there, in the branch where it actually happened:
 
 ```tsx
-<button data-ruido="tap" onClick={publish}>Publish</button>
+<button data-ruido="tap" data-ruido-release onClick={publish}>Publish</button>
 ```
 
 ```ts
@@ -84,9 +84,16 @@ async function publish() {
 }
 ```
 
+**Give buttons a down and an up.** A real button makes one sound going in and another coming back, and splitting them makes a bigger difference to how an interface feels than any change of cue. A single sound on `click` arrives only after the finger has lifted, so it feels late. Do this for buttons by default:
+
+- **Add `data-ruido-release`** next to `data-ruido`. The press plays the cue a little lower, and the release plays it lighter and higher. In React it is `sound({ cue: "tap", release: true })`.
+- **It needs a ruido newer than 0.2.3.** Older versions ignore the attribute without an error and play one sound on click. Check that `node_modules/@anaarsonist/ruido/README.md` mentions `data-ruido-release`, and update the package if it does not.
+- **When the click has its own cue** (`toggle`, `select`, `open`, `close`, an instant `success`), that cue is the up. Put a `subtle` `tap` on the way down with `data-ruido-on="press"`, play the cue from the click handler, and leave out `data-ruido-release`, or two sounds land together on release.
+- **Leave it off** links in text, and rows, cards and list items people scroll by touch: `press` fires as the finger lands, before the browser knows it is a scroll.
+
 Playing `success` on the click of a submit button is the most common mistake: it congratulates people for requests that then fail.
 
-**One moment, one sound.** When a control's result is instant (copy to clipboard, add a tag), put the result's cue on the element itself, `data-ruido="success" data-ruido-emphasis="subtle"`, instead of a `tap` plus a `play("success")` that land on top of each other. When a state can change in several ways (a dialog closes by button, Escape or a click outside), play from the state-change callback, such as `onOpenChange`, and leave the trigger unmarked, or the button path plays twice and the Escape path not at all. The same goes for a button that opens and closes something: `onClick={() => { play(open ? "close" : "open"); setOpen(!open); }}`.
+**One moment, one sound.** Down and up are two moments; everything else that happens together gets one cue. When a control's result is instant (copy to clipboard, add a tag), `play("success", { emphasis: "subtle" })` from the click handler is the up, with no second `tap` on release to land on top of it. When a state can change in several ways (a dialog closes by button, Escape or a click outside), play from the state-change callback, such as `onOpenChange`, and give the trigger at most the quiet down on `press`. Marked with `open` or `close` as well, the button path plays twice and the Escape path not at all. The same goes for a button that opens and closes something: `onClick={() => { play(open ? "close" : "open"); setOpen(!open); }}`.
 
 **Defaults follow the element**, so `data-ruido` with no value is often enough: buttons and links play `tap` on click, text fields play `type` on keys that edit text, and selects, checkboxes, radios and ranges play `select` on change. A checkbox or switch therefore needs `data-ruido="toggle"` written out. `data-ruido-emphasis` is inherited, so one attribute on a toolbar quiets everything in it.
 
@@ -147,7 +154,8 @@ ruido never throws while playing. That is right for a UI, and it means every one
 - **A theme name nobody registered.** Only `glass` is known at start. `data-ruido-theme="wood"`, `setTheme("wood")` and `{ theme: "wood" }` do nothing until the theme object has been passed to `registerTheme(wood)`, `setTheme(wood)` or `play()` once.
 - **Audio before the first gesture.** Cues played on load or on mount are dropped.
 - **An event that never reaches the document.** A handler that calls `stopPropagation()` hides the click from `bind()`. Play from that handler instead.
-- **A control that changes itself when clicked.** `bind()` listens on the document, so it hears a click after the element's own handler has run, and after React, Vue or Svelte has re-rendered. A marked button that removes itself (a dialog's Close, a menu item that closes its menu, a dismiss or delete button) is no longer in the document and plays nothing. One that disables itself is silent too. An attribute computed from state is read in its new state, so `data-ruido={open ? "close" : "open"}` plays `close` on the click that opens. For any control whose click changes its own state, play from the handler.
+- **`data-ruido-release` where it does not apply.** Text fields, selects, checkboxes, radios, ranges and anything with `data-ruido-on` set to something other than `press` ignore it, and so does ruido 0.2.3 or older.
+- **State read at the wrong moment.** Since 0.2.3 `bind()` reads the attributes before the element's own handlers run and plays after them. A button that removes or disables itself on click therefore still sounds, and an attribute computed from state is read in its old state: write `data-ruido={open ? "close" : "open"}`, naming what the click is about to do. The exception is state that an earlier event already changed, such as a menu that opens on pointer down. Its click reads the new state, so play from the state callback. In 0.2.2 and older, attributes were read after the handlers, and self-removing buttons were silent.
 - **A marked container.** The nearest marked ancestor answers, so `data-ruido` on a card or row sounds for every click inside it, including on unmarked buttons. Mark the controls, not their containers.
 - **Disabled controls**, anything inside `aria-disabled="true"`, and password fields.
 - **The same cue twice at once.** A replay inside the cue's `minInterval` is dropped, and otherwise it fades out the previous play rather than stacking, unless the cue is `retrigger: "stack"`.
@@ -168,6 +176,6 @@ Read `references/sound-design.md`. In short:
 
 ## Reference files
 
-- `references/wiring.md`: setup for plain HTML, React, Next.js, Vue and Svelte, component libraries and portals, a sound settings pattern, every attribute, trigger and play option, and a checklist for "my sound isn't playing".
+- `references/wiring.md`: setup for plain HTML, React, Next.js, Vue and Svelte, separate press and release sounds, component libraries and portals, a sound settings pattern, every attribute, trigger and play option, and a checklist for "my sound isn't playing".
 - `references/cues.md`: the eleven cues one at a time. The job, where it belongs in an app, how glass, wood and synth each build it, what to keep when building your own, and measured length and loudness targets.
 - `references/sound-design.md`: what frequencies, intervals, envelopes and materials signal, words to parameters, every layer, effect, cue and theme option, worked examples, and how to use the measuring script.

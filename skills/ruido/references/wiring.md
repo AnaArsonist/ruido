@@ -7,6 +7,7 @@ Contents:
 - [Next.js](#nextjs)
 - [Vue and Nuxt](#vue-and-nuxt)
 - [Svelte and SvelteKit](#svelte-and-sveltekit)
+- [Press and release](#press-and-release)
 - [Component libraries, portals and state callbacks](#component-libraries-portals-and-state-callbacks)
 - [Sound settings](#sound-settings)
 - [Themes in an app](#themes-in-an-app)
@@ -169,16 +170,47 @@ const busy = useHold("loading");
 - `play` is re-exported. Import `start` and the settings from `@anaarsonist/ruido`.
 - In SvelteKit, read the saved preference in `onMount`, not in a load function.
 
+## Press and release
+
+Buttons should sound on the way down and again on the way up. `data-ruido-release` does both (ruido newer than 0.2.3):
+
+```html
+<button data-ruido data-ruido-release>Save</button>
+```
+
+React: `<button {...sound({ cue: "tap", release: true })}>`. Vue: `v-sound="{ cue: 'tap', release: true }"`. Svelte: `use:sound={{ cue: "tap", release: true }}`. If the app has a shared button component, put it there.
+
+Left empty, it shapes one cue into a pair: the press two semitones lower, the release three higher at `subtle`. With a cue name, `data-ruido-release="select"`, the press plays `data-ruido` and the release plays the named cue, both as written.
+
+A button whose click has its own cue uses that cue as the up, with no `data-ruido-release`:
+
+```tsx
+<button
+  role="switch"
+  aria-checked={on}
+  {...sound({ cue: "tap", on: "press", emphasis: "subtle" })}
+  onClick={() => {
+    play("toggle", { pitch: on ? -2 : 2 });
+    setOn(!on);
+  }}
+/>
+```
+
+- When naming a release cue, keep it lighter and higher than the press. Two equal sounds read as a double click.
+- Do not name a cue that reports a change, such as `toggle` or `success`. The release plays even when the pointer let go outside the button and nothing was clicked.
+- Releasing outside the button still plays the up, as a real button would. A press that turns into a scroll (`pointercancel`) has no up.
+- `press` also sounds when a touch scroll starts on the element, so leave rows, cards and long lists on `click`.
+- Text fields, checkboxes, radios, selects and ranges ignore it and keep their own trigger.
+
 ## Component libraries, portals and state callbacks
 
 - Most component libraries forward unknown props to the element, so `<Dialog.Trigger data-ruido="open">` or `<Button data-ruido="tap">` works. Check that the attribute reaches the DOM before relying on it. If a component swallows props, play from its handler.
 - Portalled content (dialogs, menus, toasts) still lives in the document, so document-level `bind()` covers it. A narrower `bind(element)` or `useBind(ref)` does not cover content portalled outside that element.
-- Prefer the state callback when a thing can change in more than one way. A dialog closes by its button, by Escape and by a click outside. `onOpenChange={(open) => play(open ? "open" : "close", { emphasis: "subtle" })}` covers all three. Do not also mark the trigger, or the button path plays twice.
-- `bind()` hears an event last. It listens on the document, so the element's own handlers have already run, and React, Vue and Svelte have already re-rendered, by the time it reads the attributes. Three things follow:
-  - A marked control that removes itself from the page plays nothing, because it is no longer in the document: a dialog's Close button, a menu item that closes its menu, a toast's dismiss, a row's delete. An exit animation that keeps the element mounted hides this until the animation is removed.
-  - A marked control that disables itself in its own click handler is silent. A submit button is fine: the form's `submit` fires after the click has finished.
-  - An attribute computed from state is read in the new state. `data-ruido={open ? "close" : "open"}` plays `close` on the click that opens. If you do put state in markup, name what just happened (`data-ruido={open ? "open" : "close"}`), but the handler is clearer and does not depend on render timing: `onClick={() => { play(open ? "close" : "open"); setOpen(!open); }}`.
-  - In React there is a second way out. React handles events at its root, so a binding on an element inside the app hears the click before any React handler has run: `useBind(ref)` with a ref on the app's outermost element. Controls that unmount, disable or re-render themselves then sound normally, a `stopPropagation()` in a React handler no longer hides the click, and a state-computed attribute is read in the old state (`open ? "close" : "open"`). Content portalled outside that element is not covered, so check where dialogs and menus render.
+- Prefer the state callback when a thing can change in more than one way. A dialog closes by its button, by Escape and by a click outside. `onOpenChange={(open) => play(open ? "open" : "close", { emphasis: "subtle" })}` covers all three. Do not also mark the trigger with `open` or `close`, or the button path plays twice. A `subtle` `tap` on `press` is fine: it is the down.
+- `bind()` reads the attributes before the element's own handlers run, and plays after they have finished (since 0.2.3). Three things follow:
+  - A marked control that removes or disables itself in its own click handler still sounds: a dialog's Close button, a menu item that closes its menu, a toast's dismiss, a row's delete.
+  - An attribute computed from state is read in the old state, so name what the click is about to do: `data-ruido={open ? "close" : "open"}`.
+  - State changed by an earlier event is already new by the time of the click. A menu that opens on pointer down is the usual case. Play from its state callback.
 - Handlers that call `event.stopPropagation()` keep the event from reaching the document, so `bind()` never sees it. Menu items and nested clickable rows often do this. Play from the handler.
 - Mark controls, not containers. `data-ruido` on a row or card answers every click inside it, including clicks on unmarked buttons, because the nearest marked ancestor decides. A marked element whose trigger does not match the event stays silent and does not pass the event up to a marked parent.
 - Toasts: play where the toast is created, with the cue that matches its kind. A toast that reports a result the user just caused needs `success` or `error`, not `notify`.
@@ -293,12 +325,13 @@ registerTheme(synth);
 | --------------------- | -------------------------------------------------------------------- |
 | `data-ruido`          | The cue. Empty uses the trigger's default cue.                       |
 | `data-ruido-on`       | `click`, `press`, `change`, `key`, `hover` or `focus`. Inferred.     |
+| `data-ruido-release`  | Sounds on press and on release. Empty, or the cue for the release.   |
 | `data-ruido-emphasis` | `subtle`, `normal` or `strong`. Inherited from ancestors.            |
 | `data-ruido-theme`    | A registered theme name. Inherited from ancestors.                   |
 | `data-ruido-volume`   | 0 to 1, this element only.                                           |
 | `data-ruido-pitch`    | Semitones up or down, this element only.                             |
 
-`attrs(param)` and React's `sound(param)` build these from `"cue"` or `{ cue, on, emphasis, theme, volume, pitch }`.
+`attrs(param)` and React's `sound(param)` build these from `"cue"` or `{ cue, on, release, emphasis, theme, volume, pitch }`.
 
 ### Triggers
 
@@ -307,12 +340,12 @@ registerTheme(synth);
 | `click`         | `click`, so Enter and Space on a button count  | `tap`       | Everything not listed below                           |
 | `key`           | `keydown` that edits text                      | `type`      | Text inputs, textareas, contenteditable               |
 | `change`        | `change`                                       | `select`    | Selects, checkboxes, radios, ranges, date and file    |
-| `press`         | `pointerdown`, Enter or Space                  | `tap`       | Never                                                 |
+| `press`         | `pointerdown`, Enter or Space                  | `tap`       | Buttons and links with `data-ruido-release`           |
 | `hover`         | The mouse entering the element                 | `select`    | Never                                                 |
 | `focus`         | `focusin`                                      | `select`    | Never                                                 |
 
 - One event plays at most one cue, and the innermost marked element decides.
-- `press` fires earlier than `click` and feels snappier on things that act on pointer down. It replaces the click trigger for that element.
+- `press` fires earlier than `click` and feels snappier on things that act on pointer down. It replaces the click trigger for that element. Pair it with a release sound: see [Press and release](#press-and-release).
 - Typing: printable keys, Space, Enter, Backspace and Delete play. Space is a little lower, Backspace lower still, Enter plays at strong emphasis. Shortcuts, arrows, modifiers, IME composition and held keys do not play.
 
 ### Play options
@@ -353,6 +386,6 @@ Work down the list. Each item is silent when it goes wrong.
 7. **Does the trigger match?** `data-ruido` on a text input plays on keys, not clicks. On a checkbox it plays on `change`. A `<div>` with a click handler is a click trigger.
 8. **Is it disabled?** `:disabled`, an ancestor with `aria-disabled="true"`, or a password field.
 9. **Is another marked element nearer?** The innermost one answers, and if its trigger does not match, nothing plays.
-10. **Did the click change the element itself?** A control that unmounts or disables itself in its own handler is silent, and a cue or pitch computed from state is read after the state changed. Play from the handler.
+10. **Is ruido older than 0.2.3?** Older versions read the attributes after the click handlers, so a control that unmounts or disables itself is silent and a cue computed from state is the wrong one. Update the package.
 11. **Was it rate limited or replaced?** The same cue twice within its `minInterval` plays once, and a replay cuts the previous one short.
 12. **Held sound stuck on?** A `start()` whose `release()` is skipped on an error path. Release in `finally`.
