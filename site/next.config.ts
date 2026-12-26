@@ -9,7 +9,6 @@ const PAGES = ["/playground", "/showcase", "/soundpacks", ...ALL_PAGES.map(({ hr
 const nextConfig: NextConfig = {
   pageExtensions: ["ts", "tsx", "mdx"],
   transpilePackages: ["@anaarsonist/ruido"],
-  headers: async () => [{ source: "/:path*", missing: [MARKDOWN], headers: [{ key: "Vary", value: "Accept" }] }],
   rewrites: async () => ({
     beforeFiles: [
       { source: "/", has: [MARKDOWN], destination: "/md/index" },

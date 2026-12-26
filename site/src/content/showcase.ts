@@ -30,6 +30,14 @@ export const SHOWCASE: ShowcaseEntry[] = [
     video: "/showcase/mkm.mp4",
   },
   {
+    name: "Kengo",
+    site: "https://kengo.ca",
+    handle: "YahyaZephyr",
+    avatar: "/showcase/kengo.png",
+    video: "/showcase/kengo.mp4",
+    poster: "/showcase/kengo-poster.jpg",
+  },
+  {
     name: "ana.sh",
     site: "https://ana.sh",
     handle: "anahoward",
