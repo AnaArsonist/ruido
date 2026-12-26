@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { cues, play, start, type CueName, type Emphasis, type Handle, type PlayOptions } from "@anaarsonist/ruido";
-import { JOBS } from "@/surfaces/homepage/cue-grid";
+import { JOBS } from "@/content/cues";
 import { useSoundSettings } from "@/components/sound/sound-settings";
 import styles from "./styles.module.css";
 

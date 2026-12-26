@@ -13,7 +13,7 @@ import {
 import { play, type Emphasis, type Theme } from "@anaarsonist/ruido";
 import { TextMorph } from "torph/react";
 import { formatRendered, Waveform } from "@/components/sound/waveform";
-import { JOBS } from "@/surfaces/homepage/cue-grid";
+import { JOBS } from "@/content/cues";
 import { useDebounced } from "./history";
 import {
   buildCue,

@@ -19,6 +19,11 @@ export function Showcase() {
 
   return (
     <section aria-label="Showcase">
+      <h1 className="visually-hidden">Showcase</h1>
+      <p className="visually-hidden">
+        Sites that use ruido for their interaction sounds, each with a short clip recorded with the sound on. Hover over a clip to hear it, or
+        follow its link to try the site.
+      </p>
       <ul className={styles.grid} data-playing={active !== null || undefined}>
         {SHOWCASE.map((entry) => (
           <Clip

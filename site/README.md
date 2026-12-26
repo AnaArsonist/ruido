@@ -32,6 +32,10 @@ src/
 
 The site uses the library from the workspace, so run `bun run watch` (or `bun run dev` at the root) while changing `packages/ruido`.
 
+## Markdown for agents
+
+Every page also answers `Accept: text/markdown`, through the rewrites in `next.config.ts` and the routes in `src/app/md/`. Docs pages are converted from their MDX. The homepage, playground, showcase and soundpacks versions are written in `src/content/markdown.ts`, so update them when that copy changes. A new component in an MDX page needs a Markdown version there too, or the build fails.
+
 ## Adding to the showcase
 
 Put the clip and the person's avatar in `public/showcase/` and add an entry to `src/content/showcase.ts`: the site's name and URL, the X handle, the avatar and video paths and an optional `poster` image. Clips show at 16:10 and need an audio track.

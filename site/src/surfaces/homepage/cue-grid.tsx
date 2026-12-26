@@ -6,23 +6,8 @@ import { TextMorph } from "torph/react";
 import { cues, play, start, type Handle } from "@anaarsonist/ruido";
 import { useSoundSettings } from "@/components/sound/sound-settings";
 import { formatRendered, Waveform } from "@/components/sound/waveform";
+import { JOBS, type CueId } from "@/content/cues";
 import styles from "./cue-grid.module.css";
-
-type CueId = (typeof cues)[number];
-
-export const JOBS: Record<CueId, string> = {
-  tap: "Buttons and links",
-  type: "Keystrokes in a field",
-  select: "Options, tabs, lists",
-  toggle: "Switches and checkboxes",
-  open: "Menus, drawers, dialogs",
-  close: "Dismissing and closing",
-  success: "Confirmed completion",
-  warning: "Done, but needs a look",
-  error: "Failure or refusal",
-  notify: "Something arrived",
-  loading: "Hold to play, sustained while busy",
-};
 
 const PRESS = { type: "spring", stiffness: 500, damping: 30 } as const;
 

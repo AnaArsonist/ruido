@@ -1,3 +1,10 @@
+.fallback {
+  margin: 0 0 16px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
 .loading {
   height: 640px;
   border-radius: 12px;
