@@ -16,6 +16,13 @@ export const SHOWCASE: ShowcaseEntry[] = [
     video: "/showcase/teki.mp4",
   },
   {
+    name: "hugorcd.com",
+    site: "https://hugorcd.com",
+    handle: "hugorcd",
+    avatar: "/showcase/hugorcd.png",
+    video: "/showcase/hugorcd.mp4",
+  },
+  {
     name: "Rotato",
     site: "https://rotato.jeiwinfrey.com",
     handle: "briedbotato",
