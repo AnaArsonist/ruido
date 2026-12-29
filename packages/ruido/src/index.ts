@@ -15,6 +15,7 @@ export type {
   EnvelopeOptions,
   FilterOptions,
   Handle,
+  KeyTweak,
   Layer,
   LayerBase,
   LayerInput,

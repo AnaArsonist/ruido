@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { arrange, cueLength, defaultSpace, defineCue, defineTheme } from "../src/core/cue";
+import { arrange, cueLength, defaultSpace, defineCue, defineTheme, isCue } from "../src/core/cue";
 import { reverb } from "../src/effects/reverb";
 import { struck } from "../src/layers/struck";
 import { tone } from "../src/layers/tone";
@@ -30,6 +30,16 @@ describe("cues", () => {
 
   it("keeps a cue object as it is", () => {
     const cue = defineCue({ layers: [tone({ frequency: 440 })] });
+    expect(defineCue(cue)).toBe(cue);
+  });
+
+  it("finishes key sounds, including on a cue spread from a theme", () => {
+    const layers = [tone({ frequency: 440 })];
+    const tweak = { pitch: 2 };
+    const cue = defineCue({ ...glass.cues.type!, keys: { Enter: { layers, gain: 2 }, a: tweak } });
+    expect(isCue(cue.keys!.Enter)).toBe(true);
+    expect(cue.keys!.a).toBe(tweak);
+    expect(cue.layers).toEqual(glass.cues.type!.layers);
     expect(defineCue(cue)).toBe(cue);
   });
 });

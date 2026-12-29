@@ -1,6 +1,6 @@
 import { room } from "../effects/reverb.js";
 import type { Effect } from "./effect.js";
-import type { Cue, CueDefinition, Emphasis, Layer, LayerInput, Theme } from "./types.js";
+import type { Cue, CueDefinition, Emphasis, KeyTweak, Layer, LayerInput, Theme } from "./types.js";
 
 export const EMPHASIS_GAIN: Record<Emphasis, number> = { subtle: 0.8, normal: 1, strong: 1.12 };
 
@@ -24,8 +24,22 @@ export function isTheme(value: unknown): value is Theme {
   return typeof value === "object" && value !== null && (value as { __ruido?: unknown }).__ruido === "theme";
 }
 
+type KeySound = KeyTweak | CueDefinition | Cue;
+
+function isDefinition(sound: KeySound): sound is CueDefinition | Cue {
+  return "layers" in sound;
+}
+
+function defineKeys(keys: Readonly<Record<string, KeySound>>): Record<string, KeyTweak | Cue> {
+  return Object.fromEntries(Object.entries(keys).map(([key, sound]) => [key, isDefinition(sound) ? defineCue(sound) : sound]));
+}
+
+function isFinished(cue: Cue): boolean {
+  return Object.values(cue.keys ?? {}).every((sound) => !isDefinition(sound) || isCue(sound));
+}
+
 export function defineCue(definition: CueDefinition | Cue): Cue {
-  if (isCue(definition)) return definition;
+  if (isCue(definition) && isFinished(definition)) return definition;
   return {
     layers: flatten(definition.layers),
     gain: definition.gain ?? 1,
@@ -34,6 +48,7 @@ export function defineCue(definition: CueDefinition | Cue): Cue {
     retrigger: definition.retrigger ?? "replace",
     minInterval: definition.minInterval ?? 0.02,
     effects: definition.effects ?? [],
+    ...(definition.keys ? { keys: defineKeys(definition.keys) } : {}),
     __ruido: "cue",
   };
 }

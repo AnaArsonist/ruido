@@ -70,6 +70,12 @@ export interface Variation {
   time?: number;
 }
 
+export interface KeyTweak {
+  pitch?: number;
+  emphasis?: Emphasis;
+  volume?: number;
+}
+
 export interface CueDefinition {
   layers: readonly LayerInput[];
   gain?: number;
@@ -78,6 +84,7 @@ export interface CueDefinition {
   retrigger?: "replace" | "stack";
   minInterval?: number;
   effects?: readonly Effect[];
+  keys?: Readonly<Record<string, KeyTweak | CueDefinition | Cue>>;
 }
 
 export interface Cue {
@@ -88,6 +95,7 @@ export interface Cue {
   readonly retrigger: "replace" | "stack";
   readonly minInterval: number;
   readonly effects: readonly Effect[];
+  readonly keys?: Readonly<Record<string, KeyTweak | Cue>>;
   readonly __ruido: "cue";
 }
 

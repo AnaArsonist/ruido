@@ -50,6 +50,8 @@ Give a button separate sounds for down and up with `data-ruido-release`. It make
 
 `tap`, `type`, `select`, `toggle`, `open`, `close`, `success`, `warning`, `error`, `notify`, `loading`.
 
+A `type` cue can change or replace the sound of single keys: `keys: { Enter: { pitch: -5 }, Space: { layers: [...] } }`.
+
 Every theme carries all eleven, and they are matched by measured loudness so switching themes changes the material, not the volume. Emphasis rearranges a cue rather than just turning it up: `subtle` drops ornament layers and `strong` adds a layer only it plays.
 
 ## Held sounds

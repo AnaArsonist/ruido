@@ -1,6 +1,7 @@
+import { isCue } from "./cue.js";
 import { play } from "./engine.js";
 import { resolveCue } from "./registry.js";
-import type { CueName, Emphasis, PlayOptions } from "./types.js";
+import type { Cue, CueName, Emphasis, KeyTweak, PlayOptions } from "./types.js";
 
 export type Trigger = "click" | "press" | "change" | "key" | "hover" | "focus";
 
@@ -59,6 +60,19 @@ const KEY_SHAPES: Record<KeyKind, PlayOptions> = {
   enter: { emphasis: "strong", pitch: -1 },
 };
 
+function keyNames(key: string): string[] {
+  if (key === " ") return [key, "Space"];
+  if (key === "Delete") return [key, "Backspace"];
+  return key.length === 1 ? [key, key.toLowerCase()] : [key];
+}
+
+function keySound(cue: CueName, key: string, theme: PlayOptions["theme"]): KeyTweak | Cue | undefined {
+  const keys = resolveCue(cue, theme)?.cue.keys;
+  if (!keys) return undefined;
+  const name = keyNames(key).find((candidate) => Object.prototype.hasOwnProperty.call(keys, candidate));
+  return name === undefined ? undefined : keys[name];
+}
+
 function inherited(element: Element, attribute: string): string | null {
   return element.closest(`[${attribute}]`)?.getAttribute(attribute) ?? null;
 }
@@ -113,6 +127,7 @@ function prepare(
   trigger: Trigger,
   extra?: ((element: Element) => PlayOptions | null) | null,
   held?: Held,
+  key?: string,
 ): void {
   if (pending.has(event)) return;
   const target = event.target;
@@ -120,14 +135,21 @@ function prepare(
   const element = target.closest(SELECTOR);
   if (!element || !(root as Node).contains(element)) return;
   if (triggerOf(element) !== trigger || isDisabled(element) || isPassword(element)) return;
-  const shape = extra ? extra(element) : {};
-  if (shape === null) return;
+  const preset = extra ? extra(element) : {};
+  if (preset === null) return;
   const name = element.getAttribute("data-ruido")?.trim() ?? "";
   const base = optionsFor(element);
+  const cue = cueOf(name, DEFAULT_CUE[trigger], base.theme);
+  const own = key === undefined ? undefined : keySound(cue, key, base.theme);
+  if (isCue(own)) {
+    pending.set(event, () => play(own, base));
+    return;
+  }
+  const shape: PlayOptions = { ...preset, ...own };
   const merged: PlayOptions = { ...shape, ...base };
   if (shape.emphasis && base.emphasis !== "subtle") merged.emphasis = shape.emphasis;
   if (shape.pitch !== undefined) merged.pitch = shape.pitch + (base.pitch ?? 0);
-  const cue = cueOf(name, DEFAULT_CUE[trigger], merged.theme);
+  if (shape.volume !== undefined) merged.volume = shape.volume * (base.volume ?? 1);
   const release = held ? element.getAttribute("data-ruido-release")?.trim() : undefined;
   if (!held || release === undefined) {
     pending.set(event, () => play(cue, merged));
@@ -177,10 +199,11 @@ function listen(root: ParentNode): () => void {
       "keydown",
       (event) => {
         const keyboard = event as KeyboardEvent;
-        prepare(keyboard, root, "key", (element) => {
+        const shape = (element: Element) => {
           const kind = keyKind(keyboard, element);
           return kind ? KEY_SHAPES[kind] : null;
-        });
+        };
+        prepare(keyboard, root, "key", shape, undefined, keyboard.key);
         if ((keyboard.key === "Enter" || keyboard.key === " ") && !keyboard.repeat) press(keyboard);
       },
     ],

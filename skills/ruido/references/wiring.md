@@ -347,7 +347,7 @@ registerTheme(synth);
 
 - One event plays at most one cue, and the innermost marked element decides.
 - `press` fires earlier than `click` and feels snappier on things that act on pointer down. It replaces the click trigger for that element. Pair it with a release sound: see [Press and release](#press-and-release).
-- Typing: printable keys, Space, Enter, Backspace and Delete play. Space is a little lower, Backspace lower still, Enter plays at strong emphasis. Shortcuts, arrows, modifiers, IME composition and held keys do not play.
+- Typing: printable keys, Space, Enter, Backspace and Delete play. Space is a little lower, Backspace lower still, Enter plays at strong emphasis. A `type` cue with `keys` overrides single keys (ruido newer than 0.2.5): `keys: { Enter: { pitch: -5 }, Space: { layers: [...] } }`. Shortcuts, arrows, modifiers, IME composition and held keys do not play.
 
 ### Play options
 

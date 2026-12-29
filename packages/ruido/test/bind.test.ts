@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { CueDefinition } from "../src/core/types";
 
 const played = vi.hoisted(() => [] as [unknown, Record<string, unknown>][]);
 
@@ -9,6 +10,9 @@ vi.mock("../src/core/engine", () => ({
 }));
 
 const { attach, attrs, bind, keyKind, triggerOf } = await import("../src/core/bind");
+const { defineTheme } = await import("../src/core/cue");
+const { registerTheme } = await import("../src/core/registry");
+const { tone } = await import("../src/layers/tone");
 
 let unbind: () => void;
 
@@ -145,6 +149,56 @@ describe("bind", () => {
     expect(played.map(([cue]) => cue)).toEqual(["type", "type", "type"]);
     expect(played[1]![1].pitch).toBeLessThan(0);
     expect(played[2]![1].emphasis).toBe("strong");
+  });
+
+  describe("keys", () => {
+    const layers = [tone({ frequency: 440 })];
+    const setup = (keys: CueDefinition["keys"], attributes = "") => {
+      const theme = defineTheme({ name: "keys", cues: { type: { layers, keys } } });
+      registerTheme(theme);
+      html(`<input data-ruido data-ruido-theme="keys" value="ab" ${attributes}>`);
+      const input = document.querySelector("input")!;
+      input.setSelectionRange(2, 2);
+      return { input, sounds: theme.cues.type!.keys! };
+    };
+
+    it("replaces the sound of a key, unshaped", () => {
+      const { input, sounds } = setup({ Backspace: { layers }, Enter: { layers }, Space: { layers }, "?": { layers } });
+      for (const name of ["a", "Backspace", "Delete", "Enter", " ", "?"]) key(input, { key: name });
+      const options = { theme: "keys" };
+      expect(played).toEqual([
+        ["type", options],
+        [sounds.Backspace, options],
+        [sounds.Backspace, options],
+        [sounds.Enter, options],
+        [sounds.Space, options],
+        [sounds["?"], options],
+      ]);
+    });
+
+    it("tweaks a key on top of its default shape and the element's options", () => {
+      const { input } = setup({ a: { pitch: 4, volume: 0.5 }, Enter: { pitch: -7 } }, `data-ruido-pitch="1" data-ruido-volume="0.5"`);
+      key(input, { key: "a" });
+      key(input, { key: "Enter" });
+      expect(played).toEqual([
+        ["type", { theme: "keys", pitch: 5, volume: 0.25 }],
+        ["type", { theme: "keys", pitch: -6, volume: 0.5, emphasis: "strong" }],
+      ]);
+    });
+
+    it("uses the lowercase letter for capitals unless they have their own", () => {
+      const { input } = setup({ a: { pitch: 1 }, b: { pitch: 2 }, B: { pitch: 3 } });
+      for (const name of ["A", "b", "B"]) key(input, { key: name });
+      expect(played.map(([, options]) => options.pitch)).toEqual([1, 2, 3]);
+    });
+
+    it("stays silent on Backspace with nothing to delete, and on shortcuts", () => {
+      const { input } = setup({ Backspace: { layers }, c: { layers } });
+      input.value = "";
+      key(input, { key: "Backspace" });
+      key(input, { key: "c", metaKey: true });
+      expect(played).toEqual([]);
+    });
   });
 
   it("plays Enter as a heavier key in a single-line input", () => {

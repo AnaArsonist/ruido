@@ -39,6 +39,7 @@ Try it in the [playground](/playground): drag layers onto a timeline, shape them
 | `room`        | `1`         | How much this cue sends to its theme's space.                       |
 | `retrigger`   | `"replace"` | `"replace"` fades the previous play, `"stack"` lets them overlap.   |
 | `minInterval` | `0.02`      | Seconds before the same cue can play again.                         |
+| `keys`        | none        | Sounds for single keys when typing. See [Keys](#keys).              |
 
 ## Timing layers
 
@@ -73,6 +74,23 @@ const hum = defineCue({
 const handle = start(hum);
 handle.release();
 ```
+
+## Keys
+
+`keys` changes how single keys sound in a text field. Give a key `pitch`, `emphasis` or `volume` to adjust the cue, or `layers` to replace it:
+
+```ts
+const type = defineCue({
+  layers: [tone({ frequency: 1800, decay: 0.016, peak: 0.1 })],
+  keys: {
+    "?": { pitch: 4 },
+    Space: { pitch: -5 },
+    Enter: { layers: [tone({ frequency: 620, decay: 0.03, peak: 0.1 })] },
+  },
+});
+```
+
+Names are the browser's `event.key`, plus `Space`. Capitals use the lowercase letter's sound and Delete uses Backspace's, unless they have their own.
 
 ## Putting cues in a theme
 
