@@ -101,6 +101,20 @@ describe("bind", () => {
     expect(played.map(([cue]) => cue)).toEqual(["success", "close"]);
   });
 
+  it("plays for a button that unbinds the page before its click gets there", () => {
+    unbind();
+    html(`<button>x</button>`);
+    const button = document.querySelector("button")!;
+    const handle = attach(button, "close");
+    button.addEventListener("click", () => {
+      handle.destroy();
+      button.remove();
+    });
+    button.click();
+    expect(played.map(([cue]) => cue)).toEqual(["close"]);
+    unbind = bind();
+  });
+
   it("plays after the click handlers and not when they stop the event", () => {
     html(`<button data-ruido>x</button><button data-ruido>y</button>`);
     const [first, second] = [...document.querySelectorAll("button")];

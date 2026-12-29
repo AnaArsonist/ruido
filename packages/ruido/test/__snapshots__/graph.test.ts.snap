@@ -145,10 +145,10 @@ exports[`graph of cues without layer effects > synth/error 1`] = `
 
 exports[`graph of cues without layer effects > synth/loading 1`] = `
 {
-  "normal": "25 3f8b7f6780650f01 tail=0.9200",
-  "normal+pan": "26 18dbadcbff50201d tail=0.9200",
-  "strong": "27 984cf4eca80704b6 tail=0.9200",
-  "strong+pan": "28 32dc42afb3f110ed tail=0.9200",
+  "normal": "25 e75f548779462371 tail=0.9200",
+  "normal+pan": "26 b60c1f7580fa6737 tail=0.9200",
+  "strong": "27 7f5097c485bbad1e tail=0.9200",
+  "strong+pan": "28 2e9fb5c552ad2413 tail=0.9200",
   "subtle": "20 49b7549cb3696dd6 tail=0.9200",
   "subtle+pan": "21 824e6b4397825ec5 tail=0.9200",
 }
@@ -268,8 +268,8 @@ exports[`graph of cues without layer effects > wood/loading 1`] = `
 {
   "normal": "25 a4329194de7d594a tail=0.5620",
   "normal+pan": "26 15f4a2ba6e8222d8 tail=0.5620",
-  "strong": "27 86b93f7b84c5aae1 tail=0.5620",
-  "strong+pan": "28 c7f4ac0b94574c35 tail=0.5620",
+  "strong": "27 e56ed6a1105b4383 tail=0.5620",
+  "strong+pan": "28 e11094e5c24fc723 tail=0.5620",
   "subtle": "22 aeca133572c9906b tail=0.5620",
   "subtle+pan": "23 6133024b5a568ef1 tail=0.5620",
 }

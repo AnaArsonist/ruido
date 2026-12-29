@@ -33,7 +33,7 @@ let tailUntil = 0;
 let idleTimer: ReturnType<typeof setTimeout> | undefined;
 const active = new Set<Voice>();
 const latest = new Map<unknown, Voice>();
-const lastPlayed = new Map<unknown, number>();
+const lastPlayed = new Map<unknown, number[]>();
 
 type AudioContextConstructor = new (options?: AudioContextOptions) => AudioContext;
 
@@ -237,10 +237,12 @@ function trigger(cue: CueName | Cue, options: PlayOptions, held: boolean): Handl
   if (!audio) return silent;
 
   if (!held && resolved.cue.minInterval > 0) {
-    const last = lastPlayed.get(resolved.key);
+    const gap = resolved.cue.minInterval * 1000;
     const time = now();
-    if (last !== undefined && time - last < resolved.cue.minInterval * 1000) return silent;
-    lastPlayed.set(resolved.key, time);
+    const due = time + Math.max(0, finite(options.delay, 0)) * 1000;
+    const recent = (lastPlayed.get(resolved.key) ?? []).filter((at) => time - at < gap);
+    if (recent.some((at) => Math.abs(due - at) < gap)) return silent;
+    lastPlayed.set(resolved.key, [...recent, due]);
   }
 
   const handle = new VoiceHandle();

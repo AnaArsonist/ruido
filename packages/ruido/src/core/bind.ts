@@ -143,17 +143,16 @@ function prepare(
   });
 }
 
-function flush(event: Event): void {
-  const run = pending.get(event);
-  if (!run) return;
-  pending.delete(event);
-  run();
-}
-
 function listen(root: ParentNode): () => void {
   const target = root as unknown as EventTarget;
   const page = root.ownerDocument ?? target;
   const held: Held = new Map();
+  const flush = (event: Event) => {
+    const run = pending.get(event);
+    if (!run) return;
+    pending.delete(event);
+    run();
+  };
   const press = (event: Event) => {
     held.delete(pressId(event));
     prepare(event, root, "press", null, held);
@@ -205,10 +204,10 @@ function listen(root: ParentNode): () => void {
   }
   for (const [type, listener] of endings) page.addEventListener(type, listener, { capture: true, passive: true });
   return () => {
-    for (const [type, listener] of listeners) {
-      target.removeEventListener(type, listener, { capture: true });
-      target.removeEventListener(type, flush);
-    }
+    for (const [type, listener] of listeners) target.removeEventListener(type, listener, { capture: true });
+    setTimeout(() => {
+      for (const [type] of listeners) target.removeEventListener(type, flush);
+    });
     for (const [type, listener] of endings) page.removeEventListener(type, listener, { capture: true });
     held.clear();
   };
