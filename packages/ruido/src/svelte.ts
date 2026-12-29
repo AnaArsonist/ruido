@@ -2,17 +2,32 @@ import { attach, type SoundParam } from "./core/bind.js";
 import { play, start } from "./core/engine.js";
 import type { Cue, CueName, Handle, PlayOptions } from "./core/types.js";
 
-export function sound(
-  node: Element,
-  param: SoundParam = "tap",
-): { update(param: SoundParam): void; destroy(): void } {
-  return attach(node, param);
+type HoldParam = CueName | ({ cue: CueName | Cue } & PlayOptions);
+
+interface Action<Param> {
+  update(param: Param): void;
+  destroy(): void;
 }
 
-export function hold(
-  node: HTMLElement,
-  param: CueName | ({ cue: CueName | Cue } & PlayOptions) = "loading",
-): { update(param: CueName | ({ cue: CueName | Cue } & PlayOptions)): void; destroy(): void } {
+function isElement(value: unknown): value is Element {
+  return typeof value === "object" && value !== null && "nodeType" in value;
+}
+
+export function sound(param?: SoundParam): (node: Element) => () => void;
+export function sound(node: Element, param?: SoundParam): Action<SoundParam>;
+export function sound(target?: Element | SoundParam, param?: SoundParam): Action<SoundParam> | ((node: Element) => () => void) {
+  if (isElement(target)) return attach(target, param);
+  return (node) => attach(node, target).destroy;
+}
+
+export function hold(param?: HoldParam): (node: HTMLElement) => () => void;
+export function hold(node: HTMLElement, param?: HoldParam): Action<HoldParam>;
+export function hold(target?: HTMLElement | HoldParam, param?: HoldParam): Action<HoldParam> | ((node: HTMLElement) => () => void) {
+  if (isElement(target)) return holdOn(target, param);
+  return (node) => holdOn(node, target).destroy;
+}
+
+function holdOn(node: HTMLElement, param: HoldParam = "loading"): Action<HoldParam> {
   let current = param;
   let handle: Handle | null = null;
   const resolve = () => (typeof current === "string" ? { cue: current, options: {} } : (({ cue, ...options }) => ({ cue, options }))(current));

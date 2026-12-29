@@ -172,9 +172,11 @@ import { vSound, useSound } from "@anaarsonist/ruido/vue";
   import { sound, hold } from "@anaarsonist/ruido/svelte";
 </script>
 
-<button use:sound={"tap"}>Save</button>
-<button use:hold={"loading"}>Hold me</button>
+<button {@attach sound("tap")}>Save</button>
+<button {@attach hold("loading")}>Hold me</button>
 ```
+
+`{@attach}` needs Svelte 5.29 or newer. On older versions, use the same functions as actions: `use:sound={"tap"}`.
 
 ## Settings
 

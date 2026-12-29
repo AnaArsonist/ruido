@@ -161,12 +161,13 @@ const busy = useHold("loading");
   import { sound, hold, play } from "@anaarsonist/ruido/svelte";
 </script>
 
-<button use:sound={"tap"} on:click={() => publish().then(() => play("success"))}>Publish</button>
-<button use:sound={{ cue: "toggle", on: "press" }}>Snap</button>
-<button use:hold={"loading"}>Hold me</button>
+<button {@attach sound("tap")} onclick={() => publish().then(() => play("success"))}>Publish</button>
+<button {@attach sound({ cue: "toggle", on: "press" })}>Snap</button>
+<button {@attach hold("loading")}>Hold me</button>
 ```
 
-- `sound` and `hold` are plain actions, so they work in Svelte 4 and 5 and bind the document for you. `hold` starts the cue on pointer down and releases on pointer up, cancel or leave.
+- `sound` and `hold` bind the document for you. `{@attach}` needs Svelte 5.29 and ruido 0.2.5 or newer. With anything older, including Svelte 4, use the same functions as actions: `use:sound={"tap"}`, `use:hold={"loading"}`.
+- `hold` starts the cue on pointer down and releases on pointer up, cancel or leave.
 - `play` is re-exported. Import `start` and the settings from `@anaarsonist/ruido`.
 - In SvelteKit, read the saved preference in `onMount`, not in a load function.
 
@@ -178,7 +179,7 @@ Buttons should sound on the way down and again on the way up. `data-ruido-releas
 <button data-ruido data-ruido-release>Save</button>
 ```
 
-React: `<button {...sound({ cue: "tap", release: true })}>`. Vue: `v-sound="{ cue: 'tap', release: true }"`. Svelte: `use:sound={{ cue: "tap", release: true }}`. If the app has a shared button component, put it there.
+React: `<button {...sound({ cue: "tap", release: true })}>`. Vue: `v-sound="{ cue: 'tap', release: true }"`. Svelte: `{@attach sound({ cue: "tap", release: true })}`. If the app has a shared button component, put it there.
 
 Left empty, it shapes one cue into a pair: the press two semitones lower, the release three higher at `subtle`. With a cue name, `data-ruido-release="select"`, the press plays `data-ruido` and the release plays the named cue, both as written.
 

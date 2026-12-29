@@ -40,7 +40,7 @@ import { bind } from "@anaarsonist/ruido";
 bind();
 ```
 
-In React call `useBind()` in the root component. `sound()` only returns attributes, so it still needs that one `useBind()`. Vue's `v-sound` and Svelte's `use:sound` bind for you. In Next.js App Router the hook lives in a small client component rendered by the root layout. `references/wiring.md` has each setup.
+In React call `useBind()` in the root component. `sound()` only returns attributes, so it still needs that one `useBind()`. Vue's `v-sound` and Svelte's `{@attach sound()}` bind for you. In Next.js App Router the hook lives in a small client component rendered by the root layout. `references/wiring.md` has each setup.
 
 Pick the theme that fits the product and set it once at startup: `glass` (the default: bright, neutral, clean), `wood` (warm and damped, for calm or editorial products) or `synth` (electronic, for tools, games and anything that wants to feel like software). Say which one you picked so the user can swap it.
 

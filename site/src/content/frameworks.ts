@@ -58,7 +58,7 @@ const done = useSound("success", { emphasis: "strong" });
   import { sound, play } from "@anaarsonist/ruido/svelte";
 </script>
 
-<button use:sound={"tap"} on:click={() => publish().then(() => play("success"))}>
+<button {@attach sound("tap")} onclick={() => publish().then(() => play("success"))}>
   Publish
 </button>`,
   },
