@@ -90,6 +90,18 @@ const type = defineCue({
 });
 ```
 
+To change keys in a theme you already use, spread its `type` cue:
+
+```ts
+const quiet = defineTheme({
+  name: "quiet",
+  extends: glass,
+  cues: {
+    type: { ...glass.cues.type, keys: { Enter: { pitch: -5 } } },
+  },
+});
+```
+
 Names are the browser's `event.key`, plus `Space`. Capitals use the lowercase letter's sound and Delete uses Backspace's, unless they have their own.
 
 ## Putting cues in a theme

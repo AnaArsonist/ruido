@@ -174,6 +174,7 @@ play(pop);
 | `room`        | `1`         | How much this cue sends to its theme's space.                                 |
 | `retrigger`   | `"replace"` | `"replace"` fades the previous play. `"stack"` lets plays overlap.            |
 | `minInterval` | `0.02`      | Seconds before the same cue can play again.                                   |
+| `keys`        | none        | Per-key changes for typing (newer than 0.2.5): a tweak or a whole cue.        |
 
 - **Levels.** Layer `peak` values in the built-ins run from 0.03 for long tones to 0.6 for noise bursts a few milliseconds long. Balance the layers against each other with `peak`, then set the cue's overall level with `gain`. The output has a compressor above −12 dB and a soft clipper near full scale, so a cue pushed too hard gets squashed rather than louder.
 - **Emphasis.** `from: "normal"` drops a layer at subtle. `from: "strong"` plays it only at strong. Layers with no `from` are the cue. If every layer has `from`, the cue is silent at subtle. Emphasis also scales level a little on its own (0.8, 1, 1.12).
