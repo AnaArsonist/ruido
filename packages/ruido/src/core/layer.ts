@@ -124,7 +124,7 @@ export function buildChain(rc: RenderContext, options: ChainOptions, baseEnv: En
           return end;
         },
         stop(at) {
-          amp.gain.cancelScheduledValues(at);
+          scheduled.cut(at);
           amp.gain.setTargetAtTime(0, at, STOP_FADE);
           stopAt(at + STOP_FADE * 8);
         },

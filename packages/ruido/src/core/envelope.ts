@@ -52,6 +52,7 @@ export function envelopeValue(env: Envelope, peak: number, elapsed: number): num
 export interface ScheduledEnvelope {
   readonly end: number;
   release(at: number): number;
+  cut(at: number): void;
 }
 
 export function scheduleEnvelope(
@@ -67,12 +68,20 @@ export function scheduleEnvelope(
 
   let end = env.sustain > 0 ? Infinity : start + env.attack + env.decay;
   let released = false;
+  let rampEnd = start + env.attack;
+
+  const cut = (at: number): void => {
+    param.cancelScheduledValues(at);
+    if (at <= start || at >= rampEnd) return;
+    param.linearRampToValueAtTime(envelopeValue(env, peak, at - start), at);
+    rampEnd = at;
+  };
 
   const release = (at: number): number => {
     if (released || env.sustain === 0) return end;
     released = true;
     const time = Math.max(at, start);
-    param.cancelScheduledValues(time);
+    cut(time);
     param.setValueAtTime(envelopeValue(env, peak, time - start), time);
     param.setTargetAtTime(0, time, timeConstant(env.release));
     end = time + env.release;
@@ -86,5 +95,6 @@ export function scheduleEnvelope(
       return end;
     },
     release,
+    cut,
   };
 }

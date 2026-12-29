@@ -34,6 +34,22 @@ describe("envelope", () => {
     expect(last.args[0]).toBe(0);
   });
 
+  it("carries on from the current level when let go during the attack", () => {
+    const env = resolveEnvelope({ attack: 0.4, sustain: 0.5, release: 0.3 });
+    const ramps = (end: (scheduled: ReturnType<typeof scheduleEnvelope>) => void) => {
+      const param = new FakeParam();
+      end(scheduleEnvelope(param as unknown as AudioParam, env, 1, 0, true));
+      const cancelled = param.events.findIndex((event) => event.method === "cancelScheduledValues");
+      return param.events.slice(cancelled + 1).filter((event) => event.method === "linearRampToValueAtTime");
+    };
+    for (const end of ["release", "cut"] as const) {
+      const [ramp] = ramps((scheduled) => scheduled[end](0.1));
+      expect(ramp?.args[0]).toBeCloseTo(0.25);
+      expect(ramp?.args[1]).toBe(0.1);
+      expect(ramps((scheduled) => scheduled[end](1))).toEqual([]);
+    }
+  });
+
   it("releases a sustained one-shot after its hold", () => {
     const param = new FakeParam();
     const env = resolveEnvelope({ attack: 0.1, sustain: 0.5, hold: 0.5, release: 0.2 });
