@@ -161,12 +161,12 @@
   text-decoration: none;
 }
 
-.frameworks {
+.codeLayout {
   display: contents;
 }
 
 .article > div,
-.frameworks > div,
+.codeLayout > div,
 .article table {
   margin: 16px 0;
 }
