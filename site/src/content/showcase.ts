@@ -45,6 +45,13 @@ export const SHOWCASE: ShowcaseEntry[] = [
     poster: "/showcase/kengo-poster.jpg",
   },
   {
+    name: "chanhdai.com",
+    site: "https://chanhdai.com",
+    handle: "iamncdai",
+    avatar: "/showcase/chanhdai.png",
+    video: "/showcase/chanhdai.mp4",
+  },
+  {
     name: "ana.sh",
     site: "https://ana.sh",
     handle: "anahoward",
