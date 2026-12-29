@@ -60,12 +60,11 @@ const done = useSound("success", { emphasis: "strong" });
 
 ```svelte
 <script>
-  import { sound, hold, play } from "@anaarsonist/ruido/svelte";
+  import { sound, hold } from "@anaarsonist/ruido/svelte";
+  import { fromAction } from "svelte/attachments";
 </script>
 
-<button use:sound={"tap"}>Save</button>
-<button use:sound={{ cue: "toggle", on: "press" }}>Snap</button>
-<button use:hold={"loading"}>Hold me</button>
+<button {@attach fromAction(sound, () => "tap")}>Save</button>
+<button {@attach fromAction(sound, () => ({ cue: "toggle", on: "press" }))}>Snap</button>
+<button {@attach fromAction(hold, () => "loading")}>Hold me</button>
 ```
-
-The Svelte adapter is plain actions, so it needs nothing compiled and works with Svelte 4 and 5.

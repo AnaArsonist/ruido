@@ -170,10 +170,11 @@ import { vSound, useSound } from "@anaarsonist/ruido/vue";
 ```svelte
 <script>
   import { sound, hold } from "@anaarsonist/ruido/svelte";
+  import { fromAction } from "svelte/attachments";
 </script>
 
-<button use:sound={"tap"}>Save</button>
-<button use:hold={"loading"}>Hold me</button>
+<button {@attach fromAction(sound, () => "tap")}>Save</button>
+<button {@attach fromAction(hold, () => "loading")}>Hold me</button>
 ```
 
 ## Settings

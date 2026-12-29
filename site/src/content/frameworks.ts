@@ -56,9 +56,17 @@ const done = useSound("success", { emphasis: "strong" });
     icon: ICONS.Svelte,
     code: `<script lang="ts">
   import { sound, play } from "@anaarsonist/ruido/svelte";
+  import { fromAction } from "svelte/attachments";
+
+  async function publish() {
+    return new Promise<void>((resolve) => setTimeout(resolve, 600));
+  }
 </script>
 
-<button use:sound={"tap"} on:click={() => publish().then(() => play("success"))}>
+<button
+  {@attach fromAction(sound, () => "tap")}
+  onclick={() => publish().then(() => play("success"))}
+>
   Publish
 </button>`,
   },
