@@ -93,7 +93,7 @@ function AutoHeight({ children }: { children: ReactNode }) {
 export function CodeBlock({
   code,
   prompt,
-  hideScrollbar = false,
+  hideScrollbar = true,
 }: {
   code: string;
   prompt?: string;
