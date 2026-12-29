@@ -27,7 +27,7 @@ export function Install() {
   return (
     <div className={styles.install}>
       <Tabs label="Package manager" items={MANAGERS} value={manager} onChange={setManager} />
-      <CodeBlock code={COMMANDS[manager]} prompt="$" />
+      <CodeBlock code={COMMANDS[manager]} prompt="$" hideScrollbar />
     </div>
   );
 }

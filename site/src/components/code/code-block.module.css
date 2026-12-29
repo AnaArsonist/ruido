@@ -23,6 +23,14 @@
   letter-spacing: -0.02em;
 }
 
+.no-scrollbar .code {
+  scrollbar-width: none;
+}
+
+.no-scrollbar .code::-webkit-scrollbar {
+  display: none;
+}
+
 .code code {
   white-space: pre;
   padding: 0;

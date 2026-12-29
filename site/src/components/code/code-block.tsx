@@ -90,7 +90,15 @@ function AutoHeight({ children }: { children: ReactNode }) {
   );
 }
 
-export function CodeBlock({ code, prompt }: { code: string; prompt?: string }) {
+export function CodeBlock({
+  code,
+  prompt,
+  hideScrollbar = false,
+}: {
+  code: string;
+  prompt?: string;
+  hideScrollbar?: boolean;
+}) {
   const [copied, setCopied] = useState(false);
 
   const copy = async () => {
@@ -102,7 +110,7 @@ export function CodeBlock({ code, prompt }: { code: string; prompt?: string }) {
   };
 
   return (
-    <div className={styles.block}>
+    <div className={hideScrollbar ? `${styles.block} ${styles["no-scrollbar"]}` : styles.block}>
       {prompt ? (
         <pre className={styles.code}>
           <span className={styles.prompt}>{prompt}</span>
