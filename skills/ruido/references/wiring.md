@@ -181,7 +181,7 @@ Buttons should sound on the way down and again on the way up. `data-ruido-releas
 
 React: `<button {...sound({ cue: "tap", release: true })}>`. Vue: `v-sound="{ cue: 'tap', release: true }"`. Svelte: `{@attach sound({ cue: "tap", release: true })}`. If the app has a shared button component, put it there.
 
-Left empty, it shapes one cue into a pair: the press two semitones lower, the release three higher at `subtle`. With a cue name, `data-ruido-release="select"`, the press plays `data-ruido` and the release plays the named cue, both as written.
+Left empty, it shapes one cue into a pair: the press two semitones lower, the release three higher at `subtle`. If the theme's cue carries its own `release` (ruido newer than 0.2.6; `tap` in `plastic` does), the press plays as written and that release plays on the way up. With a cue name, `data-ruido-release="select"`, the press plays `data-ruido` and the release plays the named cue, both as written.
 
 A button whose click has its own cue uses that cue as the up, with no `data-ruido-release`:
 

@@ -12,10 +12,10 @@ import {
   type Handle,
   type Theme,
 } from "@anaarsonist/ruido";
-import { synth, wood } from "@anaarsonist/ruido/themes";
+import { plastic, synth, wood } from "@anaarsonist/ruido/themes";
 import { initPlayground } from "./playground";
 
-const themes: Theme[] = [glass, wood, synth];
+const themes: Theme[] = [glass, wood, synth, plastic];
 const emphases: Emphasis[] = ["subtle", "normal", "strong"];
 
 const jobs: Record<(typeof cues)[number], string> = {
