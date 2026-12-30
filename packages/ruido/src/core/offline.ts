@@ -1,6 +1,7 @@
 import { activeSpace, cueLength, cueTail } from "./cue.js";
 import { finite } from "./layer.js";
 import { createBus } from "./output.js";
+import { seeded } from "./random.js";
 import { resolveCue } from "./registry.js";
 import { renderCue, toEmphasis } from "./render.js";
 import type { Cue, CueName, PlayOptions } from "./types.js";
@@ -8,6 +9,7 @@ import type { Cue, CueName, PlayOptions } from "./types.js";
 export interface RenderOptions extends PlayOptions {
   sampleRate?: number;
   tail?: boolean;
+  seed?: number;
 }
 
 type OfflineConstructor = new (channels: number, length: number, sampleRate: number) => OfflineAudioContext;
@@ -27,6 +29,7 @@ export async function renderToBuffer(cue: CueName | Cue, options: RenderOptions 
 
   const context = new Offline(2, Math.max(1, Math.ceil(seconds * sampleRate)), sampleRate);
   const bus = createBus(context);
-  renderCue(context, bus, resolved.cue, resolved.theme, options, false, delay);
+  const random = options.seed === undefined ? Math.random : seeded(options.seed);
+  renderCue(context, bus, resolved.cue, resolved.theme, options, false, delay, random);
   return context.startRendering();
 }
