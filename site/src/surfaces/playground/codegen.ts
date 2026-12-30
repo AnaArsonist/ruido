@@ -2,8 +2,8 @@ import { callFor, callText, cueRoom, effectCall, isCall, spaceCall, valueText, t
 
 const IDENTIFIER = /^[A-Za-z_$][\w$]*$/;
 const RESERVED = new Set(["break", "case", "catch", "class", "const", "continue", "debugger", "default", "delete", "do", "else", "export", "extends", "finally", "for", "function", "if", "import", "in", "instanceof", "new", "return", "super", "switch", "this", "throw", "try", "typeof", "var", "void", "while", "with", "yield", "let", "static", "enum", "await", "implements", "package", "protected", "interface", "private", "public", "null", "true", "false"]);
-const TAKEN = new Set(["defineTheme", "setTheme", "play", "glass", "wood", "synth", "tone", "fm", "noise", "struck", "knock", "tick", "click", "air", "thud", "room", "hall", "reverb", "echo", "saturate", "eval", "arguments"]);
-const BUILTIN_THEMES = new Set(["glass", "wood", "synth"]);
+const TAKEN = new Set(["defineTheme", "setTheme", "play", "glass", "wood", "synth", "plastic", "tone", "fm", "noise", "struck", "knock", "tick", "click", "air", "thud", "room", "hall", "reverb", "echo", "saturate", "eval", "arguments"]);
+const BUILTIN_THEMES = new Set(["glass", "wood", "synth", "plastic"]);
 const LAYER_ORDER: PartKind[] = ["tone", "fm", "noise", "struck", "knock", "tick", "click", "air", "thud"];
 const WIDTH = 74;
 

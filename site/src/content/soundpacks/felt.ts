@@ -1,6 +1,16 @@
 import { defineTheme, glass } from "@anaarsonist/ruido";
-import { air, knock, noise, struck, thud, tone } from "@anaarsonist/ruido/layers";
+import { air, impact, knock, struck, thud, tone, type ImpactBand, type ImpactHit } from "@anaarsonist/ruido/layers";
 import { reverb } from "@anaarsonist/ruido/effects";
+
+function hit(centre: number, ring: number, { width = 1.6, at = 0, level = 0 } = {}): ImpactHit {
+  const bands = [-3, -2, -1, 0, 1, 2, 3].map((step): ImpactBand => {
+    const octaves = step * 0.75;
+    return [centre * 2 ** (octaves - 0.375), level - 6 * (octaves / width) ** 2, ring * 2 ** (-octaves * 0.6)];
+  });
+  return { at, bands: [...bands, [centre * 2 ** 2.625, -80, ring]] };
+}
+
+const pad = { coherence: 0.6, contact: 0.004, spread: 2 };
 
 export const felt = defineTheme({
   name: "felt",
@@ -8,38 +18,69 @@ export const felt = defineTheme({
   space: reverb({ decay: 0.7, predelay: 0.012, damping: 0.7, tone: 2600, mix: 0.12 }),
   cues: {
     tap: {
-      gain: 0.99,
+      gain: 0.78,
+      room: 0,
       vary: { pitch: 0.01, level: 0.1 },
       layers: [
-        struck({ frequency: 698.46, material: "marimba", attack: 0.006, decay: 0.16, peak: 0.1, hardness: 700, contact: 0.03 }),
-        tone({ frequency: 349.23, attack: 0.008, decay: 0.12, peak: 0.05, from: "normal" }),
-        knock(175, { attack: 0.004, decay: 0.05, peak: 0.12, from: "strong" }),
+        impact({ ...pad, peak: 0.3, hits: [hit(520, 0.06, { width: 1.3 })] }),
+        struck({ frequency: 698.46, material: "marimba", attack: 0.006, decay: 0.07, peak: 0.04, hardness: 0, from: "normal" }),
+        knock(175, { attack: 0.004, decay: 0.05, peak: 0.1, from: "strong" }),
       ],
+      release: {
+        gain: 1.11,
+        room: 0,
+        vary: { pitch: 0.01, level: 0.1 },
+        layers: [impact({ ...pad, contact: 0.003, peak: 0.2, hits: [hit(800, 0.035, { width: 1.2 })] })],
+      },
     },
     type: {
-      gain: 1.11,
+      gain: 0.68,
+      room: 0,
       minInterval: 0.035,
       vary: { pitch: 0.06, level: 0.2 },
       layers: [
-        noise({ color: "pink", type: "bandpass", frequency: 800, q: 1.2, attack: 0.002, decay: 0.022, peak: 1 }),
-        knock(230, { attack: 0.002, decay: 0.022, peak: 0.07, from: "normal" }),
+        impact({ ...pad, contact: 0.002, peak: 0.2, hits: [hit(700, 0.022, { width: 1.4 })] }),
+        knock(230, { attack: 0.002, decay: 0.022, peak: 0.05, from: "normal" }),
         tone({ frequency: 698.46, attack: 0.003, decay: 0.03, peak: 0.03, from: "strong" }),
       ],
+      keys: {
+        Space: {
+          gain: 0.57,
+          room: 0,
+          minInterval: 0.035,
+          vary: { pitch: 0.05, level: 0.16 },
+          layers: [impact({ ...pad, contact: 0.003, peak: 0.2, hits: [hit(480, 0.035, { width: 1.4 })] }), knock(160, { attack: 0.003, decay: 0.03, peak: 0.04, from: "normal" })],
+        },
+        Backspace: {
+          gain: 0.55,
+          room: 0,
+          minInterval: 0.035,
+          vary: { pitch: 0.05, level: 0.16 },
+          layers: [impact({ ...pad, contact: 0.003, peak: 0.2, hits: [hit(380, 0.045, { width: 1.4 })] }), knock(120, { attack: 0.003, decay: 0.035, peak: 0.05, from: "normal" })],
+        },
+        Enter: {
+          gain: 0.52,
+          room: 0,
+          vary: { pitch: 0.03, level: 0.1 },
+          layers: [impact({ ...pad, contact: 0.003, peak: 0.22, hits: [hit(380, 0.05, { width: 1.4 })] }), knock(120, { attack: 0.003, decay: 0.04, peak: 0.07 })],
+        },
+      },
     },
     select: {
-      gain: 1.46,
+      gain: 1.31,
+      room: 0,
       vary: { pitch: 0.008, level: 0.08 },
       layers: [
-        struck({ frequency: 880, material: "marimba", attack: 0.005, decay: 0.08, peak: 0.1, hardness: 600, contact: 0.02 }),
+        impact({ ...pad, contact: 0.003, peak: 0.26, hits: [hit(900, 0.045, { width: 1.2 })] }),
+        struck({ frequency: 880, material: "marimba", attack: 0.005, decay: 0.05, peak: 0.06, hardness: 0, from: "normal" }),
         knock(220, { attack: 0.003, decay: 0.03, peak: 0.1, from: "strong" }),
       ],
     },
     toggle: {
-      gain: 0.81,
+      gain: 0.64,
+      room: 0,
       layers: [
-        knock(262, { attack: 0.003, decay: 0.04, peak: 0.22 }),
-        struck({ frequency: 523.25, material: "marimba", attack: 0.005, decay: 0.07, peak: 0.08, offset: 0.03, hardness: 0 }),
-        noise({ color: "brown", type: "lowpass", frequency: 1000, attack: 0.002, decay: 0.02, peak: 0.3, from: "normal" }),
+        impact({ ...pad, contact: 0.003, peak: 0.3, hits: [hit(420, 0.04, { width: 1.3 }), hit(640, 0.035, { width: 1.3, at: 0.03, level: -3 })] }),
         thud(140, { decay: 0.05, peak: 0.3, from: "strong" }),
       ],
     },

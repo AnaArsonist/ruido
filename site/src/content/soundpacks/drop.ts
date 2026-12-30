@@ -11,17 +11,27 @@ export const drop = defineTheme({
   cues: {
     tap: {
       gain: 1.18,
-      room: 0.6,
+      room: 0.3,
       vary: { pitch: 0.03, level: 0.12 },
       layers: [
         tone({ frequency: 620, glideTo: 1240, glideTime: 0.035, attack: 0.002, decay: 0.075, peak: 0.12 }),
         knock(310, { decay: 0.03, peak: 0.14, from: "normal" }),
         tone({ frequency: 310, glideTo: 620, glideTime: 0.04, attack: 0.002, decay: 0.09, peak: 0.09, from: "strong" }),
+        noise({ color: "pink", type: "bandpass", frequency: 3200, q: 0.8, attack: 0.002, decay: 0.03, peak: 0.08, from: "normal" }),
       ],
+      release: {
+        gain: 1.7,
+        room: 0.3,
+        vary: { pitch: 0.03, level: 0.12 },
+        layers: [
+          tone({ frequency: 1240, glideTo: 1860, glideTime: 0.02, attack: 0.002, decay: 0.04, peak: 0.08 }),
+          noise({ color: "pink", type: "bandpass", frequency: 4200, q: 0.8, attack: 0.002, decay: 0.02, peak: 0.05 }),
+        ],
+      },
     },
     type: {
       gain: 1.82,
-      room: 0.5,
+      room: 0.3,
       minInterval: 0.035,
       vary: { pitch: 0.1, level: 0.2 },
       layers: [
@@ -29,10 +39,41 @@ export const drop = defineTheme({
         noise({ color: "pink", type: "bandpass", frequency: 2600, q: 1.2, attack: 0.001, decay: 0.006, peak: 0.1, from: "normal" }),
         knock(260, { decay: 0.02, peak: 0.1, from: "strong" }),
       ],
+      keys: {
+        Space: {
+          gain: 1.8,
+          room: 0.3,
+          minInterval: 0.035,
+          vary: { pitch: 0.07, level: 0.16 },
+          layers: [
+            tone({ frequency: 700, glideTo: 1150, glideTime: 0.015, attack: 0.001, decay: 0.035, peak: 0.1 }),
+            noise({ color: "pink", type: "bandpass", frequency: 2000, q: 1.2, attack: 0.001, decay: 0.008, peak: 0.08, from: "normal" }),
+          ],
+        },
+        Backspace: {
+          gain: 1.66,
+          room: 0.3,
+          minInterval: 0.035,
+          vary: { pitch: 0.07, level: 0.16 },
+          layers: [
+            tone({ frequency: 520, glideTo: 840, glideTime: 0.018, attack: 0.001, decay: 0.04, peak: 0.1 }),
+            knock(180, { decay: 0.025, peak: 0.06, from: "normal" }),
+          ],
+        },
+        Enter: {
+          gain: 1.39,
+          room: 0.3,
+          vary: { pitch: 0.03, level: 0.1 },
+          layers: [
+            tone({ frequency: 520, glideTo: 840, glideTime: 0.02, attack: 0.001, decay: 0.05, peak: 0.11 }),
+            knock(180, { decay: 0.03, peak: 0.09 }),
+          ],
+        },
+      },
     },
     select: {
       gain: 1.67,
-      room: 0.6,
+      room: 0.3,
       vary: { pitch: 0.02, level: 0.08 },
       layers: [
         tone({ frequency: 880, glideTo: 1320, glideTime: 0.02, attack: 0.0015, decay: 0.05, peak: 0.12 }),
@@ -41,7 +82,7 @@ export const drop = defineTheme({
     },
     toggle: {
       gain: 1.1,
-      room: 0.6,
+      room: 0.3,
       layers: [
         tone({ frequency: 500, glideTo: 800, glideTime: 0.02, attack: 0.0015, decay: 0.04, peak: 0.14 }),
         tone({ frequency: 800, glideTo: 1300, glideTime: 0.02, attack: 0.0015, decay: 0.045, peak: 0.1, offset: 0.035 }),

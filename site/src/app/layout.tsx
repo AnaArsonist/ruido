@@ -24,7 +24,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
-    <html lang="en" data-theme="glass" className={paperMono.variable}>
+    <html lang="en" data-theme="plastic" className={paperMono.variable}>
       <body>
         <SoundProvider>
           <Shell>{children}</Shell>

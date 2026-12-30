@@ -85,6 +85,7 @@ export interface CueDefinition {
   minInterval?: number;
   effects?: readonly Effect[];
   keys?: Readonly<Record<string, KeyTweak | CueDefinition | Cue>>;
+  release?: CueDefinition | Cue;
 }
 
 export interface Cue {
@@ -96,6 +97,7 @@ export interface Cue {
   readonly minInterval: number;
   readonly effects: readonly Effect[];
   readonly keys?: Readonly<Record<string, KeyTweak | Cue>>;
+  readonly release?: Cue;
   readonly __ruido: "cue";
 }
 
