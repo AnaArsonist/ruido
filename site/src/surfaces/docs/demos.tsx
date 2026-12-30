@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import { attrs, cues, play, start, type CueName, type Emphasis, type Handle, type PlayOptions } from "@anaarsonist/ruido";
 import { JOBS } from "@/content/cues";
-import { useSoundSettings } from "@/components/sound/sound-settings";
+import { THEMES, useSoundSettings } from "@/components/sound/sound-settings";
 import styles from "./styles.module.css";
 
 export function Play({ cue, label, ...options }: { cue: CueName; label?: string } & PlayOptions) {
@@ -55,6 +55,12 @@ export function PressPair() {
       </button>
     </>
   );
+}
+
+export function ThemeComparison({ emphasis }: { emphasis?: Emphasis }) {
+  return THEMES.map((theme) => (
+    <Play key={theme.name} cue="success" theme={theme} label={theme.name} {...(emphasis && { emphasis })} />
+  ));
 }
 
 export function EmphasisRow({ cue }: { cue: CueName }) {

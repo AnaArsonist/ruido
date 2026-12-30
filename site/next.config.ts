@@ -9,6 +9,17 @@ const PAGES = ["/playground", "/showcase", "/soundpacks", ...ALL_PAGES.map(({ hr
 const nextConfig: NextConfig = {
   pageExtensions: ["ts", "tsx", "mdx"],
   transpilePackages: ["@anaarsonist/ruido"],
+  redirects: async () => [
+    ...["react", "vue", "svelte", "html"].map((id) => ({
+      source: `/docs/frameworks/${id}`,
+      destination: `/docs/frameworks#${id}`,
+      permanent: true,
+    })),
+    { source: "/docs/frameworks/typescript", destination: "/docs/frameworks#html", permanent: true },
+    { source: "/docs/react-ui-sounds", destination: "/docs/frameworks#react", permanent: true },
+    { source: "/docs/custom-ui-sounds", destination: "/docs/making-cues", permanent: true },
+    { source: "/docs/sonic-design-system", destination: "/docs", permanent: true },
+  ],
   rewrites: async () => ({
     beforeFiles: [
       { source: "/", has: [MARKDOWN], destination: "/md/index" },

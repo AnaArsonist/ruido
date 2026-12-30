@@ -10,7 +10,7 @@ import { ALL_PAGES, SECTIONS } from "@/surfaces/docs/pages";
 
 const SUMMARY = "ruido is a programmable sonic design system for the web. Start with a theme or soundpack and give your site a signature sound. The browser synthesises each UI sound live with Web Audio. No audio files, zero runtime dependencies.";
 const INSTALL = "```sh\nnpm install @anaarsonist/ruido\n```";
-const LANGUAGES: Record<string, string> = { React: "tsx", Typescript: "ts", Vue: "vue", Svelte: "svelte" };
+const LANGUAGES: Record<string, string> = { React: "tsx", TypeScript: "ts", Vue: "vue", Svelte: "svelte" };
 
 const usage = (title: (label: string) => string) => USAGE.map(({ label, code }) => `${title(label)}\n\n\`\`\`${LANGUAGES[label] ?? ""}\n${code}\n\`\`\``).join("\n\n");
 
@@ -101,12 +101,12 @@ const FENCE = /(^```[\s\S]*?^```$)/m;
 function prose(source: string): string {
   return source
     .replace(/^import .*\n/gm, "")
-    .replace(/^export const metadata = \{[\s\S]*?^\};\n/m, "")
+    .replace(/^export const metadata = pageMetadata\(.*\{[\s\S]*?^\}\);\n/m, "")
+    .replace(/^<StructuredData metadata=\{metadata\} \/>$/m, "")
     .replace(/^<DemoRow>[\s\S]*?^<\/DemoRow>\n/gm, "")
     .replace(/^<EmphasisRow .*\/>\n/gm, "")
     .replace(/^<Install \/>$/m, () => INSTALL)
     .replace(/^<CueTable \/>$/m, () => cueTable)
-    .replace(/^<FrameworkTabs tabs=\{USAGE\} \/>$/m, () => usage((label) => `**${label}**`))
     .replaceAll("](/", `](${SITE_URL}/`);
 }
 

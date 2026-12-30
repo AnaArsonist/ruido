@@ -1,9 +1,12 @@
+import { pageMetadata, StructuredData } from "@/content/metadata";
 import { DemoRow, Play } from "@/surfaces/docs/index";
 
-export const metadata = {
-  title: "Effects • ruido",
-  description: "Reverb, echo and saturation on cues and themes.",
-};
+export const metadata = pageMetadata("/docs/effects", {
+  title: "Audio effects for UI sounds • ruido",
+  description: "Add reverb, echo and saturation to individual cues or a whole ruido theme and adjust the mix.",
+});
+
+<StructuredData metadata={metadata} />
 
 # Effects
 
