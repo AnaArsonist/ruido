@@ -44,7 +44,7 @@
         "@mdx-js/loader": "^3.1.1",
         "@mdx-js/react": "^3.1.1",
         "@next/mdx": "^16.5.3",
-        "@usenotra/agentside": "0.9.0",
+        "@usenotra/agentside": "0.9.1",
         "@vercel/analytics": "^2.0.1",
         "allo-font": "^1.2.5",
         "effect": "^4.1.0",
@@ -502,7 +502,7 @@
 
     "@unrs/resolver-binding-win32-x64-msvc": ["@unrs/resolver-binding-win32-x64-msvc@1.13.0", "", { "os": "win32", "cpu": "x64" }, "sha512-DpLMlAqlrk4zBVK3DiDjwKD0oq7pZNy+8BiIBRuByqb6dm5jsdoLMhIiyh/xR7+WejaW/1Ui+XgbgMNa4+zWJg=="],
 
-    "@usenotra/agentside": ["@usenotra/agentside@0.9.0", "", { "peerDependencies": { "effect": "^4.1.0" }, "bin": { "agentside": "dist/bin.js" } }, "sha512-QuKgrIB9+2Q2/jxlG6qOIpB5Tr0pbrdBTZPIv22xpRnMh1GP61db63CHK+rnQ4GVr2+OGmPaIGKZgl1o2W5HvQ=="],
+    "@usenotra/agentside": ["@usenotra/agentside@0.9.1", "", { "peerDependencies": { "effect": "^4.1.0" }, "bin": { "agentside": "dist/bin.js" } }, "sha512-NM/BCYrThQAPlZBja8R1TsjpK0mQELJ2bysvMKPLpMaQxwfQVGz5cVjAXpWusT5oTL7x5jy8pWseg/XpwQ+PWQ=="],
 
     "@vercel/analytics": ["@vercel/analytics@2.0.1", "", { "peerDependencies": { "@remix-run/react": "^2", "@sveltejs/kit": "^1 || ^2", "next": ">= 13", "nuxt": ">= 3", "react": "^18 || ^19 || ^19.0.0-rc", "svelte": ">= 4", "vue": "^3", "vue-router": "^4" }, "optionalPeers": ["@remix-run/react", "@sveltejs/kit", "next", "nuxt", "react", "svelte", "vue", "vue-router"] }, "sha512-MTQG6V9qQrt1tsDeF+2Uoo5aPjqbVPys1xvnIftXSJYG2SrwXRHnqEvVoYID7BTruDz4lCd2Z7rM1BdkUehk2g=="],
 
