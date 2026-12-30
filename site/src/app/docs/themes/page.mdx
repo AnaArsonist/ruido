@@ -7,18 +7,20 @@ export const metadata = {
 
 # Themes
 
-A theme is your site's sound: a finished material for every cue. Switching themes changes how a cue sounds, never what it means, and every built-in theme is measured to the same loudness. Use one as it is, or extend it and [make your own](#making-a-theme).
+A theme is your site's sound: a finished material for every cue. Switching themes changes how a cue sounds, never what it means, and `glass`, `wood` and `synth` are measured to the same loudness. Use one as it is, or extend it and [make your own](#making-a-theme).
 
 | Theme   | Import                      | Character                                                                   |
 | ------- | --------------------------- | --------------------------------------------------------------------------- |
 | `glass` | `@anaarsonist/ruido`        | Default. Glass bars, small knocks, air.                                     |
 | `wood`  | `@anaarsonist/ruido/themes` | Marimba and wood blocks, felt mallets, a warm, damped room.                 |
 | `synth` | `@anaarsonist/ruido/themes` | FM bells and sweeps, a filtered pad, echo on outcomes, saturation on error. |
+| `plastic` | `@anaarsonist/ruido/themes` | Dry key and switch clicks with their own release, short knocks for results. |
 
 <DemoRow>
   <Play cue="success" theme="glass" label="glass" />
   <Play cue="success" theme="wood" label="wood" />
   <Play cue="success" theme="synth" label="synth" />
+  <Play cue="success" theme="plastic" label="plastic" />
 </DemoRow>
 
 ## Switching

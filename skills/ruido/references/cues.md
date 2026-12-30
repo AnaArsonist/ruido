@@ -63,7 +63,7 @@ Interaction cues sit together around −24, results about 4 dB above them, typin
 - `wood`: a wood block at C5 (523 Hz, decay 0.09, `hardness: 1600`) and a knock at 240 Hz. Strong adds the block at C4.
 - `synth`: an FM pluck at 880 Hz (`ratio: 2`, index 2.5 falling to 0.1 in 40 ms, decay 0.09) and a 5 kHz tick. Strong adds an FM voice at 440 Hz.
 
-**Build your own.** One struck event, never two notes. The body always plays; put the tick and knock on `from: "normal"` and the octave below on `from: "strong"`. Keep the body's decay under 0.2 s. Give it `vary: { pitch: 0.01, level: 0.1 }` or close, so repeated presses do not sound stamped out. `data-ruido-release` gets a down and an up from one `tap` by shifting pitch and emphasis. If you build two cues instead, keep the material the same, give the down the knock and the weight, and make the up shorter, brighter and quieter.
+**Build your own.** One struck event, never two notes. The body always plays; put the tick and knock on `from: "normal"` and the octave below on `from: "strong"`. Keep the body's decay under 0.2 s. Give it `vary: { pitch: 0.01, level: 0.1 }` or close, so repeated presses do not sound stamped out. `data-ruido-release` gets a down and an up from one `tap` by shifting pitch and emphasis. To design the up yourself, put it on the cue as `release` (ruido newer than 0.2.6) and `data-ruido-release` plays it in place of the shift. Keep the material the same, give the down the knock and the weight, and make the up lighter and quieter.
 
 ## type
 

@@ -3,6 +3,7 @@
 Contents:
 
 - [How to work](#how-to-work)
+- [Sounding like an object, not a generator](#sounding-like-an-object-not-a-generator)
 - [What frequencies say](#what-frequencies-say)
 - [What motion and intervals say](#what-motion-and-intervals-say)
 - [What envelopes and spectra say](#what-envelopes-and-spectra-say)
@@ -22,13 +23,52 @@ Contents:
 
 You cannot hear what you write. Everything below is a way to get a good first draft from words, check the parts that can be checked with numbers, and then put the sound in front of the person who can listen.
 
-1. **Get the sound in words.** What job does it do (which of the eleven is it nearest to)? What should it be made of? What mood? How often will it play? If the user gave only a mood, pick a material and say which.
+1. **Get the sound in words.** What job does it do (which of the eleven is it nearest to)? What should it be made of? What mood? How often will it play? If the user gave only a mood, pick a material and say which. If they pointed at a recording or a product, measure it: see [Matching a reference](#matching-a-reference).
 2. **Start from a built-in.** Find the cue that does the same job in `references/cues.md` and change only what the words ask for. For a signature sound, extend a built-in theme and override two to four cues (usually `tap`, `success`, `notify`, `error`) before writing all eleven.
 3. **Choose a palette before writing cues.** One or two materials, five or six pitches from one scale, one space. Cues that share these sound like one product.
 4. **Write it in its own module**, such as `src/sounds.ts`, importing only from ruido. Effects go at module level.
 5. **Measure** with `scripts/measure.mjs`, match the loudness of the built-in doing the same job, and check all three emphasis levels.
 6. **Hand it over to be heard.** Write WAV files with `--wav`, or tell the user where to trigger it in the app. Point them to https://ruido.ana.sh/playground to adjust by ear and copy the result back as code. Say plainly that you have not heard it.
 7. **Revise from their words** with the table further down. Change one thing at a time so they can tell what moved.
+
+## Sounding like an object, not a generator
+
+A draft made from words alone comes out the same way each time: a clean pitched note on a pleasant interval, ringing into reverb. One cue like that is fine. Eleven of them sound like every other generated interface, and people notice that before they notice the product. Unless the user asked for chimes, check a draft against these habits.
+
+| Habit                                                 | What it sounds like             | Do instead                                                                                                                             |
+| ----------------------------------------------------- | ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| A pitched note on every interaction cue               | A chime on each click           | Keep pitch for results. Build `tap`, `type`, `select` and `toggle` with nothing that rings past 30 ms.                                 |
+| Long decays and `shimmer` on cues that play often     | A music box                     | Under 60 ms heard for a click, most of it in the first 20. Save ringing for `notify`.                                                  |
+| Reverb on interaction cues                            | A sound effect placed in a hall | `room: 0` on clicks. A button is heard dry and close.                                                                                  |
+| One burst whose bands all start and stop together     | A blip                          | Let the bands die at different speeds: highs in 2 to 5 ms, mids in 10 to 20, a low thump that arrives a few ms late and lasts 20 to 60. |
+| A handful of pure tones as the body of a click        | A tuned bloop                   | A real click is dozens of short resonances at once. Use `impact`.                                                                      |
+| A sine `knock` alone as the tap                       | The stock synth tap             | Put it under a click as weight, at `from: "normal"` or `"strong"`. It is never the identity.                                           |
+| Narrow noise bursts as the body                       | Level jumps about 5 dB per hit  | Tones or `impact` for the body. Wide noise (`q` under 1) for the contact only.                                                         |
+| The same waveform on every play                       | A stamp                         | `vary` on anything frequent. `impact` also picks one of several takes.                                                                 |
+| The release as the press played higher                | A toy                           | Give the cue its own `release`: lighter, no thump, a different body.                                                                   |
+| Three or four rising notes for every result           | A game reward                   | Two notes, short and dry: decays of 80 to 250 ms and little room.                                                                      |
+
+### What a real click measures
+
+Real buttons, heard close, measure like this: mechanical and rubber-dome keys, mouse buttons, gamepad buttons and switches. Aim a click at these numbers.
+
+- **Length.** Heard for 7 to 55 ms. It falls 20 dB in 2 to 22 ms, and most rise in under 1 ms.
+- **Where the energy is.** The spectral centre is 1.2 to 2.5 kHz for keys, 1.4 to 7 kHz for gamepad buttons, 7 to 13 kHz for mouse buttons and 400 to 600 Hz for rubber buttons. No band holds a note.
+- **Bands die at different speeds.** Above 6 kHz is mostly gone in 2 to 12 ms. The band under 300 Hz often peaks a few ms after contact and outlasts everything else.
+- **Two hits.** Many presses are two hits 6 to 8 ms apart. On spacebars the gap is 8 to 16 ms.
+- **The release is a different sound.** On keys it is often softer at the onset, with more between 300 Hz and 1 kHz.
+- **Variation.** From take to take the peak moves by ±0.2 to ±4 dB.
+- **Space.** None.
+
+### Matching a reference
+
+When the user points at a recording, a product or a device ("like this keyboard"), that is a reference to measure, not a mood to describe.
+
+1. Measure the reference: how long it is heard, how fast it falls 20 dB, and the level in each band over the first 60 ms.
+2. Measure the cue the same way (`scripts/measure.mjs` gives the cue's length, loudness and brightness) and compare numbers, not adjectives.
+3. If a few rounds of changing layers do not close the gap, change the model. Clicks layered by hand from tones and noise tend to stay about twice as far from a recording as two takes of that recording are from each other. Fitting `impact` bands to the measurements closes the gap.
+4. Tell the user which reference each cue follows, so they can point at a different one.
+5. Check the recording's license before fitting a cue to it, and say what the numbers were measured from.
 
 ## What frequencies say
 
@@ -100,7 +140,7 @@ Multiply a frequency by the ratio to go up, divide to go down. `pitch` in play o
 | Marimba         | A soft mallet on a wooden bar       | Rounded, friendly, playful              | `material: "marimba"` at 390–1570 Hz, decay 0.2–1.1, `hardness: 900–1800`.                                                               |
 | Bell            | A small bell, a chime               | Ceremonial, significant, an arrival     | `material: "bell"` at 600–1400 Hz, decay 1.4–2.5. Or `fm` with `ratio: 3.5`, index 3 falling to 0.2.                                     |
 | Metal           | A struck plate, a tin               | Hard, cold, industrial, alarming        | `material: "metal"`. Keep decay under 0.3 and the level low unless a clang is wanted.                                                    |
-| Plastic         | A keycap, a switch, a device button | Neutral, functional, small              | `click(1500–3000)`, `knock(300–500)` with decay under 0.03, `tick`. No ringing body.                                                     |
+| Plastic         | A keycap, a switch, a device button | Neutral, functional, small              | `impact` with its energy at 1–4 kHz, highs gone in 4–8 ms and a second hit 7 ms later. Or `click(1500–3000)`, `tick`. No ringing body.   |
 | Paper and card  | A page, a card flicked              | Soft, quiet, editorial                  | Pink noise through a wide band-pass at 1.5–4 kHz, attack 0.003–0.01, decay 0.03–0.08. Two bursts a few ms apart. Little or no pitch.     |
 | Felt            | A padded mallet, a cushion          | Gentle, private, calm                   | Attack 0.005–0.02, `hardness` at 1000 or below (0 removes the contact), sine bodies, a low-pass near 2–3 kHz.                            |
 | Skin and rubber | A drum pad, a bounce                | Playful, bouncy, physical               | `knock` with a longer decay (0.06–0.12), `thud`, a `tone` gliding down.                                                                  |
@@ -134,6 +174,8 @@ struck({ frequency: 880, material: materials.glass, decay: 0.3, peak: 0.07 });
 | Muddy, boomy                     | Shorten or remove layers under 250 Hz. Lower `thud` peaks.                                                                 |
 | More metallic, more bell         | `fm` with `ratio: 1.4` or `3.5`. `material: "bell"` or `"metal"`. Longer decay.                                            |
 | More natural, less digital       | `struck` instead of `tone` or `fm`. Add contact noise. Add `vary`. Remove glides and echo.                                 |
+| Generated, chimey, like every app | Drop the note and the reverb from interaction cues and shorten them. See the table of habits above.                       |
+| Like a real button, key or switch | `impact`, and a `release` of its own. Find a recording and measure it.                                                     |
 | More digital, more techy         | `fm` with whole ratios. Filtered saw or square. A short `echo`. Tighter, exact timing.                                     |
 | Gamey, cartoonish, too much      | Remove slow glides. Two notes instead of four. Shorter decay. No raw square or saw. Less reverb.                           |
 | More playful                     | A quick upward glide. Wider intervals. Faster offsets between notes.                                                       |
@@ -175,11 +217,13 @@ play(pop);
 | `retrigger`   | `"replace"` | `"replace"` fades the previous play. `"stack"` lets plays overlap.            |
 | `minInterval` | `0.02`      | Seconds before the same cue can play again.                                   |
 | `keys`        | none        | Per-key changes for typing (newer than 0.2.5): a tweak or a whole cue.        |
+| `release`     | none        | The sound of letting go (newer than 0.2.6): a whole cue. See below.           |
 
 - **Levels.** Layer `peak` values in the built-ins run from 0.03 for long tones to 0.6 for noise bursts a few milliseconds long. Balance the layers against each other with `peak`, then set the cue's overall level with `gain`. The output has a compressor above −12 dB and a soft clipper near full scale, so a cue pushed too hard gets squashed rather than louder.
 - **Emphasis.** `from: "normal"` drops a layer at subtle. `from: "strong"` plays it only at strong. Layers with no `from` are the cue. If every layer has `from`, the cue is silent at subtle. Emphasis also scales level a little on its own (0.8, 1, 1.12).
 - **Timing.** Layers start together unless they have an `offset` in seconds. Offsets of 10–35 ms make one mechanical event out of two; 70–150 ms make separate notes.
 - **Variation.** Use `vary` on cues that play constantly (`pitch: 0.01–0.07`, `level: 0.08–0.2`). Pitch and force move together, so a harder hit is also brighter. Do not vary melodic cues.
+- **Release.** `data-ruido-release` normally makes the up from the down: the press plays two semitones lower and the release three higher at `subtle`. A cue with `release: { layers: [...] }` plays as written on the press and plays that cue on the way up. Make it lighter than the press, leave out the low weight, and give it a different body so the pair does not read as a double click.
 - **A custom name.** `play("pop")` and `data-ruido="pop"` work only when the active theme has a cue called `pop`. Either add it to a theme or pass the cue object to `play()`.
 
 ## Layers
@@ -218,6 +262,36 @@ Every layer takes these:
 | `ceiling`  | `6000`    | Modes above this frequency are left out.                                            |
 
 Its defaults are `decay: 0.4` and `peak: 0.1`. Quiet upper modes and the shimmer count as ornament and drop out at subtle. When several notes land close together, give only the first a contact (`hardness: 0` on the rest), or the strikes pile up.
+
+**`impact(options)`** (ruido newer than 0.2.6): a struck object as dozens of short-lived partials, rendered once into a few takes and replayed. Use it for clicks, keys, switches and knocks, where `tone` and `struck` sound too clean.
+
+| Option      | Default   | What it does                                                                                       |
+| ----------- | --------- | -------------------------------------------------------------------------------------------------- |
+| `hits`      | required  | One or more hits, each `{ at, bands }`. `at` is seconds after the layer starts.                    |
+| `ceiling`   | `16000`   | Where the last band ends, in Hz.                                                                   |
+| `pitch`     | `0`       | Moves every band, in semitones, and leaves the ring times alone.                                   |
+| `density`   | `9`       | Partials per octave.                                                                               |
+| `takes`     | `4`       | How many versions to render. Each play picks one.                                                  |
+| `spread`    | `3`       | How far a partial's level moves between takes, in dB.                                              |
+| `coherence` | `0.35`    | 1 starts every partial in step, a sharp crack. 0 starts them at random, a softer and noisier hit.  |
+| `contact`   | `0.00025` | Seconds the hit takes to land. Longer is a softer object.                                          |
+| `seed`      | `1`       | Changes which partials the object has.                                                             |
+
+`bands` is a list of `[from, level, decay]`. A band runs from its `from` frequency to the next band's. `level` is in dB under the loudest band, and `decay` is the seconds that band takes to fall 60 dB. The bands are the envelope, so `impact` takes `peak`, `offset`, `pan`, `from` and `effects` but no `attack` or `decay`, and `peak` is the level of the loudest take. The takes are computed on the first play in each audio context.
+
+```ts
+import { impact } from "@anaarsonist/ruido/layers";
+
+const key = impact({
+  peak: 0.2,
+  hits: [
+    { bands: [[150, -24, 0.05], [500, -10, 0.02], [1500, 0, 0.007], [4000, -12, 0.004], [9000, -28, 0.004]] },
+    { at: 0.007, bands: [[500, -20, 0.02], [1500, -12, 0.012], [4000, -18, 0.005]] },
+  ],
+});
+```
+
+This one has highs that die first, lows that linger and a second, smaller hit 7 ms after the first. Nobody has tuned it by ear. The `plastic` theme builds every click this way.
 
 **Kit helpers**, each `helper(frequency, options?)`:
 

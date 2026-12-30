@@ -1,12 +1,12 @@
 export const metadata = {
   title: "Layers • ruido",
-  description: "Reference for tone, fm, noise, struck and the kit helpers.",
+  description: "Reference for tone, fm, noise, struck, impact and the kit helpers.",
 };
 
 # Layers
 
 ```ts
-import { tone, fm, noise, struck, materials, knock, tick, click, air, thud } from "@anaarsonist/ruido/layers";
+import { tone, fm, noise, struck, impact, materials, knock, tick, click, air, thud } from "@anaarsonist/ruido/layers";
 ```
 
 Each layer is also at its own path, like `@anaarsonist/ruido/layers/fm`, if you prefer one import per plugin.
@@ -86,6 +86,36 @@ struck({ frequency: 880, material: "glass", decay: 0.6, peak: 0.08, hardness: 25
 | `ceiling`  | Modes above this frequency are left out. Default `6000`.                          |
 
 Quiet upper modes are treated as ornament and drop out at subtle emphasis.
+
+## impact
+
+A click or knock built from dozens of short-lived partials. It renders once into a few slightly different takes, and each play picks one. Use it where `tone` and `struck` sound too clean: keys, switches, taps on a hard surface.
+
+```ts
+impact({
+  peak: 0.2,
+  hits: [
+    { bands: [[150, -24, 0.05], [500, -10, 0.02], [1500, 0, 0.007], [4000, -12, 0.004], [9000, -28, 0.004]] },
+    { at: 0.007, bands: [[500, -20, 0.02], [1500, -12, 0.012], [4000, -18, 0.005]] },
+  ],
+});
+```
+
+Each hit is a list of bands, `[from, level, decay]`. A band runs from its `from` frequency to the next band's. `level` is in dB under the loudest band, and `decay` is the seconds that band takes to fall 60 dB, so highs can die in a few milliseconds while lows linger. `at` starts a hit later, in seconds.
+
+| Option      | What it does                                                                                     |
+| ----------- | ------------------------------------------------------------------------------------------------ |
+| `hits`      | One or more hits, each `{ at, bands }`.                                                          |
+| `ceiling`   | Where the last band ends, in Hz. Default `16000`.                                                |
+| `pitch`     | Moves every band, in semitones, and leaves the ring times alone.                                 |
+| `density`   | Partials per octave. Default `9`.                                                                |
+| `takes`     | How many versions to render. Default `4`.                                                        |
+| `spread`    | How far a partial's level moves between takes, in dB. Default `3`.                               |
+| `coherence` | `1` starts every partial in step, a sharp crack. `0` starts them at random, a softer, noisier hit. |
+| `contact`   | Seconds the hit takes to land. Longer is a softer object. Default `0.00025`.                     |
+| `seed`      | Changes which partials the object has.                                                           |
+
+The bands are the envelope, so `impact` takes `peak`, `offset`, `pan`, `from` and `effects` but no `attack` or `decay`. `peak` is the level of the loudest take.
 
 ## Kit
 

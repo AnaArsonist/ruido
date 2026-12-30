@@ -157,10 +157,12 @@ function prepare(
   }
   const pitch = merged.pitch ?? 0;
   const named = !UNSET.has(release) && resolveCue(release, merged.theme) !== null;
-  const down = named ? merged : { ...merged, pitch: pitch + PRESS_PITCH };
-  const up: PlayOptions = named ? merged : { ...merged, emphasis: "subtle", pitch: pitch + RELEASE_PITCH };
+  const designed = named ? undefined : resolveCue(cue, merged.theme)?.cue.release;
+  const shifted = !named && !designed;
+  const down = shifted ? { ...merged, pitch: pitch + PRESS_PITCH } : merged;
+  const up: PlayOptions = shifted ? { ...merged, emphasis: "subtle", pitch: pitch + RELEASE_PITCH } : merged;
   pending.set(event, () => {
-    held.set(pressId(event), () => play(named ? release : cue, up));
+    held.set(pressId(event), () => play(named ? release : (designed ?? cue), up));
     play(cue, down);
   });
 }

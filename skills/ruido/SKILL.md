@@ -5,7 +5,7 @@ description: Add interaction sounds to a website or web app with ruido (@anaarso
 
 # ruido
 
-ruido plays short interface sounds that are synthesized live with Web Audio. There are no audio files. A **cue** is a named interface job (`tap`, `success`, `error`…), a **theme** gives every cue a material (glass, wood, synth), and **emphasis** says how much the moment matters.
+ruido plays short interface sounds that are synthesized live with Web Audio. There are no audio files. A **cue** is a named interface job (`tap`, `success`, `error`…), a **theme** gives every cue a material (glass, wood, synth, plastic), and **emphasis** says how much the moment matters.
 
 The package is `@anaarsonist/ruido`, ESM only, safe to import on the server.
 
@@ -15,16 +15,16 @@ The package is `@anaarsonist/ruido`, ESM only, safe to import on the server.
 | `@anaarsonist/ruido/react`    | `useBind`, `useSound`, `useHold`, `useTheme`, `sound`                    |
 | `@anaarsonist/ruido/vue`      | `vSound`, `useSound`, `useHold`                                          |
 | `@anaarsonist/ruido/svelte`   | `sound`, `hold`, `play`                                                  |
-| `@anaarsonist/ruido/layers`   | `tone`, `fm`, `noise`, `struck`, `knock`, `tick`, `click`, `air`, `thud` |
+| `@anaarsonist/ruido/layers`   | `tone`, `fm`, `noise`, `struck`, `impact`, `knock`, `tick`, `click`, `air`, `thud` |
 | `@anaarsonist/ruido/effects`  | `reverb`, `room`, `hall`, `echo`, `saturate`                             |
-| `@anaarsonist/ruido/themes`   | `glass`, `wood`, `synth`                                                 |
+| `@anaarsonist/ruido/themes`   | `glass`, `wood`, `synth`, `plastic`                                      |
 
-This skill was written against ruido 0.2. The installed package is the source of truth for names and types: `node_modules/@anaarsonist/ruido/README.md` and `dist/*.d.ts`. What this skill adds is the judgment the README leaves out, and the list of mistakes that make no error and no sound.
+This skill was written against ruido 0.2. `impact`, a cue's own `release` and the `plastic` theme need a ruido newer than 0.2.6. The installed package is the source of truth for names and types: `node_modules/@anaarsonist/ruido/README.md` and `dist/*.d.ts`. What this skill adds is the judgment the README leaves out, and the list of mistakes that make no error and no sound.
 
 ## Which kind of work is this?
 
 - **Wiring sounds into an app** is most requests. Use the built-in cues and a built-in theme. Follow the section below, and read `references/wiring.md` for the framework you are in.
-- **Designing sounds** is making or changing cues, layers, effects or themes. Read `references/sound-design.md` first: what frequency ranges, intervals, envelopes and materials say to a listener, a words-to-parameters table, and a script that measures what you cannot hear. `references/cues.md` takes the eleven built-in cues one by one: the job, how each theme builds it, and what to keep in your own.
+- **Designing sounds** is making or changing cues, layers, effects or themes. Read `references/sound-design.md` first: how to keep a sound from reading as generated, what frequency ranges, intervals, envelopes and materials say to a listener, a words-to-parameters table, and a script that measures what you cannot hear. `references/cues.md` takes the eleven built-in cues one by one: the job, how each theme builds it, and what to keep in your own.
 
 Do not design custom cues when the user only asked for sounds. The built-in themes are tuned and loudness-matched; a new cue is neither until someone has listened to it.
 
@@ -42,7 +42,7 @@ bind();
 
 In React call `useBind()` in the root component. `sound()` only returns attributes, so it still needs that one `useBind()`. Vue's `v-sound` and Svelte's `{@attach sound()}` bind for you. In Next.js App Router the hook lives in a small client component rendered by the root layout. `references/wiring.md` has each setup.
 
-Pick the theme that fits the product and set it once at startup: `glass` (the default: bright, neutral, clean), `wood` (warm and damped, for calm or editorial products) or `synth` (electronic, for tools, games and anything that wants to feel like software). Say which one you picked so the user can swap it.
+Pick the theme that fits the product and set it once at startup: `glass` (the default: bright, neutral, clean), `wood` (warm and damped, for calm or editorial products), `synth` (electronic, for tools, games and anything that wants to feel like software) or `plastic` (dry key and switch clicks, for products that should feel physical). Say which one you picked so the user can swap it.
 
 ### 2. Decide what gets a sound
 
@@ -86,7 +86,7 @@ async function publish() {
 
 **Give buttons a down and an up.** A real button makes one sound going in and another coming back, and splitting them makes a bigger difference to how an interface feels than any change of cue. A single sound on `click` arrives only after the finger has lifted, so it feels late. Do this for buttons by default:
 
-- **Add `data-ruido-release`** next to `data-ruido`. The press plays the cue a little lower, and the release plays it lighter and higher. In React it is `sound({ cue: "tap", release: true })`.
+- **Add `data-ruido-release`** next to `data-ruido`. The press plays the cue a little lower, and the release plays it lighter and higher. When the theme's cue carries its own release sound, as `tap` in `plastic` does, that plays on the way up instead. In React it is `sound({ cue: "tap", release: true })`.
 - **It needs a ruido newer than 0.2.3.** Older versions ignore the attribute without an error and play one sound on click. Check that `node_modules/@anaarsonist/ruido/README.md` mentions `data-ruido-release`, and update the package if it does not.
 - **When the click has its own cue** (`toggle`, `select`, `open`, `close`, an instant `success`), that cue is the up. Put a `subtle` `tap` on the way down with `data-ruido-on="press"`, play the cue from the click handler, and leave out `data-ruido-release`, or two sounds land together on release.
 - **Leave it off** links in text, and rows, cards and list items people scroll by touch: `press` fires as the finger lands, before the browser knows it is a scroll.
@@ -170,12 +170,13 @@ Read `references/sound-design.md`. In short:
 1. Get the sound in words: the job it does, the material, the mood, how often it plays.
 2. Turn the words into register, contour, envelope and material. Meaning sits between 400 Hz and 3 kHz; higher is lighter and more positive, lower is heavier and more serious; rising opens and falling closes; a fast attack is hard and a long ring is precious. The reference has the full tables.
 3. Start from the built-in cue that does the same job (`references/cues.md`) and change what the words ask for. Extend a built-in theme and override a few cues before writing all eleven.
-4. Keep cues and themes in one module that imports only from ruido, such as `src/sounds.ts`, with effects at module level.
-5. Measure with `scripts/measure.mjs` (in this skill's folder): it renders each cue offline, prints its length, peak, loudness and brightness next to the built-in doing the same job, suggests the `gain` that matches them, and can write WAV files.
-6. Hand the user something to listen to and ask. Numbers say how long and how loud, never whether it sounds good. The playground at https://ruido.ana.sh/playground is where they can adjust a cue by ear and copy it back out as code.
+4. Check the draft against "Sounding like an object, not a generator" in the reference. A pitched note with reverb on every click is the sound of a generated interface: keep clicks short, dry and unpitched, build them with `impact`, and keep pitch for results. If the user points at a recording, measure it and match the numbers.
+5. Keep cues and themes in one module that imports only from ruido, such as `src/sounds.ts`, with effects at module level.
+6. Measure with `scripts/measure.mjs` (in this skill's folder): it renders each cue offline, prints its length, peak, loudness and brightness next to the built-in doing the same job, suggests the `gain` that matches them, and can write WAV files.
+7. Hand the user something to listen to and ask. Numbers say how long and how loud, never whether it sounds good. The playground at https://ruido.ana.sh/playground is where they can adjust a cue by ear and copy it back out as code.
 
 ## Reference files
 
 - `references/wiring.md`: setup for plain HTML, React, Next.js, Vue and Svelte, separate press and release sounds, component libraries and portals, a sound settings pattern, every attribute, trigger and play option, and a checklist for "my sound isn't playing".
 - `references/cues.md`: the eleven cues one at a time. The job, where it belongs in an app, how glass, wood and synth each build it, what to keep when building your own, and measured length and loudness targets.
-- `references/sound-design.md`: what frequencies, intervals, envelopes and materials signal, words to parameters, every layer, effect, cue and theme option, worked examples, and how to use the measuring script.
+- `references/sound-design.md`: the habits that make a sound read as generated and what a real click measures, what frequencies, intervals, envelopes and materials signal, words to parameters, every layer, effect, cue and theme option, worked examples, and how to use the measuring script.

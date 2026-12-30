@@ -42,6 +42,15 @@ describe("cues", () => {
     expect(cue.layers).toEqual(glass.cues.type!.layers);
     expect(defineCue(cue)).toBe(cue);
   });
+
+  it("finishes a release sound, including on a cue spread from a theme", () => {
+    const layers = [tone({ frequency: 440 })];
+    const cue = defineCue({ ...glass.cues.tap!, release: { layers, gain: 0.5 } });
+    expect(isCue(cue.release)).toBe(true);
+    expect(cue.release!.gain).toBe(0.5);
+    expect(cue.layers).toEqual(glass.cues.tap!.layers);
+    expect(defineCue(cue)).toBe(cue);
+  });
 });
 
 describe("themes", () => {

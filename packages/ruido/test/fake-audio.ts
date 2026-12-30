@@ -75,7 +75,9 @@ export class FakeContext {
     });
   }
   createBufferSource() {
-    return Object.assign(new FakeSource(this, "buffer"), { buffer: null, loop: false });
+    const source = Object.assign(new FakeSource(this, "buffer"), { buffer: null, loop: false });
+    Object.defineProperty(source, "playbackRate", { value: new FakeParam(1), enumerable: false });
+    return source;
   }
   createBiquadFilter() {
     return Object.assign(new FakeNode(this, "filter"), {

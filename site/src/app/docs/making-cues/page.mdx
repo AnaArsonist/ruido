@@ -40,6 +40,7 @@ Try it in the [playground](/playground): drag layers onto a timeline, shape them
 | `retrigger`   | `"replace"` | `"replace"` fades the previous play, `"stack"` lets them overlap.   |
 | `minInterval` | `0.02`      | Seconds before the same cue can play again.                         |
 | `keys`        | none        | Sounds for single keys when typing. See [Keys](#keys).              |
+| `release`     | none        | The sound of letting go of a button. See [Release](#release).       |
 
 ## Timing layers
 
@@ -101,6 +102,19 @@ const quiet = defineTheme({
   },
 });
 ```
+
+## Release
+
+A button marked with [`data-ruido-release`](/docs/binding#press-and-release) plays its cue on the way down and again, lighter and higher, on the way up. Give the cue a `release` to design the up yourself:
+
+```ts
+const tap = defineCue({
+  layers: [knock(300, { decay: 0.03, peak: 0.2 }), tick(3000, { peak: 0.2 })],
+  release: { gain: 0.7, layers: [tick(4200, { decay: 0.004, peak: 0.2 })] },
+});
+```
+
+The press then plays as written and the release plays `release`. Keep it lighter than the press and leave out the low weight, or the pair reads as a double click.
 
 Names are the browser's `event.key`, plus `Space`. Capitals use the lowercase letter's sound and Delete uses Backspace's, unless they have their own.
 
