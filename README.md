@@ -2,7 +2,9 @@
 
 # ruido
 
-Signature interaction sounds for your site, programmed in code and synthesized live with Web Audio. No audio files, zero runtime dependencies.
+ruido is a programmable sonic design system for the web.
+
+Start with a theme or soundpack and give your site a signature sound. You write the sounds in code and the browser synthesizes them live with Web Audio. No audio files, zero runtime dependencies.
 
 **[Docs and playground →](https://ruido.ana.sh)**
 

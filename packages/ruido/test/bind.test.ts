@@ -239,6 +239,20 @@ describe("bind", () => {
       expect(played).toEqual([DOWN, UP]);
     });
 
+    it("plays the release a cue carries, with nothing shifted", () => {
+      const up = { layers: [tone({ frequency: 880 })] };
+      const paired = defineTheme({ name: "paired", cues: { tap: { layers: [tone({ frequency: 440 })], release: up } } });
+      registerTheme(paired);
+      html(`<button data-ruido data-ruido-release data-ruido-theme="paired" data-ruido-pitch="1">x</button>`);
+      const button = document.querySelector("button")!;
+      pointer(button, "pointerdown");
+      pointer(button, "pointerup");
+      expect(played).toEqual([
+        ["tap", { theme: "paired", pitch: 1 }],
+        [paired.cues.tap!.release, { theme: "paired", pitch: 1 }],
+      ]);
+    });
+
     it("plays a named release cue as written", () => {
       html(`<button data-ruido="tap" data-ruido-release="toggle" data-ruido-emphasis="strong">x</button>`);
       const button = document.querySelector("button")!;

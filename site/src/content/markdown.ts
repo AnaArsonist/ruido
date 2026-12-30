@@ -9,7 +9,7 @@ import { SOUNDPACKS } from "@/content/soundpacks/index";
 import { ALL_PAGES, SECTIONS } from "@/surfaces/docs/pages";
 
 const INSTALL = "```sh\nnpm install @anaarsonist/ruido\n```";
-const LANGUAGES: Record<string, string> = { React: "tsx", Typescript: "ts", Vue: "vue", Svelte: "svelte" };
+const LANGUAGES: Record<string, string> = { React: "tsx", TypeScript: "ts", Vue: "vue", Svelte: "svelte" };
 
 const usage = (title: (label: string) => string) => USAGE.map(({ label, code }) => `${title(label)}\n\n\`\`\`${LANGUAGES[label] ?? ""}\n${code}\n\`\`\``).join("\n\n");
 
@@ -100,12 +100,12 @@ const FENCE = /(^```[\s\S]*?^```$)/m;
 function prose(source: string): string {
   return source
     .replace(/^import .*\n/gm, "")
-    .replace(/^export const metadata = \{[\s\S]*?^\};\n/m, "")
+    .replace(/^export const metadata = pageMetadata\(.*\{[\s\S]*?^\}\);\n/m, "")
+    .replace(/^<StructuredData metadata=\{metadata\} \/>$/m, "")
     .replace(/^<DemoRow>[\s\S]*?^<\/DemoRow>\n/gm, "")
     .replace(/^<EmphasisRow .*\/>\n/gm, "")
     .replace(/^<Install \/>$/m, () => INSTALL)
     .replace(/^<CueTable \/>$/m, () => cueTable)
-    .replace(/^<FrameworkTabs tabs=\{USAGE\} \/>$/m, () => usage((label) => `**${label}**`))
     .replaceAll("](/", `](${SITE_URL}/`);
 }
 

@@ -64,6 +64,9 @@
 }
 
 .group a {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   padding: 3px 0;
   color: var(--faint);
   font-size: 13px;
@@ -72,8 +75,22 @@
   transition: color 0.15s;
 }
 
+.panel {
+  overflow: hidden;
+}
+
+.panel .group {
+  padding: 2px 0 0 6px;
+}
+
+.icon {
+  display: inline-flex;
+  width: 14px;
+  justify-content: center;
+}
+
 .group a:hover,
-.group a[aria-current="page"] {
+.group a[aria-current] {
   color: var(--text);
 }
 
@@ -119,6 +136,16 @@
 .article h3 a {
   color: inherit;
   text-decoration: none;
+}
+
+.article :global(.framework-link) {
+  white-space: nowrap;
+}
+
+.article :global(.framework-link) img {
+  display: inline-block;
+  vertical-align: -0.12em;
+  margin-right: 4px;
 }
 
 .article :global(.with-icon) {
@@ -227,6 +254,11 @@
 .play[data-active] {
   background: var(--surface-2);
   color: var(--accent);
+}
+
+.saveStatus {
+  align-self: center;
+  min-width: 14ch;
 }
 
 .demoRow {

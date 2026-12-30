@@ -1,7 +1,11 @@
-export const metadata = {
-  title: "Writing layers and effects • ruido",
-  description: "Add new layer types and effects with defineLayer and defineEffect.",
-};
+import { pageMetadata, StructuredData } from "@/content/metadata";
+
+export const metadata = pageMetadata("/docs/writing-layers", {
+  title: "Write custom Web Audio layers and effects • ruido",
+  description: "Extend ruido with defineLayer() and defineEffect() to create reusable Web Audio instruments and effects.",
+});
+
+<StructuredData metadata={metadata} />
 
 # Writing layers and effects
 

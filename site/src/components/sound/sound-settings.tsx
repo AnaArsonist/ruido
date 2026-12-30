@@ -2,9 +2,9 @@
 
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { bind, registerTheme, setEnabled, setTheme, setVolume, type Emphasis, type Theme } from "@anaarsonist/ruido";
-import { glass, synth, wood } from "@anaarsonist/ruido/themes";
+import { glass, plastic, synth, wood } from "@anaarsonist/ruido/themes";
 
-export const THEMES: Theme[] = [glass, wood, synth];
+export const THEMES: Theme[] = [plastic, glass, wood, synth];
 THEMES.forEach(registerTheme);
 
 export const EMPHASES: Emphasis[] = ["subtle", "normal", "strong"];
@@ -23,7 +23,7 @@ interface SoundSettings {
 const SoundContext = createContext<SoundSettings | null>(null);
 
 export function SoundProvider({ children }: { children: ReactNode }) {
-  const [theme, chooseTheme] = useState<Theme>(glass);
+  const [theme, chooseTheme] = useState<Theme>(plastic);
   const [emphasis, setEmphasis] = useState<Emphasis>("normal");
   const [volume, chooseVolume] = useState(0.8);
   const [enabled, chooseEnabled] = useState(true);

@@ -1,7 +1,11 @@
-export const metadata = {
-  title: "Agent skill • ruido",
-  description: "A skill that teaches coding agents to wire ruido into an app and to design cues and themes.",
-};
+import { pageMetadata, StructuredData } from "@/content/metadata";
+
+export const metadata = pageMetadata("/docs/skill", {
+  title: "UI sound design agent skill • ruido",
+  description: "Install the ruido skill to help coding agents add UI feedback, choose cues and design custom sound themes.",
+});
+
+<StructuredData metadata={metadata} />
 
 # Agent skill
 

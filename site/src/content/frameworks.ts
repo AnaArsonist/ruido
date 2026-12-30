@@ -1,8 +1,9 @@
 import type { Tab } from "@/components/code/framework-tabs";
 
 export const ICONS = {
+  HTML: { src: "/icons/html.svg", width: 12.17, height: 14 },
   React: { src: "/icons/react.svg", width: 14, height: 12.5975 },
-  Typescript: { src: "/icons/typescript.svg", width: 14, height: 14 },
+  TypeScript: { src: "/icons/typescript.svg", width: 14, height: 14 },
   Vue: { src: "/icons/vue.svg", width: 14, height: 12.0859 },
   Svelte: { src: "/icons/svelte.svg", width: 11.6364, height: 14 },
 };
@@ -25,8 +26,8 @@ export function Publish() {
 }`,
   },
   {
-    label: "Typescript",
-    icon: ICONS.Typescript,
+    label: "TypeScript",
+    icon: ICONS.TypeScript,
     code: `import { bind, play } from "@anaarsonist/ruido";
 
 bind();

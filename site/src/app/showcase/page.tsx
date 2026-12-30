@@ -1,11 +1,16 @@
-import type { Metadata } from "next";
+import { pageMetadata, StructuredData } from "@/content/metadata";
 import { Showcase } from "@/surfaces/showcase/index";
 
-export const metadata: Metadata = {
-  title: "Showcase • ruido",
-  description: "Sites that use ruido, with the sound on. Hover over a clip to hear it.",
-};
+export const metadata = pageMetadata("/showcase", {
+  title: "Interaction sound showcase • ruido",
+  description: "Hover over a clip to hear how each site uses ruido for interaction sounds.",
+});
 
 export default function ShowcasePage() {
-  return <Showcase />;
+  return (
+    <>
+      <StructuredData metadata={metadata} />
+      <Showcase />
+    </>
+  );
 }

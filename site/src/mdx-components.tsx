@@ -42,16 +42,21 @@ const components: MDXComponents = {
   pre: ({ children }) => <CodeBlock code={text(children).replace(/\n$/, "")} />,
   h2: heading("h2"),
   h3: heading("h3"),
-  a: ({ href = "", children }) =>
-    href.startsWith("/") ? (
-      <Link href={href}>
-        <Squiggle>{children}</Squiggle>
+  a: ({ href = "", children }) => {
+    const icon = href.startsWith("/docs/frameworks#") ? ICON_BY_NAME.get(text(children).toLowerCase()) : undefined;
+    return href.startsWith("/") ? (
+      <Link href={href} className={icon ? "framework-link" : undefined}>
+        <Squiggle>
+          {icon && <Image {...icon} alt="" />}
+          {children}
+        </Squiggle>
       </Link>
     ) : (
       <a href={href} target="_blank" rel="noreferrer">
         <Squiggle>{children}</Squiggle>
       </a>
-    ),
+    );
+  },
 };
 
 export function useMDXComponents(): MDXComponents {

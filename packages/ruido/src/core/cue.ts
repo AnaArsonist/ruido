@@ -35,6 +35,7 @@ function defineKeys(keys: Readonly<Record<string, KeySound>>): Record<string, Ke
 }
 
 function isFinished(cue: Cue): boolean {
+  if (cue.release && !isCue(cue.release)) return false;
   return Object.values(cue.keys ?? {}).every((sound) => !isDefinition(sound) || isCue(sound));
 }
 
@@ -49,6 +50,7 @@ export function defineCue(definition: CueDefinition | Cue): Cue {
     minInterval: definition.minInterval ?? 0.02,
     effects: definition.effects ?? [],
     ...(definition.keys ? { keys: defineKeys(definition.keys) } : {}),
+    ...(definition.release ? { release: defineCue(definition.release) } : {}),
     __ruido: "cue",
   };
 }

@@ -17,6 +17,11 @@ export const retro = defineTheme({
         tick(4000, { decay: 0.003, peak: 0.16, from: "normal" }),
         tone({ frequency: 523.25, waveform: "triangle", attack: 0.001, decay: 0.1, peak: 0.1, from: "strong" }),
       ],
+      release: {
+        gain: 1.6,
+        vary: { pitch: 0.006, level: 0.08 },
+        layers: [tone({ frequency: 1567.98, waveform: "square", attack: 0.001, decay: 0.045, peak: 0.07, filter: { frequency: 3600, q: 0.7 } })],
+      },
     },
     type: {
       gain: 1.35,
@@ -27,6 +32,31 @@ export const retro = defineTheme({
         noise({ type: "bandpass", frequency: 5000, q: 1, attack: 0.001, decay: 0.004, peak: 0.12, from: "normal" }),
         tone({ frequency: 196, waveform: "triangle", attack: 0.001, decay: 0.03, peak: 0.07, from: "strong" }),
       ],
+      keys: {
+        Space: {
+          gain: 1.43,
+          minInterval: 0.035,
+          vary: { pitch: 0.03, level: 0.12 },
+          layers: [tone({ frequency: 1046.5, waveform: "square", attack: 0.001, decay: 0.035, peak: 0.1, filter: { frequency: 3000, q: 0.7 } })],
+        },
+        Backspace: {
+          gain: 1.3,
+          minInterval: 0.035,
+          vary: { pitch: 0.03, level: 0.12 },
+          layers: [
+            tone({ frequency: 783.99, waveform: "square", attack: 0.001, decay: 0.04, peak: 0.1, filter: { frequency: 2600, q: 0.7 } }),
+            tone({ frequency: 196, waveform: "triangle", attack: 0.001, decay: 0.04, peak: 0.05, from: "normal" }),
+          ],
+        },
+        Enter: {
+          gain: 1.19,
+          vary: { pitch: 0.01, level: 0.08 },
+          layers: [
+            tone({ frequency: 783.99, waveform: "square", attack: 0.001, decay: 0.05, peak: 0.1, filter: { frequency: 2600, q: 0.7 } }),
+            tone({ frequency: 196, waveform: "triangle", attack: 0.001, decay: 0.05, peak: 0.07 }),
+          ],
+        },
+      },
     },
     select: {
       gain: 1.56,

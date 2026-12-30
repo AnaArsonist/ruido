@@ -1,6 +1,16 @@
 import { defineTheme, glass } from "@anaarsonist/ruido";
-import { air, knock, noise, struck, thud, tone } from "@anaarsonist/ruido/layers";
+import { air, impact, knock, noise, struck, thud, tone, type ImpactBand, type ImpactHit } from "@anaarsonist/ruido/layers";
 import { room } from "@anaarsonist/ruido/effects";
+
+function hit(centre: number, ring: number, { width = 1.6, at = 0, level = 0 } = {}): ImpactHit {
+  const bands = [-3, -2, -1, 0, 1, 2, 3].map((step): ImpactBand => {
+    const octaves = step * 0.75;
+    return [centre * 2 ** (octaves - 0.375), level - 6 * (octaves / width) ** 2, ring * 2 ** (-octaves * 0.6)];
+  });
+  return { at, bands: [...bands, [centre * 2 ** 2.625, -80, ring]] };
+}
+
+const sheet = { coherence: 0.05, contact: 0.003, spread: 4 };
 
 export const paper = defineTheme({
   name: "paper",
@@ -8,40 +18,69 @@ export const paper = defineTheme({
   space: room({ decay: 0.22, damping: 0.8, tone: 2400, mix: 0.06 }),
   cues: {
     tap: {
-      gain: 1.82,
-      vary: { pitch: 0.02, level: 0.14 },
+      gain: 1.01,
+      room: 0,
+      vary: { pitch: 0.02, level: 0.12 },
       layers: [
-        noise({ color: "pink", type: "bandpass", frequency: 2200, q: 0.9, attack: 0.004, decay: 0.05, peak: 0.9 }),
-        knock(240, { decay: 0.028, peak: 0.06, from: "normal" }),
-        noise({ color: "pink", type: "bandpass", frequency: 5200, q: 1.2, attack: 0.001, decay: 0.012, peak: 0.2, from: "normal" }),
+        impact({ ...sheet, peak: 0.3, hits: [hit(2200, 0.045, { width: 2 }), hit(3800, 0.02, { at: 0.009, level: -8 })] }),
+        knock(240, { decay: 0.028, peak: 0.05, from: "normal" }),
         thud(170, { decay: 0.05, peak: 0.15, from: "strong" }),
       ],
+      release: {
+        gain: 1.28,
+        room: 0,
+        vary: { pitch: 0.02, level: 0.12 },
+        layers: [impact({ ...sheet, contact: 0.002, peak: 0.2, hits: [hit(3200, 0.028, { width: 1.8 })] })],
+      },
     },
     type: {
-      gain: 2.98,
+      gain: 1.12,
+      room: 0,
       minInterval: 0.035,
-      vary: { pitch: 0.09, level: 0.22 },
+      vary: { pitch: 0.07, level: 0.2 },
       layers: [
-        noise({ color: "pink", type: "bandpass", frequency: 3400, q: 1.3, attack: 0.001, decay: 0.012, peak: 0.8 }),
-        noise({ color: "brown", type: "bandpass", frequency: 900, q: 1.5, attack: 0.0015, decay: 0.022, peak: 0.35, from: "normal" }),
+        impact({ ...sheet, contact: 0.001, peak: 0.22, hits: [hit(3200, 0.02, { width: 1.8 })] }),
+        noise({ color: "brown", type: "bandpass", frequency: 900, q: 1.5, attack: 0.0015, decay: 0.022, peak: 0.3, from: "normal" }),
         knock(180, { decay: 0.02, peak: 0.04, from: "strong" }),
       ],
+      keys: {
+        Space: {
+          gain: 1.08,
+          room: 0,
+          minInterval: 0.035,
+          vary: { pitch: 0.05, level: 0.16 },
+          layers: [impact({ ...sheet, contact: 0.0015, peak: 0.22, hits: [hit(2000, 0.02, { width: 1.8 }), hit(2600, 0.016, { at: 0.012, level: -4 })] })],
+        },
+        Backspace: {
+          gain: 1,
+          room: 0,
+          minInterval: 0.035,
+          vary: { pitch: 0.05, level: 0.16 },
+          layers: [impact({ ...sheet, contact: 0.002, peak: 0.22, hits: [hit(1500, 0.03, { width: 1.8 })] }), knock(150, { decay: 0.03, peak: 0.04, from: "normal" })],
+        },
+        Enter: {
+          gain: 1.08,
+          room: 0,
+          vary: { pitch: 0.03, level: 0.1 },
+          layers: [impact({ ...sheet, contact: 0.002, peak: 0.24, hits: [hit(1500, 0.036, { width: 1.8 })] }), knock(150, { decay: 0.035, peak: 0.06 })],
+        },
+      },
     },
     select: {
-      gain: 3.18,
+      gain: 1.07,
+      room: 0,
       vary: { pitch: 0.02, level: 0.1 },
       layers: [
-        noise({ color: "pink", type: "bandpass", frequency: 2800, q: 1.8, attack: 0.003, decay: 0.032, peak: 0.8 }),
-        noise({ color: "pink", type: "bandpass", frequency: 1500, q: 1.4, attack: 0.002, decay: 0.03, peak: 0.5, offset: 0.014, from: "normal" }),
+        impact({ ...sheet, peak: 0.3, hits: [hit(2800, 0.03), hit(1700, 0.028, { at: 0.014, level: -5 })] }),
         knock(300, { decay: 0.02, peak: 0.03, from: "strong" }),
       ],
     },
     toggle: {
-      gain: 1.53,
+      gain: 1.22,
+      room: 0,
       layers: [
-        noise({ color: "pink", type: "bandpass", frequency: 1800, q: 1.6, attack: 0.001, decay: 0.016, peak: 0.5 }),
-        knock(280, { decay: 0.03, peak: 0.16 }),
-        noise({ color: "pink", type: "bandpass", frequency: 3200, q: 1.6, attack: 0.001, decay: 0.014, peak: 0.4, offset: 0.028, from: "normal" }),
+        impact({ ...sheet, contact: 0.001, peak: 0.3, hits: [hit(1800, 0.018), hit(3200, 0.016, { at: 0.028, level: -2 })] }),
+        knock(280, { decay: 0.03, peak: 0.08 }),
         thud(150, { decay: 0.05, peak: 0.3, from: "strong" }),
       ],
     },

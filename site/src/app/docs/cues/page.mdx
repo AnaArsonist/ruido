@@ -1,9 +1,12 @@
+import { pageMetadata, StructuredData } from "@/content/metadata";
 import { CueTable, EmphasisRow, DemoRow, Play } from "@/surfaces/docs/index";
 
-export const metadata = {
-  title: "Cues and emphasis • ruido",
-  description: "The eleven built-in cues, emphasis levels and play options.",
-};
+export const metadata = pageMetadata("/docs/cues", {
+  title: "UI sound cues and emphasis • ruido",
+  description: "Listen to all eleven ruido cues and choose the right emphasis, from subtle taps to strong confirmation sounds.",
+});
+
+<StructuredData metadata={metadata} />
 
 # Cues and emphasis
 

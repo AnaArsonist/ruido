@@ -1,33 +1,35 @@
-import { DemoRow, Play } from "@/surfaces/docs/index";
+import { pageMetadata, StructuredData } from "@/content/metadata";
+import { DemoRow, ThemeComparison } from "@/surfaces/docs/index";
 
-export const metadata = {
-  title: "Themes • ruido",
-  description: "Built-in themes, switching themes and making your own.",
-};
+export const metadata = pageMetadata("/docs/themes", {
+  title: "UI sound themes • ruido",
+  description: "Compare plastic, glass, wood and synth. Switch themes with setTheme() or replace a single cue in a built-in theme.",
+});
+
+<StructuredData metadata={metadata} />
 
 # Themes
 
-A theme is your site's sound: a finished material for every cue. Switching themes changes how a cue sounds, never what it means, and every built-in theme is measured to the same loudness. Use one as it is, or extend it and [make your own](#making-a-theme).
+A theme gives every cue a material. These docs start with `plastic`. In your own app, ruido starts with `glass` until you call `setTheme()`. You can also [extend a theme](#making-a-theme) to change just one cue.
 
 | Theme   | Import                      | Character                                                                   |
 | ------- | --------------------------- | --------------------------------------------------------------------------- |
-| `glass` | `@anaarsonist/ruido`        | Default. Glass bars, small knocks, air.                                     |
+| `plastic` | `@anaarsonist/ruido/themes` | Dry key and switch clicks with their own release, short knocks for results. |
+| `glass` | `@anaarsonist/ruido`        | Glass bars, small knocks, air.                                     |
 | `wood`  | `@anaarsonist/ruido/themes` | Marimba and wood blocks, felt mallets, a warm, damped room.                 |
 | `synth` | `@anaarsonist/ruido/themes` | FM bells and sweeps, a filtered pad, echo on outcomes, saturation on error. |
 
 <DemoRow>
-  <Play cue="success" theme="glass" label="glass" />
-  <Play cue="success" theme="wood" label="wood" />
-  <Play cue="success" theme="synth" label="synth" />
+  <ThemeComparison />
 </DemoRow>
 
 ## Switching
 
 ```ts
 import { setTheme, play } from "@anaarsonist/ruido";
-import { wood, synth } from "@anaarsonist/ruido/themes";
+import { plastic, synth } from "@anaarsonist/ruido/themes";
 
-setTheme(wood);
+setTheme(plastic);
 play("select", { theme: synth });
 ```
 

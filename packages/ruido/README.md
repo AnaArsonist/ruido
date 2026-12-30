@@ -36,6 +36,8 @@ Give a button separate sounds for down and up with `data-ruido-release`. It make
 <button data-ruido data-ruido-release>Save</button>
 ```
 
+The release is the same cue played lighter and higher, unless the cue has a `release` sound of its own.
+
 | Attribute             | Meaning                                                   |
 | --------------------- | --------------------------------------------------------- |
 | `data-ruido`          | The cue name. Empty uses the trigger's default.           |
@@ -83,6 +85,7 @@ play("tap", { theme: synth });
 | `glass` | Default. Glass bars, small knocks, air. Bundled with the core.              |
 | `wood`  | Marimba and wood blocks, felt mallets, a warm, damped room.                 |
 | `synth` | FM bells and sweeps, a filtered pad, echo on outcomes, saturation on error. |
+| `plastic` | Dry key and switch clicks with their own release, short knocks for results. |
 
 ## Make your own
 
@@ -108,9 +111,9 @@ setTheme(defineTheme({ name: "mine", extends: glass, cues: { notify: bell } }));
 Each plugin family has a barrel, so one import autocompletes every name in it:
 
 ```ts
-import { tone, fm, noise, struck, materials, knock, tick, click, air, thud } from "@anaarsonist/ruido/layers";
+import { tone, fm, noise, struck, impact, materials, knock, tick, click, air, thud } from "@anaarsonist/ruido/layers";
 import { reverb, room, hall, echo, saturate } from "@anaarsonist/ruido/effects";
-import { glass, wood, synth } from "@anaarsonist/ruido/themes";
+import { glass, wood, synth, plastic } from "@anaarsonist/ruido/themes";
 ```
 
 Every name is also at its own path (`@anaarsonist/ruido/layers/fm`, `@anaarsonist/ruido/effects/reverb`, …) if you prefer one import per plugin. Both tree-shake the same.
@@ -123,9 +126,10 @@ Every name is also at its own path (`@anaarsonist/ruido/layers/fm`, `@anaarsonis
 | `@anaarsonist/ruido/layers/fm`     | `fm()`: a two-operator FM voice whose index can decay, for bells, plucks and metallic hits.    |
 | `@anaarsonist/ruido/layers/noise`  | `noise()`: white, pink or brown noise through a sweepable filter.                              |
 | `@anaarsonist/ruido/layers/struck` | `struck()`: a struck object built from its modes: `glass`, `marimba`, `bell`, `metal`, `wood`. |
+| `@anaarsonist/ruido/layers/impact` | `impact()`: a click or knock as dozens of short-lived partials, rendered once and replayed.    |
 | `@anaarsonist/ruido/layers/kit`    | `knock()`, `tick()`, `click()`, `air()`, `thud()`: small building blocks for UI sounds.        |
 
-Every layer accepts `attack`, `decay`, `sustain`, `release`, `hold`, `peak`, `offset`, `pan`, `from` (the lowest emphasis it plays at) and `effects` (a chain for that layer alone, before the cue's own effects). Layers built by one helper call, like the partials of a `struck()`, share one chain.
+Every layer accepts `attack`, `decay`, `sustain`, `release`, `hold`, `peak`, `offset`, `pan`, `from` (the lowest emphasis it plays at) and `effects` (a chain for that layer alone, before the cue's own effects). Layers built by one helper call, like the partials of a `struck()`, share one chain. `impact()` is the exception: its bands are its envelope, so it takes only `peak`, `offset`, `pan`, `from` and `effects`.
 
 A new layer type is a function that returns `defineLayer(kind, options, defaults, render)`. `render` gets the audio context, start time and the play's pitch, force and stretch. `buildChain()` gives you the envelope, filter, tremolo and pan for free.
 
