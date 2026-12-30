@@ -52,6 +52,13 @@ export const SHOWCASE: ShowcaseEntry[] = [
     video: "/showcase/chanhdai.mp4",
   },
   {
+    name: "Toy wall",
+    site: "https://x.com/richie_muhammed/status/2138289369027170548",
+    handle: "richie_muhammed",
+    avatar: "/showcase/toywall.png",
+    video: "/showcase/toywall.mp4",
+  },
+  {
     name: "ana.sh",
     site: "https://ana.sh",
     handle: "anahoward",
