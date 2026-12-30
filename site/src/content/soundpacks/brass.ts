@@ -12,29 +12,33 @@ function hit(centre: number, ring: number, { width = 1.6, at = 0, level = 0 } = 
 
 const tink = { coherence: 0.5, contact: 0.0001, spread: 2.5 };
 
+const modes = (list: readonly (readonly [frequency: number, level: number, decay: number])[], at = 0): ImpactHit => ({
+  at,
+  bands: list.flatMap(([frequency, level, decay]): ImpactBand[] => [
+    [frequency, level, decay],
+    [frequency * 1.006, -80, decay],
+  ]),
+});
+
 export const brass = defineTheme({
   name: "brass",
   extends: glass,
   space: reverb({ decay: 1.4, predelay: 0.02, damping: 0.45, tone: 5200, mix: 0.12 }),
   cues: {
     tap: {
-      gain: 1.13,
+      gain: 1.18,
       room: 0,
       vary: { pitch: 0.008, level: 0.1 },
       layers: [
-        impact({ ...tink, peak: 0.3, hits: [hit(4200, 0.03, { width: 1.5 }), hit(3600, 0.02, { width: 1.5, at: 0.006, level: -10 })] }),
-        struck({ frequency: 1174.66, material: "bell", decay: 0.09, peak: 0.07, hardness: 0 }),
-        knock(294, { attack: 0.003, decay: 0.03, peak: 0.08, from: "normal" }),
+        impact({ ...tink, peak: 0.3, hits: [hit(4200, 0.03, { width: 1.5 }), hit(3600, 0.02, { width: 1.5, at: 0.006, level: -10 }), modes([[1174.66, -12, 0.05], [3242, -5, 0.07], [4781, -8, 0.05], [7283, -12, 0.03]])] }),
+        knock(294, { attack: 0.005, decay: 0.045, peak: 0.08, from: "normal" }),
         knock(147, { decay: 0.04, peak: 0.1, from: "strong" }),
       ],
       release: {
-        gain: 1.29,
+        gain: 1.27,
         room: 0,
         vary: { pitch: 0.008, level: 0.1 },
-        layers: [
-          impact({ ...tink, peak: 0.2, hits: [hit(5200, 0.018, { width: 1.4 })] }),
-          struck({ frequency: 1760, material: "bell", decay: 0.05, peak: 0.03, hardness: 0 }),
-        ],
+        layers: [impact({ ...tink, contact: 0.0008, peak: 0.2, hits: [hit(3000, 0.02, { width: 1.5 }), modes([[4781, -6, 0.035]])] })],
       },
     },
     type: {
@@ -74,60 +78,58 @@ export const brass = defineTheme({
       },
     },
     select: {
-      gain: 1.4,
+      gain: 1.71,
       room: 0,
       vary: { pitch: 0.008, level: 0.08 },
       layers: [
-        impact({ ...tink, peak: 0.26, hits: [hit(5000, 0.02, { width: 1.4 })] }),
-        struck({ frequency: 1760, material: "bell", decay: 0.05, peak: 0.06, hardness: 0 }),
+        impact({ ...tink, peak: 0.26, hits: [hit(5000, 0.02, { width: 1.4 }), modes([[1760, -12, 0.04], [4858, -5, 0.05], [7163, -9, 0.03]])] }),
         knock(440, { decay: 0.02, peak: 0.1, from: "strong" }),
       ],
     },
     toggle: {
-      gain: 1.1,
+      gain: 1.08,
       room: 0,
       layers: [
-        impact({ ...tink, peak: 0.3, hits: [hit(2400, 0.022, { width: 1.5 }), hit(3800, 0.022, { width: 1.5, at: 0.02, level: -2 })] }),
+        impact({ ...tink, peak: 0.3, hits: [hit(2400, 0.022, { width: 1.5 }), hit(3800, 0.022, { width: 1.5, at: 0.02, level: -2 }), modes([[4085, -7, 0.05], [6024, -11, 0.03]], 0.02)] }),
         knock(370, { decay: 0.03, peak: 0.1 }),
-        struck({ frequency: 1479.98, material: "bell", decay: 0.06, peak: 0.04, offset: 0.02, hardness: 0, from: "normal" }),
         knock(185, { decay: 0.04, peak: 0.16, from: "strong" }),
       ],
     },
     open: {
-      gain: 0.99,
-      room: 1.4,
+      gain: 1.34,
+      room: 0.6,
       layers: [
         air(900, 3600, { attack: 0.03, decay: 0.18, peak: 0.14 }),
-        struck({ frequency: 880, material: "bell", decay: 0.5, peak: 0.06, offset: 0.05, hardness: 2000, contact: 0.03 }),
-        struck({ frequency: 1174.66, material: "bell", decay: 0.5, peak: 0.04, offset: 0.12, hardness: 0, from: "strong" }),
+        struck({ frequency: 880, material: "bell", decay: 0.2, peak: 0.06, offset: 0.05, hardness: 2000, contact: 0.03 }),
+        struck({ frequency: 1174.66, material: "bell", decay: 0.2, peak: 0.04, offset: 0.12, hardness: 0, from: "strong" }),
       ],
     },
     close: {
-      gain: 1.12,
+      gain: 1.38,
       layers: [
         air(3200, 800, { attack: 0.01, decay: 0.16, peak: 0.13 }),
-        struck({ frequency: 587.33, material: "bell", decay: 0.22, peak: 0.07, offset: 0.03, hardness: 1600, contact: 0.03 }),
+        struck({ frequency: 587.33, material: "bell", decay: 0.14, peak: 0.07, offset: 0.03, hardness: 1600, contact: 0.03 }),
         thud(240, { decay: 0.06, peak: 0.2, offset: 0.03, from: "strong" }),
       ],
     },
     success: {
-      gain: 1.27,
-      room: 2,
+      gain: 1.53,
+      room: 1.2,
       retrigger: "stack",
       layers: [
-        struck({ frequency: 880, material: "bell", decay: 1.1, peak: 0.07, hardness: 2400, contact: 0.04 }),
-        struck({ frequency: 1174.66, material: "bell", decay: 1.2, peak: 0.06, offset: 0.09, hardness: 0 }),
-        struck({ frequency: 1479.98, material: "bell", decay: 1.3, peak: 0.045, offset: 0.18, hardness: 0, from: "normal" }),
-        fm({ frequency: 293.66, ratio: 1, index: 0.6, attack: 0.03, decay: 1.2, peak: 0.03, from: "strong" }),
+        struck({ frequency: 880, material: "bell", decay: 0.5, peak: 0.07, hardness: 2400, contact: 0.04 }),
+        struck({ frequency: 1174.66, material: "bell", decay: 0.55, peak: 0.06, offset: 0.09, hardness: 0 }),
+        struck({ frequency: 1479.98, material: "bell", decay: 0.6, peak: 0.045, offset: 0.18, hardness: 0, from: "strong" }),
+        fm({ frequency: 293.66, ratio: 1, index: 0.6, attack: 0.03, decay: 0.6, peak: 0.03, from: "strong" }),
       ],
     },
     warning: {
-      gain: 1.82,
-      room: 1.5,
+      gain: 2.02,
+      room: 0.9,
       layers: [
-        fm({ frequency: 739.99, ratio: 1.41, index: 2.2, indexTo: 0.3, indexTime: 0.2, decay: 0.4, peak: 0.07 }),
-        fm({ frequency: 739.99, ratio: 1.41, index: 2.2, indexTo: 0.3, indexTime: 0.2, decay: 0.45, peak: 0.055, offset: 0.15, from: "normal" }),
-        struck({ frequency: 369.99, material: "bell", decay: 0.5, peak: 0.05, offset: 0.15, hardness: 0, from: "strong" }),
+        fm({ frequency: 739.99, ratio: 1.41, index: 2.2, indexTo: 0.3, indexTime: 0.2, decay: 0.28, peak: 0.07 }),
+        fm({ frequency: 739.99, ratio: 1.41, index: 2.2, indexTo: 0.3, indexTime: 0.2, decay: 0.3, peak: 0.055, offset: 0.15, from: "normal" }),
+        struck({ frequency: 369.99, material: "bell", decay: 0.3, peak: 0.05, offset: 0.15, hardness: 0, from: "strong" }),
       ],
     },
     error: {
@@ -140,13 +142,13 @@ export const brass = defineTheme({
       ],
     },
     notify: {
-      gain: 1.17,
-      room: 2.4,
+      gain: 1.26,
+      room: 1.5,
       retrigger: "stack",
       layers: [
-        struck({ frequency: 1760, material: "bell", decay: 1.8, peak: 0.06, hardness: 2600, contact: 0.03, shimmer: 6 }),
-        struck({ frequency: 1760, material: "bell", decay: 1.6, peak: 0.04, offset: 0.22, hardness: 2000, contact: 0.02, from: "normal" }),
-        struck({ frequency: 880, material: "bell", decay: 2, peak: 0.04, hardness: 0, from: "strong" }),
+        struck({ frequency: 1760, material: "bell", decay: 0.8, peak: 0.06, hardness: 2600, contact: 0.03, shimmer: 6 }),
+        struck({ frequency: 1760, material: "bell", decay: 0.7, peak: 0.04, offset: 0.22, hardness: 2000, contact: 0.02, from: "normal" }),
+        struck({ frequency: 880, material: "bell", decay: 0.9, peak: 0.04, hardness: 0, from: "strong" }),
       ],
     },
     loading: {

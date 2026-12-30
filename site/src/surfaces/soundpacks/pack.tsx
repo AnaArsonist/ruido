@@ -14,6 +14,7 @@ import styles from "./styles.module.css";
 type CueId = (typeof cues)[number];
 
 const PRESS = { type: "spring", stiffness: 500, damping: 30 } as const;
+const FACE = { rest: { scale: 1 }, press: { scale: 0.97 } } as const;
 const POP = { type: "spring", stiffness: 520, damping: 24 } as const;
 const UNFOLD = { type: "spring", stiffness: 300, damping: 32 } as const;
 const HOLD_KEYS = new Set([" ", "Enter"]);
@@ -61,8 +62,9 @@ function Chip({ name, theme, emphasis }: { name: CueId; theme: Theme; emphasis: 
       aria-label={sustained ? `${name}, hold to play` : name}
       data-active={held || undefined}
       data-wide={sustained || undefined}
-      whileTap={{ scale: 0.97 }}
-      transition={PRESS}
+      initial="rest"
+      animate="rest"
+      whileTap="press"
       onClick={
         sustained
           ? undefined
@@ -79,8 +81,10 @@ function Chip({ name, theme, emphasis }: { name: CueId; theme: Theme; emphasis: 
       onKeyUp={sustained ? releaseKey : undefined}
       onBlur={sustained ? release : undefined}
     >
-      <span className={styles.chipName}>{name}</span>
-      <Waveform cue={name} theme={theme} emphasis={emphasis} height={28} pitch={5} weight={0.42} playing={playing} held={held} className={styles.chipWave} />
+      <motion.span className={styles.chipFace} variants={FACE} transition={PRESS}>
+        <span className={styles.chipName}>{name}</span>
+        <Waveform cue={name} theme={theme} emphasis={emphasis} height={28} pitch={5} weight={0.42} playing={playing} held={held} className={styles.chipWave} />
+      </motion.span>
     </motion.button>
   );
 }

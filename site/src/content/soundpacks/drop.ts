@@ -10,12 +10,14 @@ export const drop = defineTheme({
   space: reverb({ decay: 0.9, predelay: 0.015, damping: 0.35, tone: 5200, mix: 0.14 }),
   cues: {
     tap: {
-      gain: 1.18,
+      gain: 1,
       room: 0.3,
-      vary: { pitch: 0.03, level: 0.12 },
+      vary: { pitch: 0.05, level: 0.12 },
       layers: [
+        noise({ type: "bandpass", frequency: 5200, q: 0.7, attack: 0.0005, decay: 0.004, peak: 0.1 }),
         tone({ frequency: 620, glideTo: 1240, glideTime: 0.035, attack: 0.002, decay: 0.075, peak: 0.12 }),
-        knock(310, { decay: 0.03, peak: 0.14, from: "normal" }),
+        knock(310, { attack: 0.004, decay: 0.04, peak: 0.14, from: "normal" }),
+        tone({ frequency: 1500, glideTo: 2100, glideTime: 0.015, attack: 0.001, decay: 0.03, peak: 0.03, offset: 0.06, from: "normal" }),
         tone({ frequency: 310, glideTo: 620, glideTime: 0.04, attack: 0.002, decay: 0.09, peak: 0.09, from: "strong" }),
         noise({ color: "pink", type: "bandpass", frequency: 3200, q: 0.8, attack: 0.002, decay: 0.03, peak: 0.08, from: "normal" }),
       ],
@@ -30,11 +32,12 @@ export const drop = defineTheme({
       },
     },
     type: {
-      gain: 1.82,
+      gain: 1.74,
       room: 0.3,
       minInterval: 0.035,
       vary: { pitch: 0.1, level: 0.2 },
       layers: [
+        noise({ type: "bandpass", frequency: 6000, q: 0.7, attack: 0.0005, decay: 0.003, peak: 0.06 }),
         tone({ frequency: 1100, glideTo: 1800, glideTime: 0.012, attack: 0.001, decay: 0.025, peak: 0.1 }),
         noise({ color: "pink", type: "bandpass", frequency: 2600, q: 1.2, attack: 0.001, decay: 0.006, peak: 0.1, from: "normal" }),
         knock(260, { decay: 0.02, peak: 0.1, from: "strong" }),
@@ -72,10 +75,11 @@ export const drop = defineTheme({
       },
     },
     select: {
-      gain: 1.67,
+      gain: 1.69,
       room: 0.3,
       vary: { pitch: 0.02, level: 0.08 },
       layers: [
+        noise({ type: "bandpass", frequency: 5600, q: 0.7, attack: 0.0005, decay: 0.004, peak: 0.08 }),
         tone({ frequency: 880, glideTo: 1320, glideTime: 0.02, attack: 0.0015, decay: 0.05, peak: 0.12 }),
         knock(440, { decay: 0.02, peak: 0.1, from: "strong" }),
       ],
@@ -92,7 +96,7 @@ export const drop = defineTheme({
     },
     open: {
       gain: 1.48,
-      room: 1.4,
+      room: 0.8,
       layers: [
         tone({ frequency: 440, glideTo: 880, glideTime: 0.04, attack: 0.002, decay: 0.09, peak: 0.09 }),
         tone({ frequency: 660, glideTo: 1320, glideTime: 0.04, attack: 0.002, decay: 0.1, peak: 0.08, offset: 0.06 }),
@@ -109,15 +113,15 @@ export const drop = defineTheme({
       ],
     },
     success: {
-      gain: 1.67,
-      room: 1.6,
+      gain: 1.94,
+      room: 1,
       retrigger: "stack",
       effects: [ripple],
       layers: [
-        tone({ frequency: 783.99, glideTo: 1046.5, glideTime: 0.03, attack: 0.002, decay: 0.35, peak: 0.08 }),
-        tone({ frequency: 1174.66, glideTo: 1567.98, glideTime: 0.03, attack: 0.002, decay: 0.4, peak: 0.07, offset: 0.09 }),
-        tone({ frequency: 1567.98, glideTo: 2093, glideTime: 0.03, attack: 0.002, decay: 0.45, peak: 0.05, offset: 0.18, from: "normal" }),
-        tone({ frequency: 523.25, attack: 0.02, decay: 0.5, peak: 0.04, from: "strong" }),
+        tone({ frequency: 783.99, glideTo: 1046.5, glideTime: 0.03, attack: 0.002, decay: 0.22, peak: 0.08 }),
+        tone({ frequency: 1174.66, glideTo: 1567.98, glideTime: 0.03, attack: 0.002, decay: 0.26, peak: 0.07, offset: 0.09 }),
+        tone({ frequency: 1567.98, glideTo: 2093, glideTime: 0.03, attack: 0.002, decay: 0.3, peak: 0.05, offset: 0.18, from: "strong" }),
+        tone({ frequency: 523.25, attack: 0.02, decay: 0.3, peak: 0.04, from: "strong" }),
       ],
     },
     warning: {
@@ -139,14 +143,14 @@ export const drop = defineTheme({
       ],
     },
     notify: {
-      gain: 1.66,
-      room: 2,
+      gain: 1.95,
+      room: 1.3,
       retrigger: "stack",
       effects: [ripple],
       layers: [
-        tone({ frequency: 1318.51, glideTo: 1760, glideTime: 0.03, attack: 0.002, decay: 0.6, peak: 0.07 }),
-        tone({ frequency: 1975.53, glideTo: 2637.02, glideTime: 0.03, attack: 0.002, decay: 0.6, peak: 0.045, offset: 0.1, from: "normal" }),
-        tone({ frequency: 880, attack: 0.01, decay: 0.7, peak: 0.04, from: "strong" }),
+        tone({ frequency: 1318.51, glideTo: 1760, glideTime: 0.03, attack: 0.002, decay: 0.35, peak: 0.07 }),
+        tone({ frequency: 1975.53, glideTo: 2637.02, glideTime: 0.03, attack: 0.002, decay: 0.35, peak: 0.045, offset: 0.1, from: "normal" }),
+        tone({ frequency: 880, attack: 0.01, decay: 0.4, peak: 0.04, from: "strong" }),
       ],
     },
     loading: {

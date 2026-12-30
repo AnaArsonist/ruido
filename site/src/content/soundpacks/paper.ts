@@ -22,24 +22,25 @@ export const paper = defineTheme({
       room: 0,
       vary: { pitch: 0.02, level: 0.12 },
       layers: [
-        impact({ ...sheet, peak: 0.3, hits: [hit(2200, 0.045, { width: 2 }), hit(3800, 0.02, { at: 0.009, level: -8 })] }),
-        knock(240, { decay: 0.028, peak: 0.05, from: "normal" }),
+        impact({ ...sheet, peak: 0.3, hits: [hit(2200, 0.045, { width: 2 }), hit(3800, 0.02, { at: 0.009, level: -8 }), hit(5200, 0.014, { at: 0.024, level: -15 })] }),
+        noise({ color: "pink", type: "bandpass", frequency: 1500, q: 0.8, attack: 0.004, decay: 0.07, peak: 0.1, from: "normal" }),
+        knock(200, { attack: 0.005, decay: 0.05, peak: 0.05, from: "normal" }),
         thud(170, { decay: 0.05, peak: 0.15, from: "strong" }),
       ],
       release: {
-        gain: 1.28,
+        gain: 1.17,
         room: 0,
         vary: { pitch: 0.02, level: 0.12 },
-        layers: [impact({ ...sheet, contact: 0.002, peak: 0.2, hits: [hit(3200, 0.028, { width: 1.8 })] })],
+        layers: [impact({ ...sheet, contact: 0.004, peak: 0.2, hits: [hit(1700, 0.03, { width: 2 }), hit(3400, 0.014, { at: 0.007, level: -10 })] })],
       },
     },
     type: {
-      gain: 1.12,
+      gain: 1.07,
       room: 0,
       minInterval: 0.035,
       vary: { pitch: 0.07, level: 0.2 },
       layers: [
-        impact({ ...sheet, contact: 0.001, peak: 0.22, hits: [hit(3200, 0.02, { width: 1.8 })] }),
+        impact({ ...sheet, contact: 0.001, peak: 0.22, hits: [hit(3200, 0.02, { width: 1.8 }), hit(4400, 0.01, { at: 0.006, level: -10 })] }),
         noise({ color: "brown", type: "bandpass", frequency: 900, q: 1.5, attack: 0.0015, decay: 0.022, peak: 0.3, from: "normal" }),
         knock(180, { decay: 0.02, peak: 0.04, from: "strong" }),
       ],
@@ -86,7 +87,7 @@ export const paper = defineTheme({
     },
     open: {
       gain: 3.15,
-      room: 1.4,
+      room: 0.6,
       layers: [
         air(500, 3000, { attack: 0.03, decay: 0.2, peak: 0.3 }),
         noise({ color: "pink", type: "bandpass", frequency: 3600, q: 1, attack: 0.004, decay: 0.04, peak: 0.3, offset: 0.15, from: "normal" }),
@@ -102,8 +103,8 @@ export const paper = defineTheme({
       ],
     },
     success: {
-      gain: 1.46,
-      room: 1.6,
+      gain: 1.49,
+      room: 1,
       retrigger: "stack",
       layers: [
         struck({ frequency: 587.33, material: "wood", decay: 0.22, peak: 0.1, hardness: 1100, contact: 0.05 }),
@@ -131,13 +132,13 @@ export const paper = defineTheme({
       ],
     },
     notify: {
-      gain: 1.62,
-      room: 2,
+      gain: 1.88,
+      room: 1.2,
       retrigger: "stack",
       layers: [
-        struck({ frequency: 1174.66, material: "marimba", decay: 0.7, peak: 0.07, hardness: 1200, contact: 0.04 }),
-        struck({ frequency: 1760, material: "marimba", decay: 0.7, peak: 0.05, offset: 0.1, hardness: 0, from: "normal" }),
-        struck({ frequency: 587.33, material: "marimba", decay: 0.8, peak: 0.05, hardness: 0, from: "strong" }),
+        struck({ frequency: 1174.66, material: "marimba", decay: 0.4, peak: 0.07, hardness: 1200, contact: 0.04 }),
+        struck({ frequency: 1760, material: "marimba", decay: 0.4, peak: 0.05, offset: 0.1, hardness: 0, from: "normal" }),
+        struck({ frequency: 587.33, material: "marimba", decay: 0.5, peak: 0.05, hardness: 0, from: "strong" }),
       ],
     },
     loading: {

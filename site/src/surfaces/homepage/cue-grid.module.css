@@ -6,25 +6,40 @@
 
 .cue {
   display: flex;
-  flex-direction: column;
-  gap: 14px;
-  align-items: stretch;
-  padding: 14px 14px 12px;
+  min-width: 0;
+  padding: 0;
   border: 0;
   border-radius: 12px;
-  background: var(--surface);
+  background: none;
   color: #4d4d4d;
   font: inherit;
   text-align: left;
   cursor: pointer;
   user-select: none;
   touch-action: manipulation;
-  transition: color 0.2s, background-color 0.2s;
+  transition: color 0.2s;
+}
+
+.face {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 14px;
+  align-items: stretch;
+  min-width: 0;
+  padding: 14px 14px 12px;
+  border-radius: 12px;
+  background: var(--surface);
+  transition: background-color 0.2s;
 }
 
 .cue:hover,
 .cue:focus-visible {
   color: var(--muted);
+}
+
+.cue:hover .face,
+.cue:focus-visible .face {
   background: var(--surface-2);
 }
 

@@ -10,6 +10,7 @@ import { JOBS, type CueId } from "@/content/cues";
 import styles from "./cue-grid.module.css";
 
 const PRESS = { type: "spring", stiffness: 500, damping: 30 } as const;
+const FACE = { rest: { scale: 1 }, hover: { scale: 1.02 }, press: { scale: 0.97 } } as const;
 
 function Cue({ name }: { name: CueId }) {
   const { theme, emphasis } = useSoundSettings();
@@ -33,9 +34,10 @@ function Cue({ name }: { name: CueId }) {
       aria-label={`${name}: ${JOBS[name]}`}
       data-active={held || undefined}
       data-wide={sustained || undefined}
-      whileHover={{ scale: 1.02 }}
-      whileTap={{ scale: 0.97 }}
-      transition={PRESS}
+      initial="rest"
+      animate="rest"
+      whileHover="hover"
+      whileTap="press"
       onHoverStart={() => setFocused(true)}
       onHoverEnd={() => setFocused(false)}
       onFocus={() => setFocused(true)}
@@ -53,20 +55,22 @@ function Cue({ name }: { name: CueId }) {
       onPointerLeave={sustained ? release : undefined}
       onPointerCancel={sustained ? release : undefined}
     >
-      <span className={styles.title}>{name}</span>
-      <Waveform
-        cue={name}
-        theme={theme}
-        emphasis={emphasis}
-        height={40}
-        pitch={6}
-        weight={0.42}
-        playing={playing}
-        held={held}
-        className={styles.wave}
-        onRender={(rendered) => setMeta(formatRendered(rendered))}
-      />
-      <TextMorph className={styles.job}>{focused && meta ? meta : JOBS[name]}</TextMorph>
+      <motion.span className={styles.face} variants={FACE} transition={PRESS}>
+        <span className={styles.title}>{name}</span>
+        <Waveform
+          cue={name}
+          theme={theme}
+          emphasis={emphasis}
+          height={40}
+          pitch={6}
+          weight={0.42}
+          playing={playing}
+          held={held}
+          className={styles.wave}
+          onRender={(rendered) => setMeta(formatRendered(rendered))}
+        />
+        <TextMorph className={styles.job}>{focused && meta ? meta : JOBS[name]}</TextMorph>
+      </motion.span>
     </motion.button>
   );
 }

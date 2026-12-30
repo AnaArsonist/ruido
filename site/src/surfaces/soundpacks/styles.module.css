@@ -130,29 +130,41 @@
 
 .chip {
   display: flex;
-  flex-direction: column;
-  gap: 10px;
-  align-items: stretch;
   min-width: 0;
-  padding: 10px 10px 9px;
+  padding: 0;
   border: 0;
   border-radius: 12px;
-  background: var(--surface);
+  background: none;
   color: #4d4d4d;
   font: inherit;
   text-align: left;
   cursor: pointer;
   user-select: none;
   touch-action: manipulation;
-  transition:
-    color 0.2s,
-    background-color 0.2s;
+  transition: color 0.2s;
+}
+
+.chipFace {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 10px;
+  align-items: stretch;
+  min-width: 0;
+  padding: 10px 10px 9px;
+  border-radius: 12px;
+  background: var(--surface);
+  transition: background-color 0.2s;
 }
 
 .chip:hover,
 .chip:focus-visible {
-  background: var(--surface-2);
   color: var(--muted);
+}
+
+.chip:hover .chipFace,
+.chip:focus-visible .chipFace {
+  background: var(--surface-2);
 }
 
 .chip[data-active] {
