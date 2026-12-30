@@ -1,32 +1,56 @@
-export const metadata = {
-  title: "Making cues • ruido",
-  description: "Build cues from layers, emphasis, variation and effects.",
-};
+import { DemoRow } from "@/surfaces/docs/index";
+import { LayerDemo } from "@/surfaces/docs/examples";
+import { pageMetadata, StructuredData } from "@/content/metadata";
+
+export const metadata = pageMetadata("/docs/making-cues", {
+  title: "Making custom UI sounds without audio files • ruido",
+  description: "Make a button click with a tone and a burst of noise. Use defineCue() to adjust the timing, pitch and emphasis of each layer.",
+});
+
+<StructuredData metadata={metadata} />
 
 # Making cues
 
 A cue is a list of layers that start together, each shaped by its own envelope. `defineCue()` turns that list into something `play()` accepts.
 
+## Make a button click
+
 ```ts
 import { defineCue, play } from "@anaarsonist/ruido";
-import { tone, noise, knock } from "@anaarsonist/ruido/layers";
-import { room } from "@anaarsonist/ruido/effects";
+import { tone, noise } from "@anaarsonist/ruido/layers";
 
-const pop = defineCue({
-  gain: 1.2,
-  vary: { pitch: 0.02, level: 0.15 },
-  effects: [room({ mix: 0.12 })],
+const body = tone({ frequency: 640, decay: 0.065, peak: 0.08 });
+const plain = defineCue({ layers: [body] });
+```
+
+The sine wave has a pitch of 640 Hz and a decay of 65 milliseconds. Listen to the first instant of each sound. The second version adds six milliseconds of noise, like the moment a key hits its stop.
+
+<DemoRow>
+  <LayerDemo />
+</DemoRow>
+
+### Add the contact sound
+
+```ts
+const click = defineCue({
   layers: [
-    tone({ frequency: 500, glideTo: 1400, glideTime: 0.04, decay: 0.1, peak: 0.08 }),
-    noise({ type: "bandpass", frequency: 3000, decay: 0.006, peak: 0.12, from: "normal" }),
-    knock(180, { decay: 0.03, peak: 0.1, from: "strong" }),
+    body,
+    noise({ type: "bandpass", frequency: 3000, decay: 0.006, peak: 0.12 }),
   ],
 });
 
-play(pop);
+document.querySelector("button")?.addEventListener("click", () => {
+  play(click);
+});
 ```
 
-Try it in the [playground](/playground): drag layers onto a timeline, shape them, and copy the cues out as a theme.
+The bandpass filter concentrates the noise around 3 kHz. Both layers start together. To hear them pull apart, add `offset: 0.05` to the noise options. That delays the noise by 50 milliseconds. Swap `play(click)` for `play(plain)` to check the difference in your app.
+
+### How do I make the click softer?
+
+Lower the noise peak from `0.12` to `0.06` first. If the pitch still feels too bright, lower the tone to 480 Hz. Shorten its decay to `0.035` if repeated presses ring into one another.
+
+Try the same settings in the [playground](/playground) or explore the [layer options](/docs/layers).
 
 ## Cue options
 
@@ -105,16 +129,18 @@ const quiet = defineTheme({
 
 ## Release
 
-A button marked with [`data-ruido-release`](/docs/binding#press-and-release) plays its cue on the way down and again, lighter and higher, on the way up. Give the cue a `release` to design the up yourself:
+Plastic uses a separate sound when you let go of a key. To do the same, give your cue a `release` and add [`data-ruido-release`](/docs/binding#press-and-release) to the button.
 
 ```ts
+import { knock, tick } from "@anaarsonist/ruido/layers";
+
 const tap = defineCue({
   layers: [knock(300, { decay: 0.03, peak: 0.2 }), tick(3000, { peak: 0.2 })],
   release: { gain: 0.7, layers: [tick(4200, { decay: 0.004, peak: 0.2 })] },
 });
 ```
 
-The press then plays as written and the release plays `release`. Keep it lighter than the press and leave out the low weight, or the pair reads as a double click.
+The press combines a low knock and a tick. The release keeps only the tick so the pair sounds like one button press. For a more detailed key sound, try an [impact layer](/docs/layers#impact).
 
 Names are the browser's `event.key`, plus `Space`. Capitals use the lowercase letter's sound and Delete uses Backspace's, unless they have their own.
 

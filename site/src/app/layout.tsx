@@ -16,10 +16,6 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: "ruido • Signature interaction sounds for the web",
-  description: "Every space on the web deserves its own sound. Program yours from tones, FM, noise and struck objects, synthesized live with Web Audio. Zero dependencies.",
-  openGraph: { siteName: "ruido", type: "website" },
-  twitter: { card: "summary_large_image", creator: "@anahoward" },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {

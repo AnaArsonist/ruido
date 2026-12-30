@@ -1,9 +1,12 @@
+import { pageMetadata, StructuredData } from "@/content/metadata";
 import { DemoRow, PressPair } from "@/surfaces/docs/index";
 
-export const metadata = {
-  title: "Binding to the DOM • ruido",
-  description: "Wire sounds to markup with data-ruido attributes and bind().",
-};
+export const metadata = pageMetadata("/docs/binding", {
+  title: "Bind sounds to HTML elements • ruido",
+  description: "Use bind() and data-ruido attributes to play UI sounds on press, release and other DOM events.",
+});
+
+<StructuredData metadata={metadata} />
 
 # Binding to the DOM
 
@@ -23,7 +26,7 @@ It returns a function that removes the listeners. You can bind a smaller root, l
 | --------------------- | --------------------------------------------------------- |
 | `data-ruido`          | The cue. Empty uses the trigger's default cue.            |
 | `data-ruido-on`       | Which interaction plays it. Inferred when left out.       |
-| `data-ruido-release`  | Plays on press and again on release. Empty shapes one cue into both; a cue name plays that cue on release. |
+| `data-ruido-release`  | Plays on press and again on release. Leave empty for the built-in release or name a cue. |
 | `data-ruido-emphasis` | `subtle`, `normal` or `strong`. Inherited from ancestors. |
 | `data-ruido-theme`    | A registered theme name. Inherited from ancestors.        |
 | `data-ruido-volume`   | `0–1` for this element.                                   |
@@ -56,7 +59,7 @@ A real button sounds once going down and again coming back up. Add `data-ruido-r
   <PressPair />
 </DemoRow>
 
-- The press plays the cue a little lower, and the release plays it lighter and higher.
+- If the cue has no release of its own, ruido lowers the pitch on press and plays a lighter, higher version on release.
 - A cue with its own [`release`](/docs/making-cues#release) plays as written on the press and plays that sound on the way up.
 - It works with a mouse, touch, Enter and Space. The button no longer plays on `click`.
 - Letting go outside the button still plays the release. A press that turns into a scroll doesn't.

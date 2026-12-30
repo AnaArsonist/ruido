@@ -1,7 +1,11 @@
-export const metadata = {
-  title: "Layers • ruido",
-  description: "Reference for tone, fm, noise, struck, impact and the kit helpers.",
-};
+import { pageMetadata, StructuredData } from "@/content/metadata";
+
+export const metadata = pageMetadata("/docs/layers", {
+  title: "Sound layer reference • ruido",
+  description: "Build UI sounds with tone, FM, noise, struck and impact layers. Shape a key press or switch click with short bursts of sound.",
+});
+
+<StructuredData metadata={metadata} />
 
 # Layers
 
@@ -13,7 +17,7 @@ Each layer is also at its own path, like `@anaarsonist/ruido/layers/fm`, if you 
 
 ## Shared options
 
-Every layer accepts these:
+These options apply to most layers. [Impact](#impact) sets the decay for each frequency band separately.
 
 | Option    | Default | What it does                                               |
 | --------- | ------- | ---------------------------------------------------------- |

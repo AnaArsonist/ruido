@@ -1,7 +1,11 @@
-export const metadata = {
-  title: "Offline rendering • ruido",
-  description: "Render any cue to an AudioBuffer for waveforms, tests or export.",
-};
+import { pageMetadata, StructuredData } from "@/content/metadata";
+
+export const metadata = pageMetadata("/docs/rendering", {
+  title: "Offline audio rendering • ruido",
+  description: "Render a ruido cue to an AudioBuffer with renderToBuffer() for waveform previews, tests or export.",
+});
+
+<StructuredData metadata={metadata} />
 
 # Offline rendering
 

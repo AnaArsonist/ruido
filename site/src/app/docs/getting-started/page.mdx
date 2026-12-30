@@ -1,0 +1,71 @@
+import { pageMetadata, StructuredData } from "@/content/metadata";
+import { Install } from "@/components/code/install";
+import { DemoRow, PressPair } from "@/surfaces/docs/index";
+
+export const metadata = pageMetadata("/docs/getting-started", {
+  title: "Getting started with ruido • Install and play UI sounds",
+  description: "Install @anaarsonist/ruido, add a click to a button and play a confirmation when a save finishes. Choose a theme and set the volume.",
+});
+
+<StructuredData metadata={metadata} />
+
+# Getting started
+
+Install the same package for plain HTML or a [framework](/docs/frameworks). It includes all the adapters.
+
+<Install />
+
+ruido is ESM only and has no runtime dependencies. You can import it on the server. Sound only plays in the browser.
+
+If you use [React](/docs/frameworks#react), [Vue](/docs/frameworks#vue) or [Svelte](/docs/frameworks#svelte), follow the setup for your framework. For [HTML](/docs/frameworks#html), start with the button below.
+
+## Play your first sound
+
+In plain HTML, mark the Save button and call [bind()](/docs/binding) once.
+
+```html
+<button data-ruido="tap" data-ruido-emphasis="subtle" data-ruido-release>Save</button>
+```
+
+```js
+import { bind, setTheme } from "@anaarsonist/ruido";
+import { plastic } from "@anaarsonist/ruido/themes";
+
+setTheme(plastic);
+bind();
+```
+
+Try the two buttons. The first plays on click. The second uses `data-ruido-release` so you can hear the press and release separately.
+
+<DemoRow>
+  <PressPair />
+</DemoRow>
+
+## Play from code
+
+Call `feedback.saved()` when the server confirms the save, whether the writer clicked the button or used the keyboard shortcut.
+
+```js
+import { play } from "@anaarsonist/ruido";
+
+export const feedback = {
+  saved: () => play("success", { emphasis: "subtle" }),
+  published: () => play("success", { emphasis: "strong" }),
+  failed: () => play("error"),
+};
+```
+
+For a slow request, [start("loading")](/docs/cues) holds a sound until you call `release()` on the handle it returns.
+
+## Sound settings
+
+```js
+import { setEnabled, setVolume, unlock } from "@anaarsonist/ruido";
+
+setVolume(0.7);
+setEnabled(false);
+```
+
+Browsers only allow audio after someone interacts with the page. ruido starts audio on the first tap, click or key press, and drops any cue the browser blocks before then. If you have a sound toggle, call `unlock()` in its click handler so audio is ready immediately.
+
+Store the sound preference in your app. With sound off, check that the writer can still tell whether a post went live and find the retry button if a save fails.

@@ -1,37 +1,85 @@
-import { FrameworkTabs } from "@/components/code/framework-tabs";
-import { USAGE } from "@/content/frameworks";
+import { Install } from "@/components/code/install";
+import { DemoRow, PressPair } from "@/surfaces/docs/index";
+import { SaveDemo } from "@/surfaces/docs/examples";
+import { pageMetadata, StructuredData } from "@/content/metadata";
 
-export const metadata = {
-  title: "Frameworks • ruido",
-  description: "Using ruido with React, Vue and Svelte.",
-};
+export const metadata = pageMetadata("/docs/frameworks", {
+  title: "UI sounds in React, Vue, Svelte and HTML • ruido",
+  description: "Use ruido directly in HTML or add sounds with React hooks, Vue directives and Svelte attachments.",
+});
+
+<StructuredData metadata={metadata} />
 
 # Frameworks
 
-The core works anywhere HTML does. The adapters are thin wrappers that handle binding and cleanup for you.
+Install ruido once. The package includes the adapters for React, Vue and Svelte. In plain HTML you can use the core library directly.
 
-<FrameworkTabs tabs={USAGE} />
+<Install />
 
 ## React
 
-```tsx
-import { useBind, useHold, useSound, useTheme, sound } from "@anaarsonist/ruido/react";
-import { wood } from "@anaarsonist/ruido/themes";
+Call `useBind()` once at the root of your React app. Any button with `data-ruido="tap"` now plays a tap when you click it. For sounds that depend on the result of a request, use `useSound()`.
 
-function App() {
+```tsx
+"use client";
+
+import { useBind } from "@anaarsonist/ruido/react";
+
+export function App() {
   useBind();
-  useTheme(wood);
-  const done = useSound("success");
-  const busy = useHold("loading");
+  return <button data-ruido="tap">Try a tap</button>;
+}
+```
+
+The hook listens on the document and removes its listeners on unmount. Buttons added later work too. In Next.js, put the hook in a client component mounted by your root layout.
+
+### What if saving fails?
+
+Try saving the draft, then simulate a failure. Both buttons play the same tap. A moment later, a second sound tells you whether the save worked.
+
+<DemoRow>
+  <SaveDemo />
+</DemoRow>
+
+Pass your own `save` function to this button. If you use `fetch()`, check `response.ok` and throw an error when it's false. Otherwise a 500 response can still trigger the success sound.
+
+```tsx
+import { useState } from "react";
+import { useSound } from "@anaarsonist/ruido/react";
+
+function SaveDraft({ save }: { save: () => Promise<void> }) {
+  const saved = useSound("success", { emphasis: "subtle" });
+  const failed = useSound("error");
+  const [status, setStatus] = useState("");
+
+  async function submit() {
+    setStatus("Saving…");
+    try {
+      await save();
+      setStatus("Draft saved");
+      saved();
+    } catch {
+      setStatus("Save failed. Try again.");
+      failed();
+    }
+  }
 
   return (
     <>
-      <button {...sound({ cue: "tap", emphasis: "subtle" })}>Skip</button>
-      <button onPointerDown={() => busy.start()} onPointerUp={busy.release}>Hold</button>
+      <button data-ruido="tap" disabled={status === "Saving…"} onClick={submit}>
+        Save draft
+      </button>
+      <span role="status">{status}</span>
     </>
   );
 }
 ```
+
+### Why is the first sound silent?
+
+Browsers can suspend Web Audio until a user interacts with the page. Test with a press instead of playing on mount. If only the result plays, check that `useBind()` is mounted and your button forwards `data-ruido` to the DOM.
+
+### React hooks and attributes
 
 - `useBind(ref?)` binds the document, or the element in `ref`, for the life of the component.
 - `useSound(cue, options?)` returns a stable function that plays the cue. Options passed when calling it win.
@@ -41,11 +89,11 @@ function App() {
 
 ## Vue
 
+Import `vSound` in `<script setup>` to use `v-sound` in the template. The directive handles binding and cleanup for you.
+
 ```vue
 <script setup>
-import { vSound, useSound, useHold } from "@anaarsonist/ruido/vue";
-
-const done = useSound("success", { emphasis: "strong" });
+import { vSound } from "@anaarsonist/ruido/vue";
 </script>
 
 <template>
@@ -54,13 +102,36 @@ const done = useSound("success", { emphasis: "strong" });
 </template>
 ```
 
-`vSound` binds the document while any element uses it. `useSound` and `useHold` accept refs.
+### Play a sound while saving
+
+Add these imports and the function to the same script. Pass your save request to `saveDraft`. The loading sound stops when the request finishes or the component unmounts.
+
+```js
+import { useHold, useSound } from "@anaarsonist/ruido/vue";
+
+const busy = useHold("loading");
+const saved = useSound("success", { emphasis: "subtle" });
+
+async function saveDraft(save) {
+  busy.start();
+  try {
+    await save();
+    saved();
+  } finally {
+    busy.release();
+  }
+}
+```
+
+Both composables accept refs for the cue and its options. They read the current values each time you play a sound.
 
 ## Svelte
 
+Use `sound` for a single cue and `hold` for a sound that lasts while the pointer is down. Both attachments clean up when Svelte removes the element.
+
 ```svelte
 <script>
-  import { sound, hold, play } from "@anaarsonist/ruido/svelte";
+  import { sound, hold } from "@anaarsonist/ruido/svelte";
 </script>
 
 <button {@attach sound("tap")}>Save</button>
@@ -68,4 +139,67 @@ const done = useSound("success", { emphasis: "strong" });
 <button {@attach hold("loading")}>Hold me</button>
 ```
 
-`{@attach}` needs Svelte 5.29 or newer. On older versions, including Svelte 4, use the same functions as actions: `use:sound={"tap"}`.
+### Older versions
+
+`{@attach}` needs Svelte 5.29 or newer. On older versions, including Svelte 4, use the same functions as actions.
+
+```svelte
+<button use:sound={"tap"}>Save</button>
+<button use:hold={"loading"}>Hold me</button>
+```
+
+## HTML
+
+Mark the buttons you want to hear with `data-ruido`. In a project with an npm bundler such as Vite, call `bind()` once in your JavaScript entry point.
+
+### Make a button click
+
+```html
+<button type="button" data-ruido="tap">Click</button>
+<button type="button" data-ruido="tap" data-ruido-release>Press and release</button>
+```
+
+```js
+import { bind, play, setTheme } from "@anaarsonist/ruido";
+import { plastic } from "@anaarsonist/ruido/themes";
+
+setTheme(plastic);
+const unbind = bind();
+```
+
+Try both buttons. Hold the second one down for a moment to hear the two halves of the click separately.
+
+<DemoRow>
+  <PressPair />
+</DemoRow>
+
+### Play a sound when a link is copied
+
+Add this button to the same page. The existing listener picks it up, even if you add it after `bind()` runs.
+
+```html
+<button type="button" id="copy" data-ruido="tap">Copy link</button>
+<span id="result" role="status"></span>
+```
+
+Add the following to your entry point after the markup loads. The tap plays on click. Wait for the clipboard request to finish before telling the user whether it worked.
+
+```js
+const copy = document.querySelector("#copy");
+const result = document.querySelector("#result");
+
+if (copy && result) {
+  copy.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(location.href);
+      result.textContent = "Link copied";
+      play("success", { emphasis: "subtle" });
+    } catch {
+      result.textContent = "Copy the link from the address bar";
+      play("error");
+    }
+  });
+}
+```
+
+Call `unbind()` to remove ruido's listeners when you tear down the page. See [Binding to the DOM](/docs/binding) for keyboard events, form fields and binding to a single container.
