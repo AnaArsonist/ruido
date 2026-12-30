@@ -648,8 +648,10 @@ export function Studio() {
     openMenu,
   ]);
 
-  const code =
-    codeTab === "pack" ? packCode(settledPack) : usageCode(settledPack);
+  const code = useMemo(
+    () => codeTab === "pack" ? packCode(settledPack) : usageCode(settledPack),
+    [codeTab, settledPack],
+  );
 
   return (
     <div className={styles.studio} data-dropping={dropping || undefined}>
