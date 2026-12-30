@@ -35,16 +35,6 @@ const hit = (at: number, levels: readonly number[], decays: readonly number[]): 
   bands: FROM.map((from, band) => [from, levels[band] ?? -80, (decays[band] ?? 10) / 1000] as const),
 });
 
-const PRESS = [
-  hit(0, [-26, -23, -24, -20, -16, -14, -9, -10, -6, -7, -12, -15, -20, -15, -10], [95, 95, 68, 42, 71, 109, 81, 58, 42, 43, 35, 50, 28, 29, 18]),
-  hit(7, [-13, -16, -13, -9, -4, 0, -1, -5, -6, -7, -12, -17, -22, -17, -21], [116, 117, 92, 56, 38, 43, 33, 23, 38, 25, 21, 24, 27, 26, 25]),
-];
-
-const LIFT = [
-  hit(0, [-23, -19, -17, -13, -6, 0, -2, -6, -7, -11, -16, -21, -25, -21, -22], [114, 67, 68, 42, 40, 63, 40, 25, 38, 36, 30, 33, 32, 30, 43]),
-  hit(7, [-20, -20, -16, -12, -7, -2, -4, -9, -15, -20, -24, -25, -27, -31, -27], [99, 99, 100, 57, 36, 48, 33, 22, 30, 25, 38, 24, 22, 21, 20]),
-];
-
 const KEY = [
   hit(0, [-29, -23, -25, -23, -18, -15, -10, 0, -5, -9, -11, -16, -21, -25, -29], [34, 24, 32, 18, 11, 6, 10, 6, 8, 6, 5, 4, 3, 5, 4]),
   hit(7.4, [-28, -27, -32, -34, -30, -25, -21, -16, -13, -18, -20, -24, -29, -34, -38], [45, 75, 48, 28, 16, 18, 14, 18, 11, 6, 8, 7, 9, 14, 13]),
@@ -95,7 +85,7 @@ export const plastic = defineTheme({
       room: 0,
       vary: { pitch: 0.03, level: 0.12 },
       layers: [
-        impact({ hits: PRESS, peak: 0.32 }),
+        impact({ hits: KEY, pitch: -3, peak: 0.3 }),
         thump(120, { peak: 0.03, from: "normal" }),
         thud(170, { decay: 0.05, peak: 0.18, from: "strong" }),
       ],
@@ -103,7 +93,7 @@ export const plastic = defineTheme({
         gain: 1,
         room: 0,
         vary: { pitch: 0.03, level: 0.12 },
-        layers: [impact({ hits: LIFT, peak: 0.26 }), thump(150, { decay: 0.04, peak: 0.03, from: "strong" })],
+        layers: [impact({ hits: SOFT, pitch: -3, peak: 0.2 }), thump(150, { decay: 0.04, peak: 0.03, from: "strong" })],
       },
     },
     type: {
