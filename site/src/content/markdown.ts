@@ -8,6 +8,7 @@ import { AUTHOR, REPO_URL, SITE_URL } from "@/content/site";
 import { SOUNDPACKS } from "@/content/soundpacks/index";
 import { ALL_PAGES, SECTIONS } from "@/surfaces/docs/pages";
 
+const SUMMARY = "ruido is a programmable sonic design system for the web. Start with a theme or soundpack and give your site a signature sound. The browser synthesises each UI sound live with Web Audio. No audio files, zero runtime dependencies.";
 const INSTALL = "```sh\nnpm install @anaarsonist/ruido\n```";
 const LANGUAGES: Record<string, string> = { React: "tsx", Typescript: "ts", Vue: "vue", Svelte: "svelte" };
 
@@ -25,7 +26,7 @@ const pageLinks = [
 
 const home = () => `# ruido
 
-Signature interaction sounds for the web, written in code and synthesized live in the browser with Web Audio. No audio files, zero dependencies. Use the built-in cues or program your own.
+${SUMMARY}
 
 ## Install
 
@@ -162,7 +163,7 @@ export async function llms(): Promise<string> {
 
   return `# ruido
 
-> Signature interaction sounds for the web, written in code and synthesized live in the browser with Web Audio. No audio files, zero dependencies.
+> ${SUMMARY}
 
 Install the npm package \`@anaarsonist/ruido\`. It works with plain HTML and has adapters for React, Vue and Svelte. Send \`Accept: text/markdown\` to read any page below as Markdown.
 
