@@ -1,26 +1,26 @@
 import Link from "next/link";
-import { Squiggle } from "@/components/ui/squiggle";
 import styles from "./styles.module.css";
 
 export function PageNotFound() {
   return (
     <section className={styles.section}>
-      <h1>Page not found</h1>
-      <p className={styles.prose}>
-        Nothing plays at this address. Go back to the{" "}
-        <Link href="/" data-ruido="tap" data-ruido-emphasis="subtle">
-          <Squiggle>homepage</Squiggle>
-        </Link>
-        , read the{" "}
-        <Link href="/docs" data-ruido="tap" data-ruido-emphasis="subtle">
-          <Squiggle>docs</Squiggle>
-        </Link>{" "}
-        or make a sound in the{" "}
-        <Link href="/playground" data-ruido="open" data-ruido-emphasis="subtle">
-          <Squiggle>playground</Squiggle>
-        </Link>
-        .
-      </p>
+      <div className={styles.copy}>
+        <h1>Page not found</h1>
+        <p>We listened closely. Nothing.</p>
+      </div>
+      <Link href="/" className={styles.home} data-ruido="tap" data-ruido-release="" data-ruido-emphasis="strong">
+        <svg className={styles.arrow} width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
+          <path
+            d="M12 7H2M6.25 2.75 2 7l4.25 4.25"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.75"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+        Back to home
+      </Link>
     </section>
   );
 }

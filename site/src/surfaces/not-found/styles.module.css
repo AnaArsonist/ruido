@@ -2,10 +2,19 @@
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: 16px;
+  gap: 24px;
+  align-items: center;
+  padding-top: 10vh;
+  text-align: center;
 }
 
-.section h1 {
+.copy {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.copy h1 {
   margin: 0;
   color: var(--text);
   font-size: 14px;
@@ -14,7 +23,7 @@
   letter-spacing: -0.015em;
 }
 
-.prose {
+.copy p {
   margin: 0;
   color: var(--muted);
   font-size: 14px;
@@ -22,7 +31,40 @@
   letter-spacing: -0.01em;
 }
 
-.prose a {
-  color: var(--text);
+.home {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  padding: 10px 20px 10px 16px;
+  border-radius: 999px;
+  background: var(--text);
+  color: var(--bg);
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
   text-decoration: none;
+  white-space: nowrap;
+  transition: transform 0.2s cubic-bezier(0.2, 0, 0, 1);
+}
+
+.home:active {
+  transform: scale(0.95);
+}
+
+.arrow {
+  flex: none;
+  transition: transform 0.2s cubic-bezier(0.2, 0, 0, 1);
+}
+
+@media (hover: hover) {
+  .home:hover .arrow {
+    transform: translateX(-3px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home,
+  .arrow {
+    transition: none;
+  }
 }
