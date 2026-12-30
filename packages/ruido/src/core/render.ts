@@ -127,12 +127,12 @@ export function renderCue(
 
   return {
     get end() {
-      return Math.max(...voices.map((voice) => voice.end));
+      return voices.reduce((end, voice) => Math.max(end, voice.end), -Infinity);
     },
     tail,
     linger,
     release(at) {
-      return Math.max(...voices.map((voice) => voice.release(at)));
+      return voices.reduce((end, voice) => Math.max(end, voice.release(at)), -Infinity);
     },
     stop(at) {
       for (const voice of voices) voice.stop(at);
