@@ -31,6 +31,7 @@
 
 html {
   scroll-padding-top: 96px;
+  scrollbar-gutter: stable;
   background: var(--bg);
   color: var(--text);
   font-family: var(--sans);
