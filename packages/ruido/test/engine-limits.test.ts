@@ -114,6 +114,7 @@ describe("engine limits", () => {
 
   it("measures a cue's minInterval between the times it's due", async () => {
     const { play } = await freshEngine();
+    vi.useFakeTimers();
     const heard = [{}, { delay: 0.4 }, { delay: 0.8 }].map((options) => play("tap", options).playing);
     const tooSoon = [{}, { delay: 0.41 }].map((options) => play("tap", options).playing);
     expect(heard).toEqual([true, true, true]);
