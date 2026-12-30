@@ -63,7 +63,7 @@ export function arrange(layers: readonly Layer[], emphasis: Emphasis): Layer[] {
 export function cueLength(cue: Cue, emphasis: Emphasis = "strong", stretch = 1): number {
   const layers = arrange(cue.layers, emphasis);
   if (layers.length === 0) return 0;
-  return Math.max(...layers.map((layer) => (layer.offset + layer.length) * stretch));
+  return layers.reduce((end, layer) => Math.max(end, (layer.offset + layer.length) * stretch), -Infinity);
 }
 
 export interface ThemeDefinition {
