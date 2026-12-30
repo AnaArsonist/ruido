@@ -15,7 +15,7 @@ const PAGES = [
 type Condition = { type: "header"; key: string; value: string };
 
 // agentside knows which requests want Markdown: `Accept: text/markdown`, or the user agent of an AI agent that isn't a training crawler.
-const AGENTS = vercelRoutes(["/"]).routes.flatMap((route) => {
+const AGENTS = vercelRoutes(["/"], { agents: { exclude: ["Cursor"] } }).routes.flatMap((route) => {
   const { has, missing = [] } = route as { has?: Condition[]; missing?: Condition[] };
   return has ? [{ has, missing: [...missing, { type: "header" as const, key: "rsc" }] }] : [];
 });
