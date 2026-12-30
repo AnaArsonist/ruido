@@ -153,7 +153,7 @@ import { renderToBuffer } from "@anaarsonist/ruido";
 const buffer = await renderToBuffer("success", { theme: "wood", emphasis: "strong" });
 ```
 
-Renders any cue through the same graph into an `AudioBuffer`, for waveforms, previews, tests or exporting.
+Renders any cue through the same graph into an `AudioBuffer`, for waveforms, previews, tests or exporting. Cues vary a little on every render; pass a whole number as `seed` to get the same variation each time: `renderToBuffer("tap", { seed: 1984 })`.
 
 ## Frameworks
 

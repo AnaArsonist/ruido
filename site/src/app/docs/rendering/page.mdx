@@ -23,8 +23,21 @@ It takes every play option plus:
 | ------------ | ------- | ---------------------------------------------------------- |
 | `sampleRate` | `48000` | Lower it for quick previews.                               |
 | `tail`       | `true`  | Include the reverb or echo tail. `false` stops at the cue. |
+| `seed`       | none    | A whole number that fixes the cue's random variation.      |
 
 Rendering needs `OfflineAudioContext`, which every modern browser has. It doesn't need a user gesture, so it works on page load.
+
+## Repeatable renders
+
+Cues vary a little on every play, and so does each render. Pass a `seed` to get the same variation every time:
+
+```ts
+const buffer = await renderToBuffer("tap", { seed: 1984 });
+```
+
+The same seed, cue and options give the same sound. A different seed gives a different variation.
+
+Browsers can round the last bits of a mix differently, so compare buffers in tests with a small tolerance rather than byte for byte.
 
 ## Uses
 
