@@ -168,7 +168,7 @@ function Card({
   }, [armed]);
 
   useLayoutEffect(() => {
-    if (active && present) onPreview(preview);
+    if (active && present && preview) onPreview(preview);
   }, [active, present, preview, onPreview]);
 
   const caption = editing
