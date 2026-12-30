@@ -130,21 +130,13 @@ async function doc(href: string): Promise<string> {
   return `${parts.join("").replace(/\n{3,}/g, "\n\n").trim()}\n`;
 }
 
-const PAGES: Record<string, () => string | Promise<string>> = {
-  index: home,
-  playground,
-  showcase,
-  soundpacks,
-  ...Object.fromEntries(ALL_PAGES.map(({ href }) => [href.slice(1), () => doc(href)])),
+export const PAGES: Record<string, () => string | Promise<string>> = {
+  "/": home,
+  "/playground": playground,
+  "/showcase": showcase,
+  "/soundpacks": soundpacks,
+  ...Object.fromEntries(ALL_PAGES.map(({ href }) => [href, () => doc(href)])),
 };
-
-export const MARKDOWN_PATHS = Object.keys(PAGES);
-
-export async function markdown(path: string): Promise<string> {
-  const page = PAGES[path];
-  if (!page) throw new Error(`No Markdown page is registered at ${path}`);
-  return page();
-}
 
 export const notFound = `# Page not found
 
@@ -165,7 +157,7 @@ export async function llms(): Promise<string> {
 
 > ${SUMMARY}
 
-Install the npm package \`@anaarsonist/ruido\`. It works with plain HTML and has adapters for React, Vue and Svelte. Send \`Accept: text/markdown\` to read any page below as Markdown.
+Install the npm package \`@anaarsonist/ruido\`. It works with plain HTML and has adapters for React, Vue and Svelte. Add \`.md\` to the URL of any page below to read it as Markdown, or send \`Accept: text/markdown\`. Every page in one file: [llms-full.txt](${SITE_URL}/llms-full.txt)
 
 Coding agents can install a skill for wiring and designing sounds: \`npx skills add AnaArsonist/ruido\`
 
@@ -178,4 +170,9 @@ ${sections.join("\n\n")}
 - [Showcase](${SITE_URL}/showcase): Sites that use ruido.
 - [GitHub](${REPO_URL}): Source code and the package README.
 `;
+}
+
+export async function llmsFull(): Promise<string> {
+  const pages = await Promise.all(Object.entries(PAGES).map(async ([path, page]) => `Source: ${new URL(path, SITE_URL)}\n\n${(await page()).trim()}`));
+  return `${pages.join("\n\n---\n\n")}\n`;
 }
