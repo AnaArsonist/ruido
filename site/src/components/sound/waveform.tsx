@@ -5,8 +5,8 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperti
 import { renderToBuffer, type Cue, type CueName, type Emphasis, type PlayOptions, type Theme } from "@anaarsonist/ruido";
 import styles from "./waveform.module.css";
 
-interface Rendered {
-  duration: number;
+export interface Rendered {
+  buffer: AudioBuffer;
   peakDb: number;
 }
 
@@ -133,7 +133,7 @@ export function Waveform({
       .then((rendered) => {
         if (cancelled) return;
         setBuffer(rendered);
-        callbacks.current.onRender?.({ duration: rendered.duration, peakDb: peak(rendered) });
+        callbacks.current.onRender?.({ buffer: rendered, peakDb: peak(rendered) });
       })
       .catch((error: unknown) => {
         if (!cancelled) callbacks.current.onError?.(error);
@@ -175,6 +175,6 @@ export function Waveform({
   );
 }
 
-export function formatRendered({ duration, peakDb }: Rendered): string {
-  return `${Math.round(duration * 1000)} ms · ${Number.isFinite(peakDb) ? peakDb.toFixed(1) : "−∞"} dB`;
+export function formatRendered({ buffer, peakDb }: Rendered): string {
+  return `${Math.round(buffer.duration * 1000)} ms · ${Number.isFinite(peakDb) ? peakDb.toFixed(1) : "−∞"} dB`;
 }

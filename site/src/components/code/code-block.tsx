@@ -1,7 +1,7 @@
 "use client";
 
 import { LayoutGroup, motion } from "motion/react";
-import { useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { memo, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { TextMorph } from "torph/react";
 import styles from "./code-block.module.css";
 import { tokenize, type Tone } from "./highlight";
@@ -35,7 +35,7 @@ function lex(code: string): Piece[][] {
   );
 }
 
-function MagicCode({ code }: { code: string }) {
+const MagicCode = memo(function MagicCode({ code }: { code: string }) {
   const scope = useId();
   const lines = lex(code);
 
@@ -69,7 +69,7 @@ function MagicCode({ code }: { code: string }) {
       </pre>
     </LayoutGroup>
   );
-}
+});
 
 function AutoHeight({ children }: { children: ReactNode }) {
   const inner = useRef<HTMLDivElement>(null);

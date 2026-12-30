@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
-import { play, renderToBuffer, type Handle } from "@anaarsonist/ruido";
+import { play, type Handle } from "@anaarsonist/ruido";
 import { motion, useReducedMotion } from "motion/react";
 import { TextMorph } from "torph/react";
 import { CodeBlock } from "@/components/code/code-block";
@@ -9,7 +9,7 @@ import { EMPHASES, useSoundSettings } from "@/components/sound/sound-settings";
 import { Tabs } from "@/components/ui/tabs";
 import { packCode, packFilename, usageCode } from "./codegen";
 import { useDebounced, useHistory } from "./history";
-import { CueCards } from "./cards";
+import { CueCards, type Preview } from "./cards";
 import { ImportError, readPack } from "./import";
 import { Inspector } from "./inspector";
 import { PackBar } from "./packbar";
@@ -155,14 +155,6 @@ function PlayButton({
   );
 }
 
-function loudest(buffer: AudioBuffer): number {
-  let top = 0;
-  for (let channel = 0; channel < buffer.numberOfChannels; channel++) {
-    for (const value of buffer.getChannelData(channel)) top = Math.max(top, Math.abs(value));
-  }
-  return top > 0 ? 20 * Math.log10(top) : -Infinity;
-}
-
 export function Studio() {
   const { emphasis, setEmphasis } = useSoundSettings();
   const [initial] = useState(load);
@@ -181,10 +173,8 @@ export function Studio() {
   const [ghost, setGhost] = useState<number | null>(null);
   const [held, setHeld] = useState<number | null>(null);
   const [playhead, setPlayhead] = useState<{ token: number } | null>(null);
-  const [wave, setWave] = useState<number[] | null>(null);
-  const [peakDb, setPeakDb] = useState<number | null>(null);
+  const [preview, setPreview] = useState<Preview>(null);
   const [codeTab, setCodeTab] = useState<"pack" | "usage">("pack");
-  const [renderError, setRenderError] = useState<string | null>(null);
   const lanes = useRef<HTMLDivElement>(null);
   const editor = useRef<HTMLDivElement>(null);
 
@@ -215,7 +205,8 @@ export function Studio() {
   const theme = useMemo(() => previewTheme(space), [space]);
 
   const built = useMemo(() => buildCue(cue), [cue]);
-  const settledCue = useDebounced(built, 90);
+  const rendered = preview instanceof Error ? null : preview;
+  const wave = useMemo(() => rendered && columns(rendered.buffer, span, WAVE_COLUMNS), [rendered, span]);
   const settledPack = useDebounced(pack, 200);
 
   useEffect(() => {
@@ -229,27 +220,6 @@ export function Studio() {
     );
     return () => clearTimeout(timer);
   }, [pack, cue.id]);
-
-  useEffect(() => {
-    let cancelled = false;
-    if (settledCue.layers.length === 0) return;
-    renderToBuffer(settledCue, { theme, emphasis, sampleRate: 22050 })
-      .then((buffer) => {
-        if (cancelled) return;
-        setRenderError(null);
-        setWave(columns(buffer, span, WAVE_COLUMNS));
-        setPeakDb(loudest(buffer));
-      })
-      .catch((problem: unknown) => {
-        if (!cancelled)
-          setRenderError(
-            problem instanceof Error ? problem.message : String(problem),
-          );
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [settledCue, theme, emphasis, span]);
 
   const updateCue = useCallback(
     (update: (cue: PackCue) => PackCue, group?: string) =>
@@ -648,8 +618,10 @@ export function Studio() {
     openMenu,
   ]);
 
-  const code =
-    codeTab === "pack" ? packCode(settledPack) : usageCode(settledPack);
+  const code = useMemo(
+    () => codeTab === "pack" ? packCode(settledPack) : usageCode(settledPack),
+    [codeTab, settledPack],
+  );
 
   return (
     <div className={styles.studio} data-dropping={dropping || undefined}>
@@ -698,6 +670,7 @@ export function Studio() {
       <CueCards
         cues={pack.cues}
         activeId={cue.id}
+        onPreview={setPreview}
         theme={theme}
         emphasis={emphasis}
         onSelect={(id) => {
@@ -770,7 +743,7 @@ export function Studio() {
           gesture={gesture}
           lanes={lanes}
           wave={cue.clips.length ? wave : null}
-          level={cue.clips.length ? peakDb : null}
+          level={cue.clips.length ? rendered?.peakDb ?? null : null}
           ghost={ghost}
           playhead={playhead}
           space={
@@ -808,7 +781,7 @@ export function Studio() {
         />
       </div>
 
-      {renderError ? <pre className={styles.error}>{renderError}</pre> : null}
+      {preview instanceof Error ? <pre className={styles.error}>{preview.message}</pre> : null}
 
       <div className={styles.output}>
         <div className={styles.outputBar}>

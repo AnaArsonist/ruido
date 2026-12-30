@@ -29,15 +29,16 @@ export function renderCue(
   options: PlayOptions,
   held: boolean,
   startTime: number,
+  random: () => number = Math.random,
 ): Rendered | null {
   const emphasis = toEmphasis(options.emphasis);
   const layers = arrange(cue.layers, emphasis);
   if (layers.length === 0) return null;
 
   const { vary } = cue;
-  const pitch = 2 ** (finite(options.pitch, 0) / 12) * (vary?.pitch ? nudge(vary.pitch) : 1);
-  const force = vary?.level ? nudge(vary.level) : 1;
-  const stretch = Math.max(0.1, finite(options.stretch, 1)) * (vary?.time ? nudge(vary.time) : 1);
+  const pitch = 2 ** (finite(options.pitch, 0) / 12) * (vary?.pitch ? nudge(vary.pitch, random) : 1);
+  const force = vary?.level ? nudge(vary.level, random) : 1;
+  const stretch = Math.max(0.1, finite(options.stretch, 1)) * (vary?.time ? nudge(vary.time, random) : 1);
 
   const master = context.createGain();
   const level = cue.gain * theme.gain * EMPHASIS_GAIN[emphasis] * clamp(finite(options.volume, 1), 0, 1);
@@ -118,7 +119,7 @@ export function renderCue(
     force,
     stretch,
     held,
-    random: Math.random,
+    random,
     noise: (color) => getNoise(context, color),
   };
   const voices = layers.map((layer) =>
@@ -127,12 +128,12 @@ export function renderCue(
 
   return {
     get end() {
-      return Math.max(...voices.map((voice) => voice.end));
+      return voices.reduce((end, voice) => Math.max(end, voice.end), -Infinity);
     },
     tail,
     linger,
     release(at) {
-      return Math.max(...voices.map((voice) => voice.release(at)));
+      return voices.reduce((end, voice) => Math.max(end, voice.release(at)), -Infinity);
     },
     stop(at) {
       for (const voice of voices) voice.stop(at);
