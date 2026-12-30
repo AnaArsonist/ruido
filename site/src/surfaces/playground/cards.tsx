@@ -1,6 +1,6 @@
 "use client";
 
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion, useIsPresent, useReducedMotion } from "motion/react";
 import {
   useEffect,
   useLayoutEffect,
@@ -12,7 +12,7 @@ import {
 } from "react";
 import { play, type Emphasis, type Theme } from "@anaarsonist/ruido";
 import { TextMorph } from "torph/react";
-import { formatRendered, Waveform } from "@/components/sound/waveform";
+import { formatRendered, Waveform, type Rendered } from "@/components/sound/waveform";
 import { JOBS } from "@/content/cues";
 import { useDebounced } from "./history";
 import {
@@ -57,11 +57,14 @@ function describe(cue: PackCue): string {
   );
 }
 
+export type Preview = Rendered | Error | null;
+
 interface CardProps {
   cue: PackCue;
   theme: Theme;
   emphasis: Emphasis;
   active: boolean;
+  onPreview: (preview: Preview) => void;
   removable: boolean;
   others: string[];
   onSelect: () => void;
@@ -131,6 +134,7 @@ function Card({
   theme,
   emphasis,
   active,
+  onPreview,
   removable,
   others,
   onSelect,
@@ -139,12 +143,13 @@ function Card({
   onDuplicate,
   ref,
 }: CardProps) {
-  const settled = useDebounced(cue, 200);
+  const settled = useDebounced(cue, active ? 90 : 200);
   const built = useMemo(() => buildCue(settled), [settled]);
   const [armed, setArmed] = useState(false);
   const reduced = useReducedMotion();
   const [ruler, confirmWidth] = useConfirmWidth();
-  const [meta, setMeta] = useState("");
+  const [preview, setPreview] = useState<Preview>(null);
+  const present = useIsPresent();
   const [focused, setFocused] = useState(false);
   const [playing, setPlaying] = useState(0);
   const [editing, setEditing] = useState(false);
@@ -162,10 +167,14 @@ function Card({
     return () => clearTimeout(timer);
   }, [armed]);
 
+  useLayoutEffect(() => {
+    if (active && present) onPreview(preview);
+  }, [active, present, preview, onPreview]);
+
   const caption = editing
     ? (problem ?? "Enter to rename")
-    : focused && meta && cue.clips.length
-      ? meta
+    : focused && preview && !(preview instanceof Error) && cue.clips.length
+      ? formatRendered(preview)
       : describe(cue);
 
   return (
@@ -227,7 +236,8 @@ function Card({
           weight={0.42}
           playing={playing}
           className={styles.cardWave}
-          onRender={(rendered) => setMeta(formatRendered(rendered))}
+          onRender={setPreview}
+          onError={(error) => setPreview(error instanceof Error ? error : new Error(String(error)))}
         />
         <TextMorph className={styles.cardJob}>{caption}</TextMorph>
       </motion.button>
@@ -310,6 +320,7 @@ function Card({
 interface CardsProps {
   cues: PackCue[];
   activeId: string;
+  onPreview: (preview: Preview) => void;
   theme: Theme;
   emphasis: Emphasis;
   onSelect: (id: string) => void;
@@ -380,6 +391,7 @@ function NewCard({
 export function CueCards({
   cues,
   activeId,
+  onPreview,
   theme,
   emphasis,
   onSelect,
@@ -401,6 +413,7 @@ export function CueCards({
             theme={theme}
             emphasis={emphasis}
             active={cue.id === activeId}
+            onPreview={onPreview}
             removable={cues.length > 1}
             others={names.filter((name) => name !== cue.name)}
             onSelect={() => onSelect(cue.id)}
