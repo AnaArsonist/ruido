@@ -4,23 +4,38 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import styles from "./styles.module.css";
 
+function PlaygroundGuide() {
+  return (
+    <div className={styles.fallback}>
+      <h2>Make a UI sound with ruido</h2>
+      <p>
+        The playground lets you build a soundpack in your browser. The interactive editor needs JavaScript to play sounds
+        with Web Audio. You can also follow the <Link href="/docs/making-cues">guide to making cues</Link> in TypeScript.
+      </p>
+      <h2>Try a two-note success cue</h2>
+      <p>
+        Choose the success cue and start with a short tone. Add a second tone a little later on the timeline and raise
+        its pitch. Play the pair, then move the second note closer to the first until the two notes sound like one gesture.
+      </p>
+      <p>
+        Adjust the attack to soften the start of each note and shorten the release for a crisper ending. Read about{" "}
+        <Link href="/docs/layers">layers</Link> to shape the sound or add a little room reverb from the{" "}
+        <Link href="/docs/effects">effects</Link> library. Copy the finished <Link href="/docs/themes">theme</Link> into
+        your app and select it with <code>setTheme()</code>.
+      </p>
+    </div>
+  );
+}
+
 const Studio = dynamic(() => import("./studio").then((module) => module.Studio), {
   ssr: false,
-  loading: () => <div className={styles.loading} />,
+  loading: PlaygroundGuide,
 });
 
 export function Playground() {
   return (
     <section aria-label="Playground">
-      <h1 className="visually-hidden">Playground</h1>
-      <noscript>
-        <p className={styles.fallback}>
-          The playground needs JavaScript. It is a visual editor for building a soundpack: drag tone, FM, noise and struck layers onto a timeline,
-          shape the envelope, filter and effects of each cue, hear every change as you make it, then copy the finished theme into your app. To
-          write the same cues in code, see <Link href="/docs/making-cues">Making cues</Link>, <Link href="/docs/layers">Layers</Link> and{" "}
-          <Link href="/docs/themes">Themes</Link>.
-        </p>
-      </noscript>
+      <h1 className="visually-hidden">UI sound playground</h1>
       <Studio />
     </section>
   );

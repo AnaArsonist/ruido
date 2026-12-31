@@ -15,6 +15,7 @@ export function Soundpacks({ sources }: { sources: Record<string, string> }) {
 
   return (
     <section className={styles.page} aria-label="Soundpacks">
+      <h1 className="visually-hidden">UI soundpacks</h1>
       <Tabs label="Emphasis" items={EMPHASIS_TABS} value={emphasis} onChange={setEmphasis} />
       <ul className={styles.packs}>
         {SOUNDPACKS.map((pack, index) => {

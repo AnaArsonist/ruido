@@ -142,7 +142,7 @@ export function DocsNav() {
           <SoundControls className={styles.controls} />
           {SECTIONS.map((section) => (
             <div key={section.title} className={styles.group}>
-              <h4>{section.title}</h4>
+              <p>{section.title}</p>
               {section.pages.map((page) => <NavItem key={page.href} page={page} />)}
             </div>
           ))}

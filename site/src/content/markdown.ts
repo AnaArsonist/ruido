@@ -138,6 +138,8 @@ export const PAGES: Record<string, () => string | Promise<string>> = {
   ...Object.fromEntries(ALL_PAGES.map(({ href }) => [href, () => doc(href)])),
 };
 
+export const MARKDOWN_PATHS = Object.keys(PAGES).map((path) => (path === "/" ? "index" : path.slice(1)));
+
 export const notFound = `# Page not found
 
 There is no page at this address on ${SITE_URL}. These are the pages that exist:
@@ -158,6 +160,8 @@ export async function llms(): Promise<string> {
 > ${SUMMARY}
 
 Install the npm package \`@anaarsonist/ruido\`. It works with plain HTML and has adapters for React, Vue and Svelte. Add \`.md\` to the URL of any page below to read it as Markdown, or send \`Accept: text/markdown\`. Every page in one file: [llms-full.txt](${SITE_URL}/llms-full.txt)
+
+For a JSON list of pages and direct Markdown URLs, use the [page index](${SITE_URL}/api). See the [OpenAPI specification](${SITE_URL}/openapi.json).
 
 Coding agents can install a skill for wiring and designing sounds: \`npx skills add AnaArsonist/ruido\`
 
