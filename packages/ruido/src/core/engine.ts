@@ -1,4 +1,5 @@
 import { sharedSend } from "./effect.js";
+import { audioConstructor } from "./host.js";
 import { clamp, finite } from "./layer.js";
 import { createBus, getNoise, type Bus } from "./output.js";
 import { getTheme, resolveCue, type Resolved } from "./registry.js";
@@ -35,18 +36,10 @@ const active = new Set<Voice>();
 const latest = new Map<unknown, Voice>();
 const lastPlayed = new Map<unknown, number[]>();
 
-type AudioContextConstructor = new (options?: AudioContextOptions) => AudioContext;
-
-function audioConstructor(): AudioContextConstructor | null {
-  if (typeof window === "undefined") return null;
-  const scope = window as unknown as { AudioContext?: AudioContextConstructor; webkitAudioContext?: AudioContextConstructor };
-  return scope.AudioContext ?? scope.webkitAudioContext ?? null;
-}
-
 const now = () => (typeof performance !== "undefined" ? performance.now() : Date.now());
 
 function arm(): void {
-  if (armed || typeof window === "undefined") return;
+  if (armed || typeof window === "undefined" || typeof window.addEventListener !== "function") return;
   armed = true;
   const wake = () => {
     if (!blocked || !enabled || !context || context.state === "running") return;

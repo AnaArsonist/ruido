@@ -12,7 +12,7 @@ export const metadata = pageMetadata("/docs/frameworks", {
 
 # Frameworks
 
-Install ruido once. The package includes the adapters for React, Vue and Svelte. In plain HTML you can use the core library directly.
+Install ruido once. The package includes the adapters for React, React Native, Vue and Svelte. In plain HTML you can use the core library directly.
 
 <Install />
 
@@ -86,6 +86,38 @@ Browsers can suspend Web Audio until a user interacts with the page. Test with a
 - `useHold(cue, options?)` returns `start` and `release`, and releases on unmount.
 - `useTheme(theme)` sets the active theme.
 - `sound(param)` spreads `data-ruido` attributes onto an element. `sound({ cue: "tap", release: true })` plays on press and again on release.
+
+## React Native
+
+React Native has no Web Audio, so this entry plays through [react-native-audio-api](https://docs.swmansion.com/react-native-audio-api/). It contains native code, so Expo apps need a development build instead of Expo Go.
+
+```sh
+npx expo install react-native-audio-api
+```
+
+```tsx
+import { Pressable, Text } from "react-native";
+import { useSound } from "@anaarsonist/ruido/native";
+
+export function Save() {
+  const tap = useSound("tap");
+  return (
+    <Pressable onPressIn={() => tap()}>
+      <Text>Save</Text>
+    </Pressable>
+  );
+}
+```
+
+By default, iOS plays sounds even with the silent switch on, and pauses other apps' music. To avoid both, run this once when your app starts:
+
+```ts
+import { AudioManager } from "react-native-audio-api";
+
+AudioManager.setSystemOptions({ ios: { category: "ambient" } });
+```
+
+The entry has everything from the core plus `useSound`, `useHold` and `useTheme`. `bind()` does nothing here because there is no DOM. Some `strong` cues can be up to 2.5 dB louder than on the web, because react-native-audio-api has no compressor.
 
 ## Vue
 

@@ -11,6 +11,7 @@ export const SECTIONS: { title: string; pages: DocPage[] }[] = [
         title: "Frameworks",
         children: [
           { href: "/docs/frameworks#react", title: "React" },
+          { href: "/docs/frameworks#react-native", title: "React Native" },
           { href: "/docs/frameworks#vue", title: "Vue" },
           { href: "/docs/frameworks#svelte", title: "Svelte" },
           { href: "/docs/frameworks#html", title: "HTML" },
