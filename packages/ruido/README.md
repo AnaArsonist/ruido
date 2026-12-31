@@ -188,7 +188,7 @@ import { vSound, useSound } from "@anaarsonist/ruido/vue";
 
 ### React Native
 
-React Native has no Web Audio, so this entry plays through [react-native-audio-api](https://docs.swmansion.com/react-native-audio-api/). It contains native code, so Expo apps need a development build instead of Expo Go.
+React Native has no Web Audio, so `@anaarsonist/ruido/native` plays its cues through [react-native-audio-api](https://docs.swmansion.com/react-native-audio-api/). That library contains native code, which means an Expo app needs a development build because Expo Go doesn't include it.
 
 ```sh
 npx expo install react-native-audio-api
@@ -208,7 +208,7 @@ export function Save() {
 }
 ```
 
-By default, iOS plays sounds even with the silent switch on, and pauses other apps' music. To avoid both, run this once when your app starts:
+By default, iOS plays the cues even when the silent switch is on, and it stops music from other apps. Run this once when your app starts if you want iOS to respect the silent switch and keep the music playing:
 
 ```ts
 import { AudioManager } from "react-native-audio-api";
@@ -216,7 +216,7 @@ import { AudioManager } from "react-native-audio-api";
 AudioManager.setSystemOptions({ ios: { category: "ambient" } });
 ```
 
-The entry has everything from the core plus `useSound`, `useHold` and `useTheme`. `bind()` does nothing here because there is no DOM. Some `strong` cues can be up to 2.5 dB louder than on the web, because react-native-audio-api has no compressor.
+You can import everything from the core here, along with `useSound`, `useHold` and `useTheme`. React Native has no DOM, so `bind()` does nothing and you play cues from your event handlers instead. Some `strong` cues are up to 2.5 dB louder than on the web because react-native-audio-api has no compressor.
 
 ## Settings
 
@@ -228,7 +228,7 @@ The entry has everything from the core plus `useSound`, `useHold` and `useTheme`
 - A cue played again releases its previous voice instead of stacking, unless it is `retrigger: "stack"`. A global cap of 32 voices steals the oldest.
 - Frequent cues vary a little on every play: pitch and force move together, so a harder hit is louder and brighter.
 - Output runs through a subsonic cut, a gentle compressor and a soft clipper, then the master volume, so `setVolume(0.5)` is always half as loud.
-- ESM only, no side effects outside the native entry, and safe to import on the server.
+- ESM only and safe to import on the server. Only the native entry has side effects.
 
 ## Credits
 

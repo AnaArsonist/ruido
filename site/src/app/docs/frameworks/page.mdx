@@ -89,7 +89,7 @@ Browsers can suspend Web Audio until a user interacts with the page. Test with a
 
 ## React Native
 
-React Native has no Web Audio, so this entry plays through [react-native-audio-api](https://docs.swmansion.com/react-native-audio-api/). It contains native code, so Expo apps need a development build instead of Expo Go.
+React Native has no Web Audio, so `@anaarsonist/ruido/native` plays its cues through [react-native-audio-api](https://docs.swmansion.com/react-native-audio-api/). That library contains native code, which means an Expo app needs a development build because Expo Go doesn't include it.
 
 ```sh
 npx expo install react-native-audio-api
@@ -109,7 +109,7 @@ export function Save() {
 }
 ```
 
-By default, iOS plays sounds even with the silent switch on, and pauses other apps' music. To avoid both, run this once when your app starts:
+By default, iOS plays the cues even when the silent switch is on, and it stops music from other apps. Run this once when your app starts if you want iOS to respect the silent switch and keep the music playing:
 
 ```ts
 import { AudioManager } from "react-native-audio-api";
@@ -117,7 +117,7 @@ import { AudioManager } from "react-native-audio-api";
 AudioManager.setSystemOptions({ ios: { category: "ambient" } });
 ```
 
-The entry has everything from the core plus `useSound`, `useHold` and `useTheme`. `bind()` does nothing here because there is no DOM. Some `strong` cues can be up to 2.5 dB louder than on the web, because react-native-audio-api has no compressor.
+You can import everything from the core here, along with `useSound`, `useHold` and `useTheme`. React Native has no DOM, so `bind()` does nothing and you play cues from your event handlers instead. Some `strong` cues are up to 2.5 dB louder than on the web because react-native-audio-api has no compressor.
 
 ## Vue
 
