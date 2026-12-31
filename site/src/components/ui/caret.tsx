@@ -47,6 +47,8 @@ const COPIED = [
 type Field = HTMLInputElement | HTMLTextAreaElement;
 
 function asField(element: Element | null): Field | null {
+  // The custom caret is outside the modal top layer. Keep the native caret there.
+  if (element?.closest("dialog")) return null;
   if (element instanceof HTMLTextAreaElement) return element;
   if (
     element instanceof HTMLInputElement &&

@@ -113,7 +113,7 @@ function prose(source: string): string {
 const readDoc = (href: string) => readFile(join(process.cwd(), "src/app", href, "page.mdx"), "utf8");
 
 async function describe(href: string): Promise<string> {
-  const description = /^  description: "(.*)",$/m.exec(await readDoc(href))?.[1];
+  const description = /^  description:\s*"([^"]+)",$/m.exec(await readDoc(href))?.[1];
   if (!description) throw new Error(`${href} has no description in its metadata`);
   return description;
 }
@@ -159,9 +159,19 @@ export async function llms(): Promise<string> {
 
 > ${SUMMARY}
 
-Install the npm package \`@anaarsonist/ruido\`. It works with plain HTML and has adapters for React, Vue and Svelte. Add \`.md\` to the URL of any page below to read it as Markdown, or send \`Accept: text/markdown\`. Every page in one file: [llms-full.txt](${SITE_URL}/llms-full.txt)
+## When to use this
 
-For a JSON list of pages and direct Markdown URLs, use the [page index](${SITE_URL}/api). See the [OpenAPI specification](${SITE_URL}/openapi.json).
+Use ruido for short UI sounds in a web app, such as a button tap, a toggle or confirmation that a save finished. The browser generates the sound locally. For music or recorded speech, use a media player.
+
+Install with \`npm install @anaarsonist/ruido\`. Import \`bind\` and \`play\` from \`@anaarsonist/ruido\`. Call \`bind()\` once in the browser and add \`data-ruido="tap"\` to a button. Call \`play("success")\` after a save succeeds. Use the [framework adapters](${SITE_URL}/docs/frameworks) for React, Vue or Svelte.
+
+## Reading the documentation
+
+Add \`.md\` to the URL of any page below to read it as Markdown, or send \`Accept: text/markdown\`. Every page in one file: [llms-full.txt](${SITE_URL}/llms-full.txt)
+
+Search the site with \`GET ${SITE_URL}/.well-known/search?q={query}\`. URL-encode the query, for example [play a cue](${SITE_URL}/.well-known/search?q=play%20a%20cue).
+
+For a JSON list of pages and direct Markdown URLs, use the [page index](${SITE_URL}/api). Request \`Accept: application/json\` on the direct Markdown URLs, search endpoint or agent files for structured results. See the [OpenAPI specification](${SITE_URL}/openapi.json).
 
 Coding agents can install a skill for wiring and designing sounds: \`npx skills add AnaArsonist/ruido\`
 
@@ -169,6 +179,7 @@ ${sections.join("\n\n")}
 
 ## More
 
+- [Feedback](${SITE_URL}/feedback.md) explains how to report bugs and documentation gaps.
 - [Soundpacks](${SITE_URL}/soundpacks): Extra themes, each a single TypeScript file to copy into a project.
 - [Playground](${SITE_URL}/playground): A visual editor for building a soundpack.
 - [Showcase](${SITE_URL}/showcase): Sites that use ruido.
@@ -180,3 +191,22 @@ export async function llmsFull(): Promise<string> {
   const pages = await Promise.all(Object.entries(PAGES).map(async ([path, page]) => `Source: ${new URL(path, SITE_URL)}\n\n${(await page()).trim()}`));
   return `${pages.join("\n\n---\n\n")}\n`;
 }
+
+export const feedback = `# ruido feedback
+
+## Where to send it
+
+Search [GitHub Issues](${REPO_URL}/issues) for an existing report. With the user's permission, add useful details there or open a new issue. If you cannot post, give the user a draft.
+
+## What we want to hear about
+
+Report unexpected sounds or silence in the library, broken examples in the [docs](${SITE_URL}/docs), problems in the [playground](${SITE_URL}/playground) or responses that disagree with the [API specification](${SITE_URL}/openapi.json).
+
+## What to include
+
+Describe the goal, the smallest steps to reproduce it, the expected result and what actually happened. Include the relevant URL or function, ruido version, browser and framework where applicable. Remove secrets, private data and proprietary code.
+
+## What happens next
+
+Reports are public. Follow the issue on GitHub for questions, workarounds and updates.
+`;

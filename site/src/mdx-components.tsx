@@ -4,6 +4,7 @@ import Link from "next/link";
 import React, { type ReactNode } from "react";
 import { CodeBlock } from "@/components/code/code-block";
 import { Squiggle } from "@/components/ui/squiggle";
+import { headingId } from "@/content/search";
 import { ICONS } from "@/content/frameworks";
 
 const text = (node: ReactNode): string => {
@@ -13,21 +14,15 @@ const text = (node: ReactNode): string => {
   return "";
 };
 
-const slug = (node: ReactNode) =>
-  text(node)
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
-
 const ICON_BY_NAME = new Map(Object.entries(ICONS).map(([name, icon]) => [name.toLowerCase(), icon]));
 
 const heading = (Tag: "h2" | "h3") => {
   const Heading = ({ children }: { children?: ReactNode }) => {
-    const id = slug(children);
+    const id = headingId(text(children));
     const icon = ICON_BY_NAME.get(text(children).trim().toLowerCase());
     return (
       <Tag id={id}>
-        <a href={`#${id}`} className={icon ? "with-icon" : undefined}>
+        <a data-ruido="tap" data-ruido-emphasis="subtle" href={`#${id}`} className={icon ? "with-icon" : undefined}>
           {icon ? <Image src={icon.src} width={icon.width} height={icon.height} alt="" /> : null}
           {children}
         </a>
@@ -45,14 +40,14 @@ const components: MDXComponents = {
   a: ({ href = "", children }) => {
     const icon = href.startsWith("/docs/frameworks#") ? ICON_BY_NAME.get(text(children).toLowerCase()) : undefined;
     return href.startsWith("/") ? (
-      <Link href={href} className={icon ? "framework-link" : undefined}>
+      <Link data-ruido="tap" data-ruido-emphasis="subtle" href={href} className={icon ? "framework-link" : undefined}>
         <Squiggle>
           {icon && <Image {...icon} alt="" />}
           {children}
         </Squiggle>
       </Link>
     ) : (
-      <a href={href} target="_blank" rel="noreferrer">
+      <a data-ruido="tap" data-ruido-emphasis="subtle" href={href} target="_blank" rel="noreferrer">
         <Squiggle>{children}</Squiggle>
       </a>
     );

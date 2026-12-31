@@ -16,11 +16,15 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
+  other: {
+    "agent:endpoint": `${SITE_URL}/.well-known/search?q={query}`,
+    "agent:method": "GET",
+  },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
-    <html lang="en" data-theme="plastic" className={paperMono.variable}>
+    <html lang="en-GB" data-theme="plastic" className={paperMono.variable}>
       <body>
         <SoundProvider>
           <Shell>{children}</Shell>

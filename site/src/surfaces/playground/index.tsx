@@ -10,7 +10,7 @@ function PlaygroundGuide() {
       <h2>Make a UI sound with ruido</h2>
       <p>
         The playground lets you build a soundpack in your browser. The interactive editor needs JavaScript to play sounds
-        with Web Audio. You can also follow the <Link href="/docs/making-cues">guide to making cues</Link> in TypeScript.
+        with Web Audio. You can also follow the <Link data-ruido="tap" data-ruido-emphasis="subtle" href="/docs/making-cues">guide to making cues</Link> in TypeScript.
       </p>
       <h2>Try a two-note success cue</h2>
       <p>
@@ -19,8 +19,8 @@ function PlaygroundGuide() {
       </p>
       <p>
         Adjust the attack to soften the start of each note and shorten the release for a crisper ending. Read about{" "}
-        <Link href="/docs/layers">layers</Link> to shape the sound or add a little room reverb from the{" "}
-        <Link href="/docs/effects">effects</Link> library. Copy the finished <Link href="/docs/themes">theme</Link> into
+        <Link data-ruido="tap" data-ruido-emphasis="subtle" href="/docs/layers">layers</Link> to shape the sound or add a little room reverb from the{" "}
+        <Link data-ruido="tap" data-ruido-emphasis="subtle" href="/docs/effects">effects</Link> library. Copy the finished <Link data-ruido="tap" data-ruido-emphasis="subtle" href="/docs/themes">theme</Link> into
         your app and select it with <code>setTheme()</code>.
       </p>
     </div>

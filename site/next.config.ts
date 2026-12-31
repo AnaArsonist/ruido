@@ -22,6 +22,7 @@ const AGENTS = vercelRoutes(["/"], { agents: { exclude: ["Cursor"] } }).routes.f
 if (AGENTS.length !== 2) throw new Error("agentside no longer returns one Accept rule and one user agent rule");
 
 const nextConfig: NextConfig = {
+  outputFileTracingIncludes: { "/.well-known/search": ["./src/app/docs/**/page.mdx"] },
   pageExtensions: ["ts", "tsx", "mdx"],
   transpilePackages: ["@anaarsonist/ruido"],
   redirects: async () => [
@@ -47,10 +48,18 @@ const nextConfig: NextConfig = {
       },
     ]),
   rewrites: async () => ({
-    beforeFiles: PAGES.flatMap(({ source, name }) => [
-      { source: `/${name}.md`, destination: `/md/${name}` },
-      ...AGENTS.map((conditions) => ({ source, ...conditions, destination: `/md/${name}` })),
-    ]),
+    beforeFiles: [
+      ...["/llms.txt", "/llms-full.txt", "/feedback.md", ...PAGES.map(({ name }) => `/md/${name}`)].map((source) => ({
+        source,
+        has: [accepts("application/json")],
+        missing: [accepts("text/html"), MARKDOWN, accepts("text/plain")],
+        destination: `/api/read${source}`,
+      })),
+      ...PAGES.flatMap(({ source, name }) => [
+        { source: `/${name}.md`, destination: `/md/${name}` },
+        ...AGENTS.map((conditions) => ({ source, ...conditions, destination: `/md/${name}` })),
+      ]),
+    ],
     fallback: [
       { source: "/:path(.*\\.md)", destination: "/not-found.md" },
       { source: "/:path*", has: [MARKDOWN], destination: "/not-found.md" },

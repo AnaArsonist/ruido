@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, ViewTransition, type ReactNode } from "react";
 import { REPO_URL, VERSION } from "@/content/site";
+import { Search } from "./search";
 import { Author } from "./author";
 import { Pronounce } from "./pronounce";
 import { Volume } from "@/components/sound/volume";
@@ -60,6 +61,7 @@ export function Shell({ children }: { children: ReactNode }) {
             <p>{TAGLINE}</p>
           </div>
           <nav className={styles.links}>
+            <Search />
             <Link
               href="/docs"
               data-ruido="tap"

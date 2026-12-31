@@ -16,14 +16,14 @@ export function Homepage() {
     <>
       <section className={styles.section}>
         <p className={styles.prose}>
-          Your site already has its own typeface and palette. ruido gives it a
-          sound to match, written in code and synthesized live in the browser:
-          use the built-in cues or program your own.
+          Your site already has its own typeface and palette. ruido is a UI
+          sound library that gives it a sound to match. Use the built-in cues or
+          write your own. Web Audio synthesises each sound in the browser.
         </p>
       </section>
 
       <section className={styles.section}>
-        <h2>Try it</h2>
+        <h2>Try UI sound effects</h2>
         <TryIt />
       </section>
 
@@ -110,7 +110,11 @@ export function Homepage() {
           ruido has a skill for coding agents. It teaches yours which cue fits
           which moment, how to turn a description into a sound, and which
           mistakes play nothing without an error. What it covers is in the{" "}
-          <Link href="/docs/skill" data-ruido="tap" data-ruido-emphasis="subtle">
+          <Link
+            href="/docs/skill"
+            data-ruido="tap"
+            data-ruido-emphasis="subtle"
+          >
             <Squiggle>skill docs</Squiggle>
           </Link>
           .

@@ -2,8 +2,9 @@ import { pageMetadata, StructuredData } from "@/content/metadata";
 import { DemoRow, Play, ThemeComparison } from "@/surfaces/docs/index";
 
 export const metadata = pageMetadata("/docs", {
-  title: "ruido • A programmable sonic design system",
-  description: "Give your site a signature sound with ruido. Start with a theme or soundpack and program your own UI sounds with Web Audio.",
+  title: "Introduction • UI sounds for the web",
+  description:
+    "Give your site a signature sound with ruido. Start with a theme or soundpack and program your own UI sounds with Web Audio.",
 });
 
 <StructuredData metadata={metadata} />
@@ -20,13 +21,13 @@ Take a draft editor. Clicking Save and pressing the keyboard shortcut should giv
 
 A [cue](/docs/cues) names the job. Save and Publish both use `success`. Give Publish stronger emphasis so the writer can hear when a post goes live.
 
-| Event | Cue | Emphasis | Reason |
-| --- | --- | --- | --- |
-| Press Save | `tap` | subtle | Let the writer know the button responded |
-| Autosave completes | None | None | Let the writer keep typing |
-| Manual save completes | `success` | subtle | Confirm the draft is safe |
-| Publish completes | `success` | strong | Confirm the post is live |
-| Save fails | `error` | normal | Draw attention to the retry message |
+| Event                 | Cue       | Emphasis | Reason                                   |
+| --------------------- | --------- | -------- | ---------------------------------------- |
+| Press Save            | `tap`     | subtle   | Let the writer know the button responded |
+| Autosave completes    | None      | None     | Let the writer keep typing               |
+| Manual save completes | `success` | subtle   | Confirm the draft is safe                |
+| Publish completes     | `success` | strong   | Confirm the post is live                 |
+| Save fails            | `error`   | normal   | Draw attention to the retry message      |
 
 Listen for the difference between saving and publishing. Then try a failed save.
 

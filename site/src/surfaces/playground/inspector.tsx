@@ -291,7 +291,7 @@ function ClipFields({ clip, span, onEdit }: { clip: Clip; span: number; onEdit: 
       {clip.kind === "noise" ? (
         <>
           <Choice label="Filter" items={FILTERS} value={clip.type ?? "bandpass"} onChange={set("type")} />
-          <Choice label="Color" items={COLORS} value={clip.color ?? "white"} onChange={set("color")} />
+          <Choice label="Colour" items={COLORS} value={clip.color ?? "white"} onChange={set("color")} />
         </>
       ) : null}
       {hasQ ? (

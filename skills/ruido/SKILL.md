@@ -5,19 +5,19 @@ description: Add interaction sounds to a website or web app with ruido (@anaarso
 
 # ruido
 
-ruido plays short interface sounds that are synthesized live with Web Audio. There are no audio files. A **cue** is a named interface job (`tap`, `success`, `error`…), a **theme** gives every cue a material (glass, wood, synth, plastic), and **emphasis** says how much the moment matters.
+ruido plays short interface sounds that are synthesised live with Web Audio. There are no audio files. A **cue** is a named interface job (`tap`, `success`, `error`…), a **theme** gives every cue a material (glass, wood, synth, plastic), and **emphasis** says how much the moment matters.
 
 The package is `@anaarsonist/ruido`, ESM only, safe to import on the server.
 
-| Import                        | What is there                                                            |
-| ----------------------------- | ------------------------------------------------------------------------ |
-| `@anaarsonist/ruido`          | `bind`, `play`, `start`, settings, `defineCue`, `defineTheme`, `glass`   |
-| `@anaarsonist/ruido/react`    | `useBind`, `useSound`, `useHold`, `useTheme`, `sound`                    |
-| `@anaarsonist/ruido/vue`      | `vSound`, `useSound`, `useHold`                                          |
-| `@anaarsonist/ruido/svelte`   | `sound`, `hold`, `play`                                                  |
-| `@anaarsonist/ruido/layers`   | `tone`, `fm`, `noise`, `struck`, `impact`, `knock`, `tick`, `click`, `air`, `thud` |
-| `@anaarsonist/ruido/effects`  | `reverb`, `room`, `hall`, `echo`, `saturate`                             |
-| `@anaarsonist/ruido/themes`   | `glass`, `wood`, `synth`, `plastic`                                      |
+| Import                       | What is there                                                                      |
+| ---------------------------- | ---------------------------------------------------------------------------------- |
+| `@anaarsonist/ruido`         | `bind`, `play`, `start`, settings, `defineCue`, `defineTheme`, `glass`             |
+| `@anaarsonist/ruido/react`   | `useBind`, `useSound`, `useHold`, `useTheme`, `sound`                              |
+| `@anaarsonist/ruido/vue`     | `vSound`, `useSound`, `useHold`                                                    |
+| `@anaarsonist/ruido/svelte`  | `sound`, `hold`, `play`                                                            |
+| `@anaarsonist/ruido/layers`  | `tone`, `fm`, `noise`, `struck`, `impact`, `knock`, `tick`, `click`, `air`, `thud` |
+| `@anaarsonist/ruido/effects` | `reverb`, `room`, `hall`, `echo`, `saturate`                                       |
+| `@anaarsonist/ruido/themes`  | `glass`, `wood`, `synth`, `plastic`                                                |
 
 This skill was written against ruido 0.2. `impact`, a cue's own `release` and the `plastic` theme need a ruido newer than 0.2.6. The installed package is the source of truth for names and types: `node_modules/@anaarsonist/ruido/README.md` and `dist/*.d.ts`. What this skill adds is the judgment the README leaves out, and the list of mistakes that make no error and no sound.
 
@@ -48,24 +48,26 @@ Pick the theme that fits the product and set it once at startup: `glass` (the de
 
 A cue names the job, not the sound, so choose by what happened. `references/cues.md` has a section on each cue for the cases this table does not settle.
 
-| What happened                                            | Cue                 | Emphasis                              |
-| -------------------------------------------------------- | ------------------- | ------------------------------------- |
-| A button or link that does something                     | `tap`               | `subtle` for secondary and icon ones  |
-| Picking among options: tabs, menu items, segments, radio | `select`            |                                       |
-| Flipping one thing: switch, checkbox, like, pin          | `toggle`            |                                       |
-| A dialog, drawer, popover or menu appearing or leaving   | `open` / `close`    | `subtle` for small popovers           |
-| Typing in a text field                                   | `type`              | automatic, see below                  |
-| It worked, quietly: saved, copied, synced                | `success`           | `subtle`                              |
-| It worked and it matters: published, paid, sent          | `success`           | `strong`                              |
-| It half worked, or needs attention before going on       | `warning`           |                                       |
-| It failed or was refused                                 | `error`             |                                       |
-| Something arrived that the user did not ask for just now | `notify`            |                                       |
-| The user is waiting on work: upload, export, build       | `start("loading")`  | `release()` when it ends              |
+| What happened                                            | Cue                | Emphasis                             |
+| -------------------------------------------------------- | ------------------ | ------------------------------------ |
+| A button or link that does something                     | `tap`              | `subtle` for secondary and icon ones |
+| Picking among options: tabs, menu items, segments, radio | `select`           |                                      |
+| Flipping one thing: switch, checkbox, like, pin          | `toggle`           |                                      |
+| A dialog, drawer, popover or menu appearing or leaving   | `open` / `close`   | `subtle` for small popovers          |
+| Typing in a text field                                   | `type`             | automatic, see below                 |
+| It worked, quietly: saved, copied, synced                | `success`          | `subtle`                             |
+| It worked and it matters: published, paid, sent          | `success`          | `strong`                             |
+| It half worked, or needs attention before going on       | `warning`          |                                      |
+| It failed or was refused                                 | `error`            |                                      |
+| Something arrived that the user did not ask for just now | `notify`           |                                      |
+| The user is waiting on work: upload, export, build       | `start("loading")` | `release()` when it ends             |
 
 **Interactions go in markup, results go in code.** A click is known to the element, so mark the element. A result is only known to the code that got it, so play it there, in the branch where it actually happened:
 
 ```tsx
-<button data-ruido="tap" data-ruido-release onClick={publish}>Publish</button>
+<button data-ruido="tap" data-ruido-release onClick={publish}>
+  Publish
+</button>
 ```
 
 ```ts

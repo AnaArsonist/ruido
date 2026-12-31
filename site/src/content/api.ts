@@ -1,5 +1,7 @@
 import { SITE_URL } from "@/content/site";
 
+export const MAX_QUERY_LENGTH = 200;
+
 export function jsonNotFound() {
   return Response.json(
     {

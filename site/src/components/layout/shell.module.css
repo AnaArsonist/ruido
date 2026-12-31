@@ -164,3 +164,10 @@
 .meta a[aria-current="page"] {
   color: var(--text);
 }
+
+@media (max-width: 600px) {
+  .frame { padding: 0 16px; }
+  .header { gap: 8px; }
+  .title p { display: none; }
+  .links .github { margin-left: 6px; }
+}
