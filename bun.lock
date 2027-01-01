@@ -17,7 +17,7 @@
     },
     "packages/ruido": {
       "name": "@anaarsonist/ruido",
-      "version": "0.2.9",
+      "version": "0.2.10",
       "devDependencies": {
         "@types/react": "^19.3.4",
         "happy-dom": "^21.0.4",
