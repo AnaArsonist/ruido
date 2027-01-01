@@ -4,7 +4,7 @@ import { reverb } from "../effects/reverb.js";
 import { impact, type ImpactHit } from "../layers/impact.js";
 import { knock, thud } from "../layers/kit.js";
 import { noise } from "../layers/noise.js";
-import { tone } from "../layers/tone.js";
+import { tone, type ToneOptions } from "../layers/tone.js";
 
 interface Part {
   decay?: number;
@@ -26,6 +26,10 @@ function tok(frequency: number, { decay = 0.1, peak = 0.12, touch = 1, ...rest }
     tone({ ...at, frequency: frequency * 2.64, attack: 0.001, decay: decay * 0.3, peak: peak * 0.22 }),
     noise({ ...at, type: "bandpass", frequency: frequency * 1.9, q: 1.6, attack: 0.0005, decay: 0.008, peak: peak * 2.4 * touch }),
   ];
+}
+
+function hum(frequency: number, options: Omit<ToneOptions, "frequency">): Layer {
+  return tone({ frequency, waveform: "triangle", decay: 0.4, sustain: 0.8, release: 0.6, hold: 1.2, filter: { frequency: 620, q: 0.4 }, ...options });
 }
 
 const FROM = [90, 180, 280, 400, 560, 800, 1100, 1500, 2000, 2700, 3600, 4800, 6400, 8500, 11500] as const;
@@ -206,10 +210,10 @@ export const plastic = defineTheme({
       room: 0.5,
       minInterval: 0,
       layers: [
-        noise({ color: "pink", type: "bandpass", frequency: 520, q: 1, attack: 0.3, decay: 0.4, sustain: 0.75, release: 0.4, hold: 1.2, peak: 0.5, tremolo: { rate: 6.5, depth: 0.45 } }),
-        tone({ frequency: 220, waveform: "triangle", attack: 0.4, decay: 0.4, sustain: 0.7, release: 0.5, hold: 1.2, peak: 0.02, filter: { frequency: 700, q: 0.5 } }),
-        noise({ color: "pink", type: "bandpass", frequency: 1500, q: 1.6, attack: 0.5, decay: 0.3, sustain: 0.7, release: 0.4, hold: 1.2, peak: 0.12, tremolo: { rate: 3.25, depth: 0.5 }, from: "normal" }),
-        tone({ frequency: 110, attack: 0.5, decay: 0.5, sustain: 0.7, release: 0.6, hold: 1.2, peak: 0.035, from: "strong" }),
+        hum(196, { attack: 0.3, peak: 0.05, tremolo: { rate: 1.7, depth: 0.22 } }),
+        hum(293.66, { attack: 0.42, peak: 0.034, detune: 4, tremolo: { rate: 2.3, depth: 0.28 } }),
+        hum(392, { attack: 0.6, peak: 0.01, detune: -4, tremolo: { rate: 1.1, depth: 0.4 }, from: "normal" }),
+        hum(98, { attack: 0.5, peak: 0.035, from: "strong" }),
       ],
     },
   },
