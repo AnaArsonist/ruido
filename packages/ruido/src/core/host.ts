@@ -4,12 +4,19 @@ export type OfflineAudioContextConstructor = new (channels: number, length: numb
 export interface AudioHost {
   AudioContext: AudioContextConstructor;
   OfflineAudioContext: OfflineAudioContextConstructor;
+  idleAfter?: number;
+  resumeTimeout?: number;
+  beforePlay?(context: AudioContext): void;
 }
 
 let host: AudioHost | null = null;
 
 export function setAudioHost(next: AudioHost): void {
   host = next;
+}
+
+export function audioHost(): AudioHost | null {
+  return host;
 }
 
 export function audioConstructor(): AudioContextConstructor | null {

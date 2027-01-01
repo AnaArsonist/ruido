@@ -1,6 +1,8 @@
 import type { AudioContextConstructor, AudioHost, OfflineAudioContextConstructor } from "./host.js";
 
 const COMPRESSOR_MAKEUP = 1.551;
+const IDLE_AFTER = 30_000;
+const RESUME_TIMEOUT = 3000;
 
 type ContextClass = new (...args: any[]) => BaseAudioContext;
 
@@ -64,5 +66,8 @@ export function nativeHost(audio: { AudioContext: unknown; OfflineAudioContext: 
   return {
     AudioContext: adapt(audio.AudioContext as ContextClass) as unknown as AudioContextConstructor,
     OfflineAudioContext: adapt(audio.OfflineAudioContext as ContextClass) as unknown as OfflineAudioContextConstructor,
+    idleAfter: IDLE_AFTER,
+    resumeTimeout: RESUME_TIMEOUT,
+    beforePlay: (context) => void context.resume().catch(() => {}),
   };
 }

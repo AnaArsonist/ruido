@@ -1,5 +1,5 @@
 import { sharedSend } from "./effect.js";
-import { audioConstructor } from "./host.js";
+import { audioConstructor, audioHost } from "./host.js";
 import { clamp, finite } from "./layer.js";
 import { createBus, getNoise, type Bus } from "./output.js";
 import { getTheme, resolveCue, type Resolved } from "./registry.js";
@@ -81,7 +81,11 @@ function getBus(audio: AudioContext): Bus {
   return bus;
 }
 
-function whenRunning(audio: AudioContext, timeout = hasRun ? SLOW_RESUME_TIMEOUT : RESUME_TIMEOUT): Promise<boolean> {
+function resumeTimeout(): number {
+  return hasRun ? SLOW_RESUME_TIMEOUT : (audioHost()?.resumeTimeout ?? RESUME_TIMEOUT);
+}
+
+function whenRunning(audio: AudioContext, timeout = resumeTimeout()): Promise<boolean> {
   if (audio.state === "running") {
     hasRun = true;
     return Promise.resolve(true);
@@ -116,7 +120,7 @@ function scheduleIdle(): void {
   clearIdle();
   const audio = context;
   if (!audio || active.size > 0) return;
-  const wait = Math.max(IDLE_MIN, (tailUntil - audio.currentTime + 0.5) * 1000);
+  const wait = Math.max(audioHost()?.idleAfter ?? IDLE_MIN, (tailUntil - audio.currentTime + 0.5) * 1000);
   idleTimer = setTimeout(() => {
     idleTimer = undefined;
     if (active.size === 0 && audio.state === "running") {
@@ -245,6 +249,7 @@ function trigger(cue: CueName | Cue, options: PlayOptions, held: boolean): Handl
   };
   if (audio.state === "running") {
     hasRun = true;
+    audioHost()?.beforePlay?.(audio);
     go();
   } else void whenRunning(audio).then(go);
   return handle;
