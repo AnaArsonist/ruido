@@ -10,6 +10,7 @@
     "synthesis",
     "fm",
     "react",
+    "react-native",
     "vue",
     "svelte"
   ],
@@ -25,7 +26,9 @@
   },
   "license": "MIT",
   "type": "module",
-  "sideEffects": false,
+  "sideEffects": [
+    "./dist/native.js"
+  ],
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
@@ -36,6 +39,10 @@
     "./react": {
       "types": "./dist/react.d.ts",
       "import": "./dist/react.js"
+    },
+    "./native": {
+      "types": "./dist/native.d.ts",
+      "import": "./dist/native.js"
     },
     "./vue": {
       "types": "./dist/vue.d.ts",
@@ -83,10 +90,14 @@
   },
   "peerDependencies": {
     "react": ">=18",
+    "react-native-audio-api": "^1.0.0",
     "vue": ">=3"
   },
   "peerDependenciesMeta": {
     "react": {
+      "optional": true
+    },
+    "react-native-audio-api": {
       "optional": true
     },
     "vue": {

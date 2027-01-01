@@ -1,4 +1,5 @@
 import { activeSpace, cueLength, cueTail } from "./cue.js";
+import { offlineConstructor } from "./host.js";
 import { finite } from "./layer.js";
 import { createBus } from "./output.js";
 import { seeded } from "./random.js";
@@ -12,12 +13,10 @@ export interface RenderOptions extends PlayOptions {
   seed?: number;
 }
 
-type OfflineConstructor = new (channels: number, length: number, sampleRate: number) => OfflineAudioContext;
-
 export async function renderToBuffer(cue: CueName | Cue, options: RenderOptions = {}): Promise<AudioBuffer> {
   const resolved = resolveCue(cue, options.theme);
   if (!resolved) throw new Error(`ruido: unknown cue "${String(cue)}"`);
-  const Offline = (globalThis as unknown as { OfflineAudioContext?: OfflineConstructor }).OfflineAudioContext;
+  const Offline = offlineConstructor();
   if (!Offline) throw new Error("ruido: OfflineAudioContext is not available here");
 
   const sampleRate = options.sampleRate ?? 48000;

@@ -4,6 +4,7 @@ export default defineConfig({
   entry: {
     index: "src/index.ts",
     react: "src/react.ts",
+    native: "src/native.ts",
     vue: "src/vue.ts",
     svelte: "src/svelte.ts",
     layers: "src/layers/index.ts",
@@ -29,5 +30,5 @@ export default defineConfig({
   treeshake: true,
   clean: true,
   target: "es2022",
-  external: ["react", "vue"],
+  external: ["react", "react-native-audio-api", "vue"],
 });

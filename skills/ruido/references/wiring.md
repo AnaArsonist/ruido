@@ -5,6 +5,7 @@ Contents:
 - [Plain HTML and TypeScript](#plain-html-and-typescript)
 - [React](#react)
 - [Next.js](#nextjs)
+- [React Native and Expo](#react-native-and-expo)
 - [Vue and Nuxt](#vue-and-nuxt)
 - [Svelte and SvelteKit](#svelte-and-sveltekit)
 - [Press and release](#press-and-release)
@@ -131,6 +132,33 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 - Importing ruido on the server is safe and does nothing. `bind()` returns a no-op there and `play()` returns a dead handle.
 - With the Pages Router, call `useBind()` in `pages/_app.tsx`.
 - Sounds on route change: mark the links, do not play in a route-change effect. The first page load has no gesture and would be dropped anyway.
+
+## React Native and Expo
+
+Needs a ruido newer than 0.2.8 and `react-native-audio-api` 1.x. That library contains native code, so Expo Go can't run it and the app needs a development build.
+
+```sh
+npx expo install react-native-audio-api
+```
+
+```tsx
+import { Pressable, Text } from "react-native";
+import { useSound } from "@anaarsonist/ruido/native";
+
+export function Save() {
+  const tap = useSound("tap");
+  return (
+    <Pressable onPressIn={() => tap()}>
+      <Text>Save</Text>
+    </Pressable>
+  );
+}
+```
+
+- Import everything from `@anaarsonist/ruido/native`: it has the whole core plus `useSound`, `useHold` and `useTheme`. Extra themes still come from `@anaarsonist/ruido/themes`.
+- There is no DOM, so `data-ruido` attributes and `bind()` do nothing. Play from `onPressIn`, `onPress` and state callbacks.
+- By default iOS plays through the silent switch and stops music from other apps. To respect both, run `AudioManager.setSystemOptions({ ios: { category: "ambient" } })` from `react-native-audio-api` once at startup.
+- `localStorage` does not exist, so keep the settings from [Sound settings](#sound-settings) in the app's own storage.
 
 ## Vue and Nuxt
 

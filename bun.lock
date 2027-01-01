@@ -29,10 +29,12 @@
       },
       "peerDependencies": {
         "react": ">=18",
+        "react-native-audio-api": "^1.0.0",
         "vue": ">=3",
       },
       "optionalPeers": [
         "react",
+        "react-native-audio-api",
         "vue",
       ],
     },

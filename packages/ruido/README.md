@@ -186,6 +186,38 @@ import { vSound, useSound } from "@anaarsonist/ruido/vue";
 
 `{@attach}` needs Svelte 5.29 or newer. On older versions, use the same functions as actions: `use:sound={"tap"}`.
 
+### React Native
+
+React Native has no Web Audio, so `@anaarsonist/ruido/native` plays its cues through [react-native-audio-api](https://docs.swmansion.com/react-native-audio-api/). That library contains native code, which means an Expo app needs a development build because Expo Go doesn't include it.
+
+```sh
+npx expo install react-native-audio-api
+```
+
+```tsx
+import { Pressable, Text } from "react-native";
+import { useSound } from "@anaarsonist/ruido/native";
+
+export function Save() {
+  const tap = useSound("tap");
+  return (
+    <Pressable onPressIn={() => tap()}>
+      <Text>Save</Text>
+    </Pressable>
+  );
+}
+```
+
+By default, iOS plays the cues even when the silent switch is on, and it stops music from other apps. Run this once when your app starts if you want iOS to respect the silent switch and keep the music playing:
+
+```ts
+import { AudioManager } from "react-native-audio-api";
+
+AudioManager.setSystemOptions({ ios: { category: "ambient" } });
+```
+
+You can import everything from the core here, along with `useSound`, `useHold` and `useTheme`. React Native has no DOM, so `bind()` does nothing and you play cues from your event handlers instead. Some `strong` cues are up to 2.5 dB louder than on the web because react-native-audio-api has no compressor.
+
 ## Settings
 
 `setVolume(0–1)`, `setEnabled(boolean)`, `unlock()` (call it in the click that turns sound on), `stopAll()`. Nothing is persisted; your app owns the controls.
@@ -196,7 +228,7 @@ import { vSound, useSound } from "@anaarsonist/ruido/vue";
 - A cue played again releases its previous voice instead of stacking, unless it is `retrigger: "stack"`. A global cap of 32 voices steals the oldest.
 - Frequent cues vary a little on every play: pitch and force move together, so a harder hit is louder and brighter.
 - Output runs through a subsonic cut, a gentle compressor and a soft clipper, then the master volume, so `setVolume(0.5)` is always half as loud.
-- ESM only, `sideEffects: false`, and safe to import on the server.
+- ESM only and safe to import on the server. Only the native entry has side effects.
 
 ## Credits
 
