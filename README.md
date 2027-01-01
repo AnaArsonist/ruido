@@ -2,6 +2,10 @@
 
 # ruido
 
+[![npm version](https://img.shields.io/npm/v/@anaarsonist/ruido)](https://www.npmjs.com/package/@anaarsonist/ruido)
+[![gzip size](https://img.shields.io/badge/gzip-~10KB-brightgreen)](https://www.npmjs.com/package/@anaarsonist/ruido)
+[![license](https://img.shields.io/badge/license-MIT-blue)](https://github.com/AnaArsonist/ruido/blob/main/LICENSE)
+
 ruido is a programmable sonic design system for the web.
 
 Start with a theme or soundpack and give your site a signature sound. You write the sounds in code and the browser synthesises them live with Web Audio. No audio files, zero runtime dependencies.
